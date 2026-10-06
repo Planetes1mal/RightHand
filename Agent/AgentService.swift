@@ -10,6 +10,7 @@ nonisolated final class AgentService: NSObject, NSXPCListenerDelegate, AgentXPCP
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "AgentService")
 
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
+        logger.info("接受来自 pid \(newConnection.processIdentifier) 的连接")
         newConnection.exportedInterface = NSXPCInterface(with: AgentXPCProtocol.self)
         newConnection.exportedObject = self
         newConnection.resume()

@@ -54,7 +54,15 @@ struct StatusView: View {
         .formStyle(.grouped)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { model.refresh() }
+        .task {
+            // 打开窗口时自动测一次连接，不用每次手动点
+            model.refresh()
+            if model.agentStatus == .enabled {
+                isTesting = true
+                await model.testConnection()
+                isTesting = false
+            }
+        }
         // 从系统设置切回来时刷新状态
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refresh()
@@ -67,7 +75,7 @@ struct StatusView: View {
             Button("停用") { model.disableAgent() }
         case .requiresApproval:
             Button("去系统设置允许…") { model.openLoginItemsSettings() }
-        default:
+        case .notRegistered, .missingConfiguration:
             Button("启用") { model.enableAgent() }
         }
     }

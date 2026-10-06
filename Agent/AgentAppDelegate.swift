@@ -12,6 +12,7 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
         let listener = NSXPCListener(machServiceName: SharedConstants.agentMachServiceName)
         let clients = [SharedConstants.appBundleID, SharedConstants.extensionBundleID]
         if let requirement = CodeSigning.peerRequirement(identifiers: clients) {
+            // 不满足要求的连接在到达 delegate 之前就会被系统拒绝
             listener.setConnectionCodeSigningRequirement(requirement)
         } else {
             logger.warning("当前构建没有 Team ID，不校验调用方签名")

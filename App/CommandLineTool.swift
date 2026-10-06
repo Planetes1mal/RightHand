@@ -1,6 +1,7 @@
 import FinderSync
 import Foundation
 import os
+import OSLog
 import ServiceManagement
 import RightHandKit
 
@@ -43,14 +44,8 @@ enum CommandLineTool {
     }
 
     private static func printStatus(_ agent: SMAppService) {
-        let agentText = switch agent.status {
-        case .enabled: "已启用"
-        case .requiresApproval: "等待在系统设置里允许"
-        case .notFound: "找不到服务配置"
-        default: "未启用"
-        }
         print("访达扩展：\(FIFinderSyncController.isExtensionEnabled ? "已启用" : "未启用")")
-        print("后台服务：\(agentText)")
+        print("后台服务：\(AgentStatus(agent.status).text)")
         print("Team ID：\(CodeSigning.currentTeamID ?? "无（未签名构建）")")
         print("XPC 服务：\(SharedConstants.agentMachServiceName)")
     }
@@ -64,16 +59,27 @@ enum CommandLineTool {
         }
 
         guard semaphore.wait(timeout: .now() + 5) == .success, let result = outcome.withLock({ $0 }) else {
-            print("连接后台服务：超时")
+            report("连接后台服务：超时", ok: false)
             return false
         }
         switch result {
         case .success(let version):
-            print("连接后台服务：正常（版本 \(version)）")
+            report("连接后台服务：正常（版本 \(version)）", ok: true)
             return true
         case .failure(let error):
-            print("连接后台服务：失败（\(error.localizedDescription)）")
+            report("连接后台服务：失败（\(error.localizedDescription)）", ok: false)
             return false
+        }
+    }
+
+    /// 同时打到标准输出和系统日志：通过 `open` 启动时看不到标准输出，只能看日志。
+    private static func report(_ message: String, ok: Bool) {
+        print(message)
+        let logger = Logger(subsystem: SharedConstants.appBundleID, category: "SelfTest")
+        if ok {
+            logger.notice("\(message, privacy: .public)")
+        } else {
+            logger.error("\(message, privacy: .public)")
         }
     }
 }

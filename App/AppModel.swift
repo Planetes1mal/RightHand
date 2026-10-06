@@ -1,5 +1,6 @@
 import FinderSync
 import Observation
+import OSLog
 import ServiceManagement
 import RightHandKit
 
@@ -19,25 +20,21 @@ final class AppModel {
     }
 
     private(set) var extensionEnabled = false
-    private(set) var agentStatus: SMAppService.Status = .notRegistered
+    private(set) var agentStatus: AgentStatus = .notRegistered
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
 
     @ObservationIgnored private let agentService = SMAppService.agent(plistName: SharedConstants.agentPlistName)
     @ObservationIgnored private let client = AgentClient()
+    @ObservationIgnored private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Settings")
 
     var agentRowStatus: RowStatus {
-        switch agentStatus {
-        case .enabled: .ok("已启用")
-        case .requiresApproval: .attention("需要在系统设置里允许")
-        case .notFound: .attention("安装包里找不到服务配置")
-        default: .attention("未启用")
-        }
+        agentStatus == .enabled ? .ok(agentStatus.text) : .attention(agentStatus.text)
     }
 
     func refresh() {
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
-        agentStatus = agentService.status
+        agentStatus = AgentStatus(agentService.status)
     }
 
     func enableAgent() {
@@ -74,9 +71,12 @@ final class AppModel {
 
     func testConnection() async {
         do {
-            connectionResult = .connected(version: try await client.ping())
+            let version = try await client.ping()
+            connectionResult = .connected(version: version)
+            logger.notice("连接后台服务：正常（版本 \(version, privacy: .public)）")
         } catch {
             connectionResult = .failed(error.localizedDescription)
+            logger.error("连接后台服务：失败（\(error.localizedDescription, privacy: .public)）")
         }
     }
 }

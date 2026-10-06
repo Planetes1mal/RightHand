@@ -65,14 +65,23 @@ final class AppModel {
         agentRuntime = try? await client.send(.status).status
     }
 
-    // MARK: - 快捷键菜单
+    // MARK: - 设置
+
+    func setDefaultCopyPathFormat(_ format: PathFormat) {
+        config = ConfigStore.load()
+        config.copyPath.defaultFormat = format
+        saveConfig()
+    }
 
     func setQuickMenuEnabled(_ enabled: Bool) {
+        // 保留用户在设置窗口打开后手动修改的其他配置字段。
+        config = ConfigStore.load()
         config.quickMenu.enabled = enabled
         saveConfig()
     }
 
     func setQuickMenuHotKey(_ hotKey: HotKey) {
+        config = ConfigStore.load()
         config.quickMenu.hotKey = hotKey
         saveConfig()
     }

@@ -1,7 +1,8 @@
 import Combine
+import RightHandKit
 import SwiftUI
 
-/// M0 的设置窗口：只显示运行状态和连接测试。完整的设置界面在 M2。
+/// 当前设置窗口：运行状态、复制路径和快捷键菜单。完整菜单编辑器在 M2。
 struct StatusView: View {
     @Environment(AppModel.self) private var model
     @State private var isTesting = false
@@ -24,6 +25,21 @@ struct StatusView: View {
                 Text("运行状态")
             } footer: {
                 Text("两项都显示「已启用」后，在访达里右键就能看到右手的菜单。")
+            }
+
+            Section("复制路径") {
+                Picker("默认格式", selection: Binding(
+                    get: { model.config.copyPath.defaultFormat },
+                    set: { model.setDefaultCopyPathFormat($0) }
+                )) {
+                    ForEach(PathFormat.allCases, id: \.self) { format in
+                        Text(format.title).tag(format)
+                    }
+                }
+                Text("示例：\(copyPathExample)")
+                    .font(.system(.callout, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
 
             Section {
@@ -103,6 +119,12 @@ struct StatusView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refresh()
         }
+    }
+
+    private var copyPathExample: String {
+        let url = URL(filePath: RealUser.homeDirectory, directoryHint: .isDirectory)
+            .appending(path: "Documents/报告.docx")
+        return PathFormatter.string(for: [url], format: model.config.copyPath.defaultFormat)
     }
 
     @ViewBuilder private var agentButton: some View {

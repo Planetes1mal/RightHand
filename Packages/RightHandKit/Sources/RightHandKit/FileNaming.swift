@@ -40,6 +40,14 @@ public enum NamingError: Error, LocalizedError, Sendable, Equatable {
 }
 
 public enum FileNaming {
+    /// AppKit 的文字选区使用 UTF-16 下标；文件只选基本名，文件夹选整个名称。
+    public static func initialSelectionRange(for name: String, kind: NewItemKind) -> NSRange {
+        let end = kind.fileExtension.flatMap {
+            name.range(of: ".\($0)", options: [.caseInsensitive, .anchored, .backwards])?.lowerBound
+        } ?? name.endIndex
+        return NSRange(name.startIndex..<end, in: name)
+    }
+
     public static func suggestedName(for kind: NewItemKind, existingNames: Set<String>) -> String {
         let existing = Set(existingNames.map { $0.lowercased() })
         var number = 1

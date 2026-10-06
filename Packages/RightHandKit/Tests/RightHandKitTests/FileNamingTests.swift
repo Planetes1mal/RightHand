@@ -1,7 +1,21 @@
+import Foundation
 import Testing
 @testable import RightHandKit
 
 struct FileNamingTests {
+    @Test(arguments: [
+        ("未命名.md", NewItemKind.file(.markdown), NSRange(location: 0, length: 3)),
+        ("未命名 2.md", .file(.markdown), NSRange(location: 0, length: 5)),
+        ("未命名.docx", .file(.word), NSRange(location: 0, length: 3)),
+        ("报告.MD", .file(.markdown), NSRange(location: 0, length: 2)),
+        ("📝笔记.md", .file(.markdown), NSRange(location: 0, length: 4)),
+        ("未命名文件夹", .folder, NSRange(location: 0, length: 6)),
+        ("文件夹.md", .folder, NSRange(location: 0, length: 6)),
+    ])
+    func selectsStemUsingUTF16(name: String, kind: NewItemKind, expected: NSRange) {
+        #expect(FileNaming.initialSelectionRange(for: name, kind: kind) == expected)
+    }
+
     @Test func defaultNamesAndNumbering() {
         #expect(FileNaming.suggestedName(for: .folder, existingNames: []) == "未命名文件夹")
         #expect(FileNaming.suggestedName(for: .file(.markdown), existingNames: []) == "未命名.md")

@@ -15,18 +15,16 @@ final class NewItemPanel: NSPanel {
 struct NewItemView: View {
     let controller: NewItemController
     let kind: NewItemKind
-    @State private var selection: TextSelection?
-    @FocusState private var isNameFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextField("名称", text: Binding(
+            NewItemNameField(text: Binding(
                 get: { controller.name },
                 set: { controller.updateName($0) }
-            ), selection: $selection)
-            .textFieldStyle(.roundedBorder)
-            .focused($isNameFocused)
-            .onSubmit { controller.create() }
+            ), initialSelection: FileNaming.initialSelectionRange(for: controller.name, kind: kind)) {
+                controller.create()
+            }
+            .frame(height: 24)
 
             if let name = controller.finalName {
                 Text("最终名称：\(name)")
@@ -50,12 +48,5 @@ struct NewItemView: View {
         .padding(20)
         .frame(width: 420, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .task {
-            isNameFocused = true
-            await Task.yield()
-            let name = controller.name
-            let end = kind.fileExtension.flatMap { _ in name.lastIndex(of: ".") } ?? name.endIndex
-            selection = TextSelection(range: name.startIndex..<end)
-        }
     }
 }

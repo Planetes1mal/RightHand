@@ -48,6 +48,15 @@ struct AgentRequestTests {
         #expect(request.subjectPaths == ["/dir"])
     }
 
+    @Test func sidebarUsesClickedFolderInsteadOfWindowSelection() {
+        let request = AgentRequest(
+            action: MenuAction.copyPath.id, context: .sidebar,
+            paths: ["/Users/tester/Desktop/说明.txt"], targetPath: "/Users/tester/MyData"
+        )
+        #expect(request.subjectPaths == ["/Users/tester/MyData"])
+        #expect(PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: .name) == "MyData")
+    }
+
     @Test func fallsBackWhenSelectionIsEmpty() {
         let request = AgentRequest(action: "x", context: .toolbar, paths: [], targetPath: "/dir")
         #expect(request.subjectPaths == ["/dir"])

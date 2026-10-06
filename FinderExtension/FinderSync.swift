@@ -14,8 +14,8 @@ final class FinderSync: FIFinderSync {
     private let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
     private var actionsByTag: [Int: MenuAction] = [:]
 
-    /// 最近一次弹出的菜单类型。点击菜单项时系统不会告诉我们是从哪种菜单点的，只能先记下来。
-    private var lastMenuKind: FIMenuKind = .contextualMenuForItems
+    /// 菜单生成时固定操作对象，点击时沿用同一份路径和场景。
+    private var pendingRequest: AgentRequest?
 
     override init() {
         super.init()
@@ -27,13 +27,20 @@ final class FinderSync: FIFinderSync {
     // MARK: - 菜单
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
-        lastMenuKind = menuKind
         actionsByTag.removeAll()
         let context = MenuContext(menuKind)
+        let controller = FIFinderSyncController.default()
+        let selectedURLs = controller.selectedItemURLs() ?? []
+        let targetURL = controller.targetedURL()
+        pendingRequest = AgentRequest(
+            action: "", context: context, paths: selectedURLs.map(PathFormatter.path(of:)),
+            targetPath: targetURL.map(PathFormatter.path(of:))
+        )
+        logger.info("生成菜单：\(context.rawValue, privacy: .public)，目标 \(targetURL?.path ?? "无")，选中 \(selectedURLs.count) 项")
         let kinds: [ItemKind]
         switch context {
         case .items, .toolbar:
-            kinds = (FIFinderSyncController.default().selectedItemURLs() ?? []).map(classify)
+            kinds = selectedURLs.map(classify)
         case .container, .sidebar:
             kinds = []
         }
@@ -86,18 +93,13 @@ final class FinderSync: FIFinderSync {
     // MARK: - 动作
 
     @objc private func performMenuAction(_ sender: NSMenuItem) {
-        guard let action = actionsByTag[sender.tag] else {
+        guard let action = actionsByTag[sender.tag], var request = pendingRequest else {
             logger.error("未知的菜单 tag：\(sender.tag)")
             return
         }
 
-        let controller = FIFinderSyncController.default()
-        let request = AgentRequest(
-            action: action.id,
-            context: MenuContext(lastMenuKind),
-            paths: (controller.selectedItemURLs() ?? []).map(PathFormatter.path(of:)),
-            targetPath: controller.targetedURL().map(PathFormatter.path(of:))
-        )
+        request.action = action.id
+        logger.info("菜单执行 \(action.id, privacy: .public)：\(request.context.rawValue, privacy: .public)，目标 \(request.targetPath ?? "无")")
 
         switch action {
         case .copyPath:

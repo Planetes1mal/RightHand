@@ -10,6 +10,8 @@ cd "${0:A:h}/.."
 configuration="${1:-Debug}"
 source_app="build/DerivedData.noindex/Build/Products/$configuration/RightHand.app"
 installed_app="$HOME/Applications/RightHand.app"
+source_extension="$source_app/Contents/PlugIns/RightHandFinder.appex"
+installed_extension="$installed_app/Contents/PlugIns/RightHandFinder.appex"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 if [[ ! -d "$source_app" ]]; then
@@ -17,7 +19,24 @@ if [[ ! -d "$source_app" ]]; then
   exit 1
 fi
 
-# 停掉旧版本。后台服务和扩展会在下次用到时由系统按新版本重新拉起
+# 替换包期间先停用扩展，避免 Finder 在旧包尚未删除时把被终止的扩展重新拉起。
+# 保存用户原有的启用状态，安装失败时也恢复该状态。
+extension_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$source_extension/Contents/Info.plist")
+if [[ -d "$installed_extension" ]]; then
+  election_state=$(pluginkit -m -i "$extension_id")
+  previous_election=default
+  if [[ "$election_state" == +* ]]; then
+    previous_election=use
+  elif [[ "$election_state" == -* ]]; then
+    previous_election=ignore
+  fi
+  trap 'pluginkit -e "$previous_election" -i "$extension_id"' EXIT
+  pluginkit -e ignore -i "$extension_id"
+  pluginkit -r "$installed_extension"
+  "$lsregister" -u "$installed_app" >/dev/null 2>&1
+fi
+
+# 停掉旧版本。扩展停用期间不会被 Finder 重新拉起。
 pkill -x RightHand || true
 pkill -x RightHandAgent || true
 pkill -x RightHandFinder || true
@@ -29,6 +48,10 @@ ditto "$source_app" "$installed_app"
 # 只登记 ~/Applications 里这一份
 "$lsregister" -u "$source_app" >/dev/null 2>&1 || true
 "$lsregister" -f "$installed_app"
-pluginkit -a "$installed_app/Contents/PlugIns/RightHandFinder.appex"
+pluginkit -a "$installed_extension"
+if [[ -n "${previous_election:-}" ]]; then
+  pluginkit -e "$previous_election" -i "$extension_id"
+  trap - EXIT
+fi
 
 echo "已安装到 $installed_app"

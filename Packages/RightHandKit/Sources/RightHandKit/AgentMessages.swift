@@ -66,7 +66,7 @@ public struct AgentRequest: Codable, Sendable, Equatable {
     public var action: String
     /// 菜单是从哪里弹出来的
     public var context: MenuContext
-    /// 选中项目的路径。右键空白处时通常为空
+    /// 选中项目的路径。侧边栏场景是被右键的位置，空白处时通常为空。
     public var paths: [String]
     /// 右键所在的文件夹，或者被右键的那个项目
     public var targetPath: String?
@@ -83,10 +83,14 @@ public struct AgentRequest: Codable, Sendable, Equatable {
         self.init(action: command.rawValue, context: .items, paths: [], targetPath: nil)
     }
 
-    /// 动作的操作对象：右键空白处或侧边栏时是所在的文件夹，其他情况是选中的项目。
+    /// 动作的操作对象：空白处使用当前文件夹，侧边栏使用被右键的位置。
     public var subjectPaths: [String] {
         switch context {
-        case .container, .sidebar:
+        case .sidebar:
+            // 侧边栏的 targetPath 可能仍是窗口当前目录，实际位置来自选中项。
+            if let path = paths.first { return [path] }
+            return targetPath.map { [$0] } ?? []
+        case .container:
             if let targetPath { return [targetPath] }
             return paths
         case .items, .toolbar:

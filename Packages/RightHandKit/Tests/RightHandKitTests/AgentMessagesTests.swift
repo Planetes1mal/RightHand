@@ -48,13 +48,26 @@ struct AgentRequestTests {
         #expect(request.subjectPaths == ["/dir"])
     }
 
-    @Test func sidebarUsesClickedFolderInsteadOfWindowSelection() {
+    @Test func sidebarUsesClickedFolderInsteadOfCurrentDirectory() {
+        // macOS 27 的侧边栏回调：paths 是被右键的位置，targetPath 是窗口当前目录。
         let request = AgentRequest(
             action: MenuAction.copyPath.id, context: .sidebar,
-            paths: ["/Users/tester/Desktop/说明.txt"], targetPath: "/Users/tester/MyData"
+            paths: ["/Users/tester/MyData"], targetPath: "/Users/tester/Desktop"
         )
         #expect(request.subjectPaths == ["/Users/tester/MyData"])
         #expect(PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: .name) == "MyData")
+    }
+
+    @Test func sidebarUsesOnlyFirstLocation() {
+        let request = AgentRequest(action: "x", context: .sidebar, paths: ["/MyData", "/other"], targetPath: "/Desktop")
+        #expect(request.subjectPaths == ["/MyData"])
+    }
+
+    @Test func sidebarWithoutSelectionFallsBackToTarget() {
+        let request = AgentRequest(action: "x", context: .sidebar, paths: [], targetPath: "/MyData")
+        #expect(request.subjectPaths == ["/MyData"])
+        let empty = AgentRequest(action: "x", context: .sidebar, paths: [], targetPath: nil)
+        #expect(empty.subjectPaths.isEmpty)
     }
 
     @Test func fallsBackWhenSelectionIsEmpty() {

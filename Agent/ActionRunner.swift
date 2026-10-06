@@ -1,8 +1,10 @@
 import AppKit
+import OSLog
 import RightHandKit
 
-/// 执行具体动作。M0 只有几个内置动作，M1 起改成按配置分派。
+/// 执行菜单动作，供访达扩展的 XPC 请求和快捷键菜单共用。
 nonisolated enum ActionRunner {
+    static let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
     /// 执行动作，失败时发通知告诉用户。访达扩展和快捷键菜单都走这里。
     static func runReportingFailures(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
         run(request) { response in
@@ -39,22 +41,31 @@ nonisolated enum ActionRunner {
             Notifier.post(title: "右手后台服务工作正常", body: describe(request))
             completion(.success)
 
-        case .copyPathAs, .newFolder, .newFile:
+        case .newFolder, .newFile:
             completion(.failure("这个动作尚未接入：\(action.title)"))
 
         case .copyPath:
-            // 右键菜单里的复制路径由扩展直接完成；走到这里的是快捷键菜单
-            let paths = request.subjectPaths
-            guard !paths.isEmpty else {
-                completion(.failure("没有可以复制的路径"))
-                return
-            }
-            let text = PathFormatter.string(for: paths.map { URL(filePath: $0) }, format: .fullPath)
-            DispatchQueue.main.async {
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                pasteboard.setString(text, forType: .string)
-            }
+            copyPaths(request, format: configCache.current().copyPath.defaultFormat, completion: completion)
+        case .copyPathAs(let format):
+            copyPaths(request, format: format, completion: completion)
+        }
+    }
+
+    private static func copyPaths(
+        _ request: AgentRequest,
+        format: PathFormat,
+        completion: @escaping @Sendable (AgentResponse) -> Void
+    ) {
+        // 右键菜单在扩展里直接复制；快捷键菜单在后台服务里复制。
+        guard !request.subjectPaths.isEmpty else {
+            completion(.failure("没有可以复制的路径"))
+            return
+        }
+        let text = PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: format)
+        DispatchQueue.main.async {
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
             completion(.success)
         }
     }
@@ -65,7 +76,9 @@ nonisolated enum ActionRunner {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else { return nil }
         let url = URL(filePath: path, directoryHint: isDirectory.boolValue ? .isDirectory : .notDirectory)
-        return isDirectory.boolValue ? url : url.deletingLastPathComponent()
+        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        let isFolder = values.map { $0.isDirectory == true && $0.isPackage != true } ?? url.hasDirectoryPath
+        return isFolder ? url : url.deletingLastPathComponent()
     }
 
     private static func open(

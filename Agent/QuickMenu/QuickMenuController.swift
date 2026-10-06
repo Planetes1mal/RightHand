@@ -15,6 +15,7 @@ final class QuickMenuController: NSObject {
     private var permissionTimer: Timer?
     /// 当前弹出的菜单针对的项目；点菜单项时补上动作 ID
     private var pendingRequest: AgentRequest?
+    private var actionsByTag: [Int: MenuAction] = [:]
     private var isShowingMenu = false
 
     init(settings: QuickMenuSettings) {
@@ -118,15 +119,30 @@ final class QuickMenuController: NSObject {
         let request = AgentRequest(action: "", context: context, paths: selected, targetPath: target)
         guard !request.subjectPaths.isEmpty else { return }
 
+        let selection = MenuSelection(context: context, itemKinds: snapshot.selectedPaths.map { classify(URL(filePath: $0)) })
+        actionsByTag.removeAll()
         let menu = NSMenu(title: "右手")
         menu.addItem(headerItem(for: request))
         menu.addItem(.separator())
-        for entry in MenuLayout.entries(for: MenuSelection(context: context, itemKinds: []), config: RightHandConfig()) {
+        for entry in MenuLayout.entries(for: selection, config: ActionRunner.configCache.current()) {
             menu.addItem(makeItem(entry))
         }
 
         pendingRequest = request
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
+    private func classify(_ url: URL) -> ItemKind {
+        let kind: ItemKind
+        do {
+            let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+            kind = values.isDirectory == true && values.isPackage != true ? .folder : .file
+            logger.debug("项目分类：\(url.path)，目录 \(values.isDirectory == true)，包 \(values.isPackage == true)，类型 \(kind.rawValue, privacy: .public)")
+        } catch {
+            kind = url.hasDirectoryPath ? .folder : .file
+            logger.debug("项目属性读取失败：\(url.path)，按 URL 分类为 \(kind.rawValue, privacy: .public)，原因 \(error.localizedDescription)")
+        }
+        return kind
     }
 
     /// 菜单顶部一行灰色说明：这次操作的是哪些项目
@@ -148,8 +164,11 @@ final class QuickMenuController: NSObject {
         case .action(let action):
             let item = NSMenuItem(title: action.title, action: #selector(performMenuItem(_:)), keyEquivalent: "")
             item.target = self
-            item.tag = action.menuTag
-            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            item.tag = actionsByTag.count + 1
+            actionsByTag[item.tag] = action
+            if !action.symbol.isEmpty {
+                item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            }
             return item
         case .submenu(let title, let symbol, let entries):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
@@ -164,7 +183,7 @@ final class QuickMenuController: NSObject {
     }
 
     @objc private func performMenuItem(_ sender: NSMenuItem) {
-        guard let action = MenuAction(menuTag: sender.tag), var request = pendingRequest else { return }
+        guard let action = actionsByTag[sender.tag], var request = pendingRequest else { return }
         request.action = action.id
         logger.info("快捷键菜单执行 \(action.id, privacy: .public)，共 \(request.subjectPaths.count) 个对象")
         ActionRunner.runReportingFailures(request) { _ in }

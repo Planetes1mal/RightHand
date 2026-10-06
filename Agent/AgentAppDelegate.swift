@@ -4,12 +4,12 @@ import RightHandKit
 
 final class AgentAppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")
-    private let quickMenu = QuickMenuController(settings: ConfigStore.load().quickMenu)
+    private let quickMenu = QuickMenuController(settings: ActionRunner.configCache.current().quickMenu)
     private var service: AgentService?
     private var listener: NSXPCListener?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        quickMenu.apply(ConfigStore.load().quickMenu)
+        quickMenu.apply(ActionRunner.configCache.current().quickMenu)
 
         // 只有由 launchd 按 LaunchAgent 配置启动时，才能拿到这个 Mach 服务名
         let listener = NSXPCListener(machServiceName: SharedConstants.agentMachServiceName)
@@ -45,7 +45,7 @@ extension AgentAppDelegate: AgentCommandHandling {
         case .status:
             break
         case .reloadConfig:
-            quickMenu.apply(ConfigStore.load().quickMenu)
+            quickMenu.apply(ActionRunner.configCache.reload().quickMenu)
         case .requestAccessibility:
             quickMenu.requestAccessibility()
         case .requestFinderAutomation:

@@ -55,14 +55,6 @@ public enum MenuAction: Hashable, Sendable {
             + FileTemplate.allCases.map(Self.newFile) + [.agentSelfTest]
     }
 
-    /// 接入动态 tag 前的临时映射，保持原来的四项菜单可以执行。
-    public var menuTag: Int { Self.all.firstIndex(of: self)! + 1 }
-
-    public init?(menuTag: Int) {
-        let index = menuTag - 1
-        guard Self.all.indices.contains(index) else { return nil }
-        self = Self.all[index]
-    }
 }
 
 /// 内置文件类型。无模板资源的类型创建为空文件。

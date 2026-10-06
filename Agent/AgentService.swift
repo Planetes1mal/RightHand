@@ -1,0 +1,45 @@
+import Foundation
+import OSLog
+import RightHandKit
+
+/// XPC 服务端：接受设置 App 和访达扩展的连接，把请求交给 `ActionRunner`。
+///
+/// XPC 在自己的队列上调用这里的方法，所以这个类不隔离到主线程。
+/// 调用方的代码签名已经由 listener 校验过（见 `AgentAppDelegate`）。
+nonisolated final class AgentService: NSObject, NSXPCListenerDelegate, AgentXPCProtocol, Sendable {
+    private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "AgentService")
+
+    func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
+        newConnection.exportedInterface = NSXPCInterface(with: AgentXPCProtocol.self)
+        newConnection.exportedObject = self
+        newConnection.resume()
+        return true
+    }
+
+    func ping(reply: @escaping @Sendable (String) -> Void) {
+        reply(Bundle.main.shortVersion)
+    }
+
+    func perform(_ request: Data, reply: @escaping @Sendable (Data) -> Void) {
+        let decoded: AgentRequest
+        do {
+            decoded = try JSONDecoder().decode(AgentRequest.self, from: request)
+        } catch {
+            logger.error("请求解码失败：\(error.localizedDescription, privacy: .public)")
+            reply(Self.encode(.failure("请求格式不对：\(error.localizedDescription)")))
+            return
+        }
+
+        logger.info("执行 \(decoded.action, privacy: .public)，共 \(decoded.subjectPaths.count) 个对象")
+        ActionRunner.run(decoded) { response in
+            if !response.ok {
+                Notifier.post(title: "右手：操作没有完成", body: response.message ?? decoded.action)
+            }
+            reply(Self.encode(response))
+        }
+    }
+
+    private static func encode(_ response: AgentResponse) -> Data {
+        (try? JSONEncoder().encode(response)) ?? Data()
+    }
+}

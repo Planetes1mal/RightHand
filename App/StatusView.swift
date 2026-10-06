@@ -1,0 +1,114 @@
+import Combine
+import SwiftUI
+
+/// M0 的设置窗口：只显示运行状态和连接测试。完整的设置界面在 M2。
+struct StatusView: View {
+    @Environment(AppModel.self) private var model
+    @State private var isTesting = false
+
+    var body: some View {
+        Form {
+            Section {
+                StatusRow(
+                    title: "访达扩展",
+                    symbol: "puzzlepiece.extension",
+                    status: model.extensionEnabled ? .ok("已启用") : .attention("未启用，右键菜单不会出现")
+                ) {
+                    Button("打开扩展设置…") { model.openExtensionSettings() }
+                }
+
+                StatusRow(title: "后台服务", symbol: "gearshape.2", status: model.agentRowStatus) {
+                    agentButton
+                }
+            } header: {
+                Text("运行状态")
+            } footer: {
+                Text("两项都显示「已启用」后，在访达里右键就能看到右手的菜单。")
+            }
+
+            Section("连接测试") {
+                LabeledContent {
+                    Button(isTesting ? "测试中…" : "测试") {
+                        Task {
+                            isTesting = true
+                            await model.testConnection()
+                            isTesting = false
+                        }
+                    }
+                    .disabled(isTesting)
+                } label: {
+                    Text("与后台服务通信")
+                    if let result = model.connectionResult {
+                        Text(result.text)
+                    }
+                }
+            }
+
+            if let error = model.lastError {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+        .onAppear { model.refresh() }
+        // 从系统设置切回来时刷新状态
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.refresh()
+        }
+    }
+
+    @ViewBuilder private var agentButton: some View {
+        switch model.agentStatus {
+        case .enabled:
+            Button("停用") { model.disableAgent() }
+        case .requiresApproval:
+            Button("去系统设置允许…") { model.openLoginItemsSettings() }
+        default:
+            Button("启用") { model.enableAgent() }
+        }
+    }
+}
+
+enum RowStatus {
+    case ok(String)
+    case attention(String)
+
+    var text: String {
+        switch self {
+        case .ok(let text), .attention(let text): text
+        }
+    }
+
+    var isOK: Bool {
+        if case .ok = self { true } else { false }
+    }
+}
+
+/// 一行状态：左边是名称和当前状态，右边是操作按钮。
+struct StatusRow<Accessory: View>: View {
+    let title: String
+    let symbol: String
+    let status: RowStatus
+    @ViewBuilder let accessory: Accessory
+
+    var body: some View {
+        LabeledContent {
+            accessory
+        } label: {
+            Label {
+                Text(title)
+                HStack(spacing: 4) {
+                    Image(systemName: status.isOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(status.isOK ? .green : .orange)
+                    Text(status.text)
+                }
+            } icon: {
+                Image(systemName: symbol)
+            }
+        }
+    }
+}

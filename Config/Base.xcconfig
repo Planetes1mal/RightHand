@@ -1,0 +1,37 @@
+// RightHand 项目级构建设置。
+//
+// 所有标识符（Bundle ID、App Group、XPC 服务名）都从这里派生，
+// Info.plist 和 .entitlements 里一律引用 $(RH_*)，不要写死。
+// 本机专用的设置（Team ID 等）放在 Local.xcconfig，不进 git，见 Local.xcconfig.example。
+
+// MARK: - 标识符
+
+RH_BUNDLE_ID_PREFIX = com.royh
+RH_APP_BUNDLE_ID = $(RH_BUNDLE_ID_PREFIX).RightHand
+RH_EXTENSION_BUNDLE_ID = $(RH_APP_BUNDLE_ID).FinderExtension
+RH_AGENT_BUNDLE_ID = $(RH_APP_BUNDLE_ID).Agent
+
+// macOS 的 App Group 用「Team ID 前缀」格式，免费账号也能用
+RH_APP_GROUP_ID = $(DEVELOPMENT_TEAM).$(RH_APP_BUNDLE_ID)
+
+// 后台服务的 XPC 服务名必须以 App Group ID 开头，沙盒里的访达扩展才能连接
+RH_AGENT_MACH_SERVICE = $(RH_APP_GROUP_ID).agent
+
+// MARK: - 版本（三个 target 共用，扩展版本必须和主 App 一致）
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// MARK: - 平台与语言
+
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 27.0
+SWIFT_VERSION = 6.0
+
+// MARK: - 签名
+
+CODE_SIGN_STYLE = Automatic
+ENABLE_HARDENED_RUNTIME = YES
+
+// 放在最后，让本机设置覆盖上面的默认值
+#include? "Local.xcconfig"

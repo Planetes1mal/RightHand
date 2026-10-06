@@ -1,0 +1,17 @@
+# 构建产物
+build/
+DerivedData/
+
+# Xcode 个人状态
+xcuserdata/
+*.xcuserstate
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# 本机配置（Team ID 等）
+Config/Local.xcconfig
+
+# macOS
+.DS_Store

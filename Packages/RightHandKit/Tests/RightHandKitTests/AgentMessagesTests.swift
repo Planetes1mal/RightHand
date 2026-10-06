@@ -46,6 +46,41 @@ struct AgentRequestTests {
     }
 }
 
+struct AgentResponseTests {
+    @Test func oldResponsesWithoutStatusStillDecode() throws {
+        let response = try JSONDecoder().decode(AgentResponse.self, from: Data(#"{"ok":true}"#.utf8))
+        #expect(response == .success)
+        #expect(response.status == nil)
+    }
+
+    @Test func statusRoundTrip() throws {
+        let status = AgentRuntimeStatus(accessibilityTrusted: true, quickMenuActive: false, finderAutomation: .notDetermined)
+        let response = AgentResponse(ok: true, status: status)
+        let data = try JSONEncoder().encode(response)
+        #expect(try JSONDecoder().decode(AgentResponse.self, from: data) == response)
+    }
+
+    @Test func statusWithoutAutomationFieldStillDecodes() throws {
+        let json = #"{"ok":true,"status":{"accessibilityTrusted":true,"quickMenuActive":true}}"#
+        let response = try JSONDecoder().decode(AgentResponse.self, from: Data(json.utf8))
+        #expect(response.status?.finderAutomation == .unknown)
+    }
+}
+
+struct AgentCommandTests {
+    @Test func commandsDoNotCollideWithMenuActions() {
+        let commandIDs = Set(AgentCommand.allCases.map(\.rawValue))
+        let actionIDs = Set(BuiltinAction.allCases.map(\.rawValue))
+        #expect(commandIDs.isDisjoint(with: actionIDs))
+    }
+
+    @Test func commandRequestCarriesNoFiles() {
+        let request = AgentRequest(command: .status)
+        #expect(request.action == "agent.status")
+        #expect(request.subjectPaths.isEmpty)
+    }
+}
+
 struct CodeSigningTests {
     @Test func requirementListsAllIdentifiers() {
         let requirement = CodeSigning.requirement(teamID: "ABCDE12345", identifiers: ["com.a.App", "com.a.App.Ext"])

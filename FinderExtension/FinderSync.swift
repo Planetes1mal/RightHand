@@ -26,28 +26,33 @@ final class FinderSync: FIFinderSync {
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         lastMenuKind = menuKind
-
         let menu = NSMenu(title: "")
-        menu.addItem(item(.copyPath, title: "复制路径", symbol: "doc.on.clipboard"))
-        menu.addItem(item(.openInTerminal, title: "在终端打开", symbol: "apple.terminal"))
-        menu.addItem(item(.openInEditor, title: "用 VS Code 打开", symbol: "chevron.left.forwardslash.chevron.right"))
-
-        let more = NSMenu(title: "右手")
-        more.addItem(item(.agentSelfTest, title: "测试后台服务", symbol: "stethoscope"))
-        let moreItem = NSMenuItem(title: "右手", action: nil, keyEquivalent: "")
-        moreItem.image = NSImage(systemSymbolName: "hand.point.up.left", accessibilityDescription: nil)
-        moreItem.submenu = more
-        menu.addItem(moreItem)
-
+        for entry in MenuLayout.entries(for: MenuContext(menuKind)) {
+            menu.addItem(makeItem(entry))
+        }
         return menu
     }
 
-    private func item(_ action: BuiltinAction, title: String, symbol: String) -> NSMenuItem {
-        // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
-        let item = NSMenuItem(title: title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
-        item.tag = action.menuTag
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        return item
+    private func makeItem(_ entry: MenuEntry) -> NSMenuItem {
+        switch entry {
+        case .separator:
+            return .separator()
+        case .action(let action):
+            // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
+            let item = NSMenuItem(title: action.title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
+            item.tag = action.menuTag
+            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            return item
+        case .submenu(let title, let symbol, let entries):
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            let submenu = NSMenu(title: title)
+            for child in entries {
+                submenu.addItem(makeItem(child))
+            }
+            item.submenu = submenu
+            return item
+        }
     }
 
     // MARK: - 动作

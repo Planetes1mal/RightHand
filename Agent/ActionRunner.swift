@@ -3,6 +3,16 @@ import RightHandKit
 
 /// 执行具体动作。M0 只有几个内置动作，M1 起改成按配置分派。
 nonisolated enum ActionRunner {
+    /// 执行动作，失败时发通知告诉用户。访达扩展和快捷键菜单都走这里。
+    static func runReportingFailures(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
+        run(request) { response in
+            if !response.ok {
+                Notifier.post(title: "右手：操作没有完成", body: response.message ?? request.action)
+            }
+            completion(response)
+        }
+    }
+
     static func run(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
         guard let action = BuiltinAction(rawValue: request.action) else {
             completion(.failure("不认识的动作：\(request.action)"))
@@ -30,7 +40,19 @@ nonisolated enum ActionRunner {
             completion(.success)
 
         case .copyPath:
-            completion(.failure("复制路径由访达扩展直接完成，不经过后台服务"))
+            // 右键菜单里的复制路径由扩展直接完成；走到这里的是快捷键菜单
+            let paths = request.subjectPaths
+            guard !paths.isEmpty else {
+                completion(.failure("没有可以复制的路径"))
+                return
+            }
+            let text = PathFormatter.string(for: paths.map { URL(filePath: $0) }, format: .fullPath)
+            DispatchQueue.main.async {
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(text, forType: .string)
+            }
+            completion(.success)
         }
     }
 

@@ -4,10 +4,13 @@ import RightHandKit
 
 final class AgentAppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")
-    private let service = AgentService()
+    private let quickMenu = QuickMenuController(settings: ConfigStore.load().quickMenu)
+    private var service: AgentService?
     private var listener: NSXPCListener?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        quickMenu.apply(ConfigStore.load().quickMenu)
+
         // 只有由 launchd 按 LaunchAgent 配置启动时，才能拿到这个 Mach 服务名
         let listener = NSXPCListener(machServiceName: SharedConstants.agentMachServiceName)
         let clients = [SharedConstants.appBundleID, SharedConstants.extensionBundleID]
@@ -17,8 +20,10 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
         } else {
             logger.warning("当前构建没有 Team ID，不校验调用方签名")
         }
+        let service = AgentService(commands: self)
         listener.delegate = service
         listener.resume()
+        self.service = service
         self.listener = listener
         logger.info("后台服务已启动：\(SharedConstants.agentMachServiceName, privacy: .public)")
     }
@@ -31,5 +36,31 @@ final class AgentAppDelegate: NSObject, NSApplicationDelegate {
             .deletingLastPathComponent() // Contents
             .deletingLastPathComponent() // RightHand.app
         NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
+    }
+}
+
+extension AgentAppDelegate: AgentCommandHandling {
+    func handle(_ command: AgentCommand) async -> AgentResponse {
+        switch command {
+        case .status:
+            break
+        case .reloadConfig:
+            quickMenu.apply(ConfigStore.load().quickMenu)
+        case .requestAccessibility:
+            quickMenu.requestAccessibility()
+        case .requestFinderAutomation:
+            _ = await FinderAutomation.checkInBackground(ask: true)
+        }
+        let status = AgentRuntimeStatus(
+            accessibilityTrusted: quickMenu.accessibilityTrusted,
+            quickMenuActive: quickMenu.isActive,
+            finderAutomation: await FinderAutomation.checkInBackground(ask: false)
+        )
+        logger.info("""
+            状态：辅助功能 \(status.accessibilityTrusted ? "已授权" : "未授权", privacy: .public)，\
+            快捷键菜单 \(status.quickMenuActive ? "监听中" : "未监听", privacy: .public)，\
+            控制访达 \(status.finderAutomation.rawValue, privacy: .public)
+            """)
+        return AgentResponse(ok: true, status: status)
     }
 }

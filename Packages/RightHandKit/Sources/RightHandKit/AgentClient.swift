@@ -66,6 +66,10 @@ public final class AgentClient: @unchecked Sendable {
         }
     }
 
+    public func send(_ command: AgentCommand) async throws -> AgentResponse {
+        try await perform(AgentRequest(command: command))
+    }
+
     // MARK: - 连接管理
 
     private func proxy(onError: @escaping @Sendable (any Error) -> Void) -> AgentXPCProtocol? {

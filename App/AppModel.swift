@@ -1,3 +1,4 @@
+import AppKit
 import FinderSync
 import Observation
 import OSLog
@@ -23,6 +24,9 @@ final class AppModel {
     private(set) var agentStatus: AgentStatus = .notRegistered
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
+    private(set) var config = ConfigStore.load()
+    /// 后台服务报告的运行状态；后台服务没运行或连不上时为 nil
+    private(set) var agentRuntime: AgentRuntimeStatus?
 
     @ObservationIgnored private let agentService = SMAppService.agent(plistName: SharedConstants.agentPlistName)
     @ObservationIgnored private let client = AgentClient()
@@ -32,9 +36,88 @@ final class AppModel {
         agentStatus == .enabled ? .ok(agentStatus.text) : .attention(agentStatus.text)
     }
 
+    var accessibilityRowStatus: RowStatus {
+        guard let agentRuntime else { return .attention("后台服务没有运行，无法检查") }
+        return agentRuntime.accessibilityTrusted ? .ok("已授权") : .attention("未授权，快捷键菜单还不能用")
+    }
+
+    var finderAutomationRowStatus: RowStatus {
+        guard let agentRuntime else { return .attention("后台服务没有运行，无法检查") }
+        return switch agentRuntime.finderAutomation {
+        case .granted: .ok("已授权")
+        case .denied: .attention("已拒绝，需要到系统设置里打开")
+        case .notDetermined: .attention("还没授权，第一次用快捷键菜单时也会询问")
+        case .unknown: .attention("暂时查不到")
+        }
+    }
+
     func refresh() {
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
         agentStatus = AgentStatus(agentService.status)
+        Task { await refreshAgentRuntime() }
+    }
+
+    func refreshAgentRuntime() async {
+        guard agentStatus == .enabled else {
+            agentRuntime = nil
+            return
+        }
+        agentRuntime = try? await client.send(.status).status
+    }
+
+    // MARK: - 快捷键菜单
+
+    func setQuickMenuEnabled(_ enabled: Bool) {
+        config.quickMenu.enabled = enabled
+        saveConfig()
+    }
+
+    func setQuickMenuHotKey(_ hotKey: HotKey) {
+        config.quickMenu.hotKey = hotKey
+        saveConfig()
+    }
+
+    /// 权限要授给后台服务（监听快捷键的是它），所以让它来请求；
+    /// 同时打开系统设置的辅助功能页面，之前拒绝过的话系统不会再弹提示。
+    func requestAccessibility() {
+        Task {
+            _ = try? await client.send(.requestAccessibility)
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                NSWorkspace.shared.open(url)
+            }
+            await refreshAgentRuntime()
+        }
+    }
+
+    /// 还没问过时让后台服务弹出系统授权窗口；被拒绝过的话系统不会再问，只能打开系统设置让用户手动打开。
+    func requestFinderAutomation() {
+        Task {
+            if agentRuntime?.finderAutomation == .denied {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+                    NSWorkspace.shared.open(url)
+                }
+                return
+            }
+            if let status = try? await client.send(.requestFinderAutomation).status {
+                agentRuntime = status
+            }
+        }
+    }
+
+    private func saveConfig() {
+        do {
+            try ConfigStore.save(config)
+            lastError = nil
+        } catch {
+            lastError = "保存设置失败：\(error.localizedDescription)"
+            return
+        }
+        // 通知后台服务重新读配置；后台服务没运行也没关系，它启动时会读
+        Task {
+            if let status = try? await client.send(.reloadConfig).status {
+                agentRuntime = status
+            }
+        }
     }
 
     func enableAgent() {

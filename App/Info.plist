@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>右手需要读取访达里选中的项目，才能在快捷键菜单里对它们执行操作。</string>
 	<key>RHAppBundleID</key>
 	<string>$(RH_APP_BUNDLE_ID)</string>
 	<key>RHExtensionBundleID</key>

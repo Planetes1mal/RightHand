@@ -121,7 +121,7 @@ final class QuickMenuController: NSObject {
         let menu = NSMenu(title: "右手")
         menu.addItem(headerItem(for: request))
         menu.addItem(.separator())
-        for entry in MenuLayout.entries(for: context) {
+        for entry in MenuLayout.entries(for: MenuSelection(context: context, itemKinds: []), config: RightHandConfig()) {
             menu.addItem(makeItem(entry))
         }
 

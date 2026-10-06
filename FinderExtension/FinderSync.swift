@@ -27,7 +27,7 @@ final class FinderSync: FIFinderSync {
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         lastMenuKind = menuKind
         let menu = NSMenu(title: "")
-        for entry in MenuLayout.entries(for: MenuContext(menuKind)) {
+        for entry in MenuLayout.entries(for: MenuSelection(context: MenuContext(menuKind), itemKinds: []), config: RightHandConfig()) {
             menu.addItem(makeItem(entry))
         }
         return menu

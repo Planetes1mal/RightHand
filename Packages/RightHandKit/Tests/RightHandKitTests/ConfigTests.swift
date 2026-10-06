@@ -40,3 +40,85 @@ struct ConfigTests {
         #expect(ConfigStore.load(from: directory.appending(path: "missing.json")) == RightHandConfig())
     }
 }
+
+struct MenuConfigTests {
+    @Test func legacyQuickMenuConfigUsesNewDefaults() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"quickMenu":{"enabled":false}}"#.utf8))
+        #expect(!config.quickMenu.enabled)
+        #expect(config.menu == .default)
+        #expect(config.copyPath.defaultFormat == .fullPath)
+    }
+
+    @Test func missingNestedFieldsUseDefaults() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"menu":{},"copyPath":{}}"#.utf8))
+        #expect(config == RightHandConfig())
+    }
+
+    @Test func unknownFormatUsesFullPath() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"copyPath":{"defaultFormat":"future"}}"#.utf8))
+        #expect(config.copyPath.defaultFormat == .fullPath)
+    }
+
+    @Test func skipsUnknownAndMalformedItemsIndividually() throws {
+        let json = #"{"menu":{"items":[{"action":"future"},{"action":"open.editor","enabled":false},{"group":"future"},42,{}, {"separator":true},{"group":"more"},{"action":"copy.path.name"}]}}"#
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(json.utf8))
+        #expect(config.menu.items == [
+            MenuItemConfig(kind: .action(.openInEditor), enabled: false),
+            MenuItemConfig(kind: .separator),
+            MenuItemConfig(kind: .group(.more)),
+            MenuItemConfig(kind: .action(.copyPathAs(.name))),
+        ])
+    }
+
+    @Test func newConfigRoundTrip() throws {
+        let config = RightHandConfig(copyPath: CopyPathSettings(defaultFormat: .shellEscaped), menu: MenuConfig(items: [
+            MenuItemConfig(kind: .group(.new)), MenuItemConfig(kind: .separator),
+            MenuItemConfig(kind: .action(.copyPathAs(.fileURL)), enabled: false),
+        ]))
+        let data = try JSONEncoder().encode(config)
+        #expect(try JSONDecoder().decode(RightHandConfig.self, from: data) == config)
+    }
+
+    @Test func emptyMenuRemainsEmpty() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"menu":{"items":[]}}"#.utf8))
+        #expect(config.menu.items.isEmpty)
+    }
+}
+
+struct ConfigCacheTests {
+    @Test func reloadsWhenFileChangesOrDisappears() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        let cache = ConfigCache(url: url)
+        #expect(cache.current() == RightHandConfig())
+        var config = RightHandConfig()
+        config.copyPath.defaultFormat = .name
+        try ConfigStore.save(config, to: url)
+        #expect(cache.current() == config)
+        config.copyPath.defaultFormat = .tildePath
+        try ConfigStore.save(config, to: url)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1000)], ofItemAtPath: url.path)
+        #expect(cache.current() == config)
+        try Data("不是 JSON".utf8).write(to: url)
+        #expect(cache.current() == RightHandConfig())
+        try FileManager.default.removeItem(at: url)
+        #expect(cache.current() == RightHandConfig())
+    }
+
+    @Test func unchangedTimestampKeepsCacheUntilForcedReload() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        let date = Date(timeIntervalSince1970: 2000)
+        try ConfigStore.save(RightHandConfig(), to: url)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        let cache = ConfigCache(url: url)
+        #expect(cache.current() == RightHandConfig())
+        let changed = RightHandConfig(copyPath: CopyPathSettings(defaultFormat: .name))
+        try ConfigStore.save(changed, to: url)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        #expect(cache.current() == RightHandConfig())
+        #expect(cache.reload() == changed)
+    }
+}

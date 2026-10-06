@@ -2,23 +2,33 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
-struct BuiltinActionTests {
-    @Test(arguments: BuiltinAction.allCases)
-    func menuTagRoundTrip(action: BuiltinAction) {
-        #expect(action.menuTag > 0)
-        #expect(BuiltinAction(menuTag: action.menuTag) == action)
+struct MenuActionTests {
+    @Test(arguments: MenuAction.all)
+    func idRoundTrip(action: MenuAction) {
+        #expect(MenuAction(id: action.id) == action)
     }
 
-    @Test(arguments: [0, -1, 999])
-    func unknownTagHasNoAction(tag: Int) {
-        #expect(BuiltinAction(menuTag: tag) == nil)
+    @Test func idsAreUnique() {
+        #expect(Set(MenuAction.all.map(\.id)).count == MenuAction.all.count)
+    }
+
+    @Test func legacyIDsStillDecode() {
+        #expect(MenuAction(id: "copy.path") == .copyPath)
+        #expect(MenuAction(id: "open.terminal") == .openInTerminal)
+        #expect(MenuAction(id: "open.editor") == .openInEditor)
+        #expect(MenuAction(id: "debug.selftest") == .agentSelfTest)
+    }
+
+    @Test(arguments: ["", "unknown", "copy.path.future", "new.file.future", "agent.status"])
+    func unknownIDHasNoAction(id: String) {
+        #expect(MenuAction(id: id) == nil)
     }
 }
 
 struct AgentRequestTests {
     @Test func jsonRoundTrip() throws {
         let request = AgentRequest(
-            action: BuiltinAction.openInTerminal.rawValue,
+            action: MenuAction.openInTerminal.id,
             context: .items,
             paths: ["/Users/tester/a.txt", "/Users/tester/中文 文件夹"],
             targetPath: "/Users/tester"
@@ -70,7 +80,7 @@ struct AgentResponseTests {
 struct AgentCommandTests {
     @Test func commandsDoNotCollideWithMenuActions() {
         let commandIDs = Set(AgentCommand.allCases.map(\.rawValue))
-        let actionIDs = Set(BuiltinAction.allCases.map(\.rawValue))
+        let actionIDs = Set(MenuAction.all.map(\.id))
         #expect(commandIDs.isDisjoint(with: actionIDs))
     }
 

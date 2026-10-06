@@ -58,14 +58,14 @@ final class FinderSync: FIFinderSync {
     // MARK: - 动作
 
     @objc private func performMenuAction(_ sender: NSMenuItem) {
-        guard let action = BuiltinAction(menuTag: sender.tag) else {
+        guard let action = MenuAction(menuTag: sender.tag) else {
             logger.error("未知的菜单 tag：\(sender.tag)")
             return
         }
 
         let controller = FIFinderSyncController.default()
         let request = AgentRequest(
-            action: action.rawValue,
+            action: action.id,
             context: MenuContext(lastMenuKind),
             paths: (controller.selectedItemURLs() ?? []).map(PathFormatter.path(of:)),
             targetPath: controller.targetedURL().map(PathFormatter.path(of:))

@@ -164,9 +164,9 @@ final class QuickMenuController: NSObject {
     }
 
     @objc private func performMenuItem(_ sender: NSMenuItem) {
-        guard let action = BuiltinAction(menuTag: sender.tag), var request = pendingRequest else { return }
-        request.action = action.rawValue
-        logger.info("快捷键菜单执行 \(action.rawValue, privacy: .public)，共 \(request.subjectPaths.count) 个对象")
+        guard let action = MenuAction(menuTag: sender.tag), var request = pendingRequest else { return }
+        request.action = action.id
+        logger.info("快捷键菜单执行 \(action.id, privacy: .public)，共 \(request.subjectPaths.count) 个对象")
         ActionRunner.runReportingFailures(request) { _ in }
     }
 }

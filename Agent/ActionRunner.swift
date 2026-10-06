@@ -14,7 +14,7 @@ nonisolated enum ActionRunner {
     }
 
     static func run(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
-        guard let action = BuiltinAction(rawValue: request.action) else {
+        guard let action = MenuAction(id: request.action) else {
             completion(.failure("不认识的动作：\(request.action)"))
             return
         }
@@ -38,6 +38,9 @@ nonisolated enum ActionRunner {
         case .agentSelfTest:
             Notifier.post(title: "右手后台服务工作正常", body: describe(request))
             completion(.success)
+
+        case .copyPathAs, .newFolder, .newFile:
+            completion(.failure("这个动作尚未接入：\(action.title)"))
 
         case .copyPath:
             // 右键菜单里的复制路径由扩展直接完成；走到这里的是快捷键菜单

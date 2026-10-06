@@ -16,6 +16,19 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
     case shellEscaped
     /// `file:///Users/roy-h/Codes/RightHand/`
     case fileURL
+
+    public var title: String {
+        switch self {
+        case .fullPath: "完整路径"
+        case .tildePath: "以 ~ 开头的路径"
+        case .name: "名称"
+        case .nameWithoutExtension: "名称（不含扩展名）"
+        case .parentPath: "所在文件夹的路径"
+        case .shellEscaped: "终端里可用的路径（带引号）"
+        case .fileURL: "文件 URL"
+        }
+    }
+
 }
 
 public enum PathFormatter {

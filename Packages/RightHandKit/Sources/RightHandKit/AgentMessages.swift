@@ -12,26 +12,6 @@ public enum MenuContext: String, Codable, Sendable {
     case toolbar
 }
 
-/// 内置动作。M1 起菜单改由配置生成，这些动作会并入内置动作目录。
-public enum BuiltinAction: String, Codable, Sendable, CaseIterable {
-    case copyPath = "copy.path"
-    case openInTerminal = "open.terminal"
-    case openInEditor = "open.editor"
-    case agentSelfTest = "debug.selftest"
-
-    /// 菜单项的 tag。Finder 会复制扩展返回的菜单，只有 tag 能可靠地带回来。
-    /// 从 1 开始编号，0 是 NSMenuItem 的默认值，留作「没有动作」。
-    public var menuTag: Int {
-        Self.allCases.firstIndex(of: self)! + 1
-    }
-
-    public init?(menuTag: Int) {
-        let index = menuTag - 1
-        guard Self.allCases.indices.contains(index) else { return nil }
-        self = Self.allCases[index]
-    }
-}
-
 /// 设置 App 发给后台服务的控制命令。
 ///
 /// 和菜单动作共用 `perform` 接口（放在 `AgentRequest.action` 里），这样不用改 XPC 协议。
@@ -82,7 +62,7 @@ public struct AgentRuntimeStatus: Codable, Sendable, Equatable {
 
 /// 访达扩展发给后台服务的请求。
 public struct AgentRequest: Codable, Sendable, Equatable {
-    /// 动作 ID，目前对应 `BuiltinAction` 的 rawValue
+    /// 动作 ID，对应 `MenuAction.id` 或 `AgentCommand.rawValue`
     public var action: String
     /// 菜单是从哪里弹出来的
     public var context: MenuContext

@@ -11,6 +11,8 @@ import RightHandKit
 final class FinderSync: FIFinderSync {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "FinderExtension")
     private let agent = AgentClient()
+    private let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
+    private var actionsByTag: [Int: MenuAction] = [:]
 
     /// 最近一次弹出的菜单类型。点击菜单项时系统不会告诉我们是从哪种菜单点的，只能先记下来。
     private var lastMenuKind: FIMenuKind = .contextualMenuForItems
@@ -26,11 +28,34 @@ final class FinderSync: FIFinderSync {
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         lastMenuKind = menuKind
+        actionsByTag.removeAll()
+        let context = MenuContext(menuKind)
+        let kinds: [ItemKind]
+        switch context {
+        case .items, .toolbar:
+            kinds = (FIFinderSyncController.default().selectedItemURLs() ?? []).map(classify)
+        case .container, .sidebar:
+            kinds = []
+        }
+        let selection = MenuSelection(context: context, itemKinds: kinds)
         let menu = NSMenu(title: "")
-        for entry in MenuLayout.entries(for: MenuSelection(context: MenuContext(menuKind), itemKinds: []), config: RightHandConfig()) {
+        for entry in MenuLayout.entries(for: selection, config: configCache.current()) {
             menu.addItem(makeItem(entry))
         }
         return menu
+    }
+
+    private func classify(_ url: URL) -> ItemKind {
+        let kind: ItemKind
+        do {
+            let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+            kind = values.isDirectory == true && values.isPackage != true ? .folder : .file
+            logger.debug("项目分类：\(url.path)，目录 \(values.isDirectory == true)，包 \(values.isPackage == true)，类型 \(kind.rawValue, privacy: .public)")
+        } catch {
+            kind = url.hasDirectoryPath ? .folder : .file
+            logger.debug("项目属性读取失败：\(url.path)，按 URL 分类为 \(kind.rawValue, privacy: .public)，原因 \(error.localizedDescription)")
+        }
+        return kind
     }
 
     private func makeItem(_ entry: MenuEntry) -> NSMenuItem {
@@ -40,8 +65,11 @@ final class FinderSync: FIFinderSync {
         case .action(let action):
             // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
             let item = NSMenuItem(title: action.title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
-            item.tag = action.menuTag
-            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            item.tag = actionsByTag.count + 1
+            actionsByTag[item.tag] = action
+            if !action.symbol.isEmpty {
+                item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            }
             return item
         case .submenu(let title, let symbol, let entries):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
@@ -58,7 +86,7 @@ final class FinderSync: FIFinderSync {
     // MARK: - 动作
 
     @objc private func performMenuAction(_ sender: NSMenuItem) {
-        guard let action = MenuAction(menuTag: sender.tag) else {
+        guard let action = actionsByTag[sender.tag] else {
             logger.error("未知的菜单 tag：\(sender.tag)")
             return
         }
@@ -71,16 +99,19 @@ final class FinderSync: FIFinderSync {
             targetPath: controller.targetedURL().map(PathFormatter.path(of:))
         )
 
-        if action == .copyPath {
-            copyPaths(request.subjectPaths)
-        } else {
+        switch action {
+        case .copyPath:
+            copyPaths(request.subjectPaths, format: configCache.current().copyPath.defaultFormat)
+        case .copyPathAs(let format):
+            copyPaths(request.subjectPaths, format: format)
+        default:
             forwardToAgent(request)
         }
     }
 
-    private func copyPaths(_ paths: [String]) {
+    private func copyPaths(_ paths: [String], format: PathFormat) {
         guard !paths.isEmpty else { return }
-        let text = PathFormatter.string(for: paths.map { URL(filePath: $0) }, format: .fullPath)
+        let text = PathFormatter.string(for: paths.map { URL(filePath: $0) }, format: format)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
@@ -92,7 +123,7 @@ final class FinderSync: FIFinderSync {
             switch result {
             case .success(let response) where !response.ok:
                 // 后台服务失败时会自己发通知，这里只记日志
-                logger.error("\(request.action, privacy: .public) 失败：\(response.message ?? "", privacy: .public)")
+                logger.error("\(request.action, privacy: .public) 失败：\(response.message ?? "")")
             case .success:
                 break
             case .failure(let error):

@@ -14,6 +14,17 @@ source_extension="$source_app/Contents/PlugIns/RightHandFinder.appex"
 installed_extension="$installed_app/Contents/PlugIns/RightHandFinder.appex"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
+unregister_app() {
+  local unregister_output
+  if ! unregister_output=$("$lsregister" -u "$1" 2>&1); then
+    # App 未登记时无需注销；其他失败要保留错误并停止安装。
+    if [[ "$unregister_output" != *'-10814'* ]]; then
+      print -u2 -- "注销 App 登记失败：$unregister_output"
+      return 1
+    fi
+  fi
+}
+
 if [[ ! -d "$source_app" ]]; then
   echo "找不到 $source_app，先运行 scripts/build.sh" >&2
   exit 1
@@ -23,7 +34,7 @@ fi
 # 保存用户原有的启用状态，安装失败时也恢复该状态。
 extension_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$source_extension/Contents/Info.plist")
 if [[ -d "$installed_extension" ]]; then
-  election_state=$(pluginkit -m -i "$extension_id")
+  election_state=$(pluginkit -m -A -D -v -i "$extension_id")
   previous_election=default
   if [[ "$election_state" == +* ]]; then
     previous_election=use
@@ -32,8 +43,10 @@ if [[ -d "$installed_extension" ]]; then
   fi
   trap 'pluginkit -e "$previous_election" -i "$extension_id"' EXIT
   pluginkit -e ignore -i "$extension_id"
-  pluginkit -r "$installed_extension"
-  "$lsregister" -u "$installed_app" >/dev/null 2>&1
+  if [[ "$election_state" == *"${installed_extension:A}"* ]]; then
+    pluginkit -r "$installed_extension"
+  fi
+  unregister_app "$installed_app"
 fi
 
 # 停掉旧版本。扩展停用期间不会被 Finder 重新拉起。
@@ -46,7 +59,11 @@ rm -rf "$installed_app"
 ditto "$source_app" "$installed_app"
 
 # 只登记 ~/Applications 里这一份
-"$lsregister" -u "$source_app" >/dev/null 2>&1 || true
+registered_extensions=$(pluginkit -m -A -D -v -i "$extension_id")
+if [[ "$registered_extensions" == *"${source_extension:A}"* ]]; then
+  pluginkit -r "$source_extension"
+fi
+unregister_app "$source_app"
 "$lsregister" -f "$installed_app"
 pluginkit -a "$installed_extension"
 if [[ -n "${previous_election:-}" ]]; then

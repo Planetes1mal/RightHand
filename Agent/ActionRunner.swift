@@ -4,11 +4,13 @@ import RightHandKit
 
 /// 执行菜单动作，供访达扩展的 XPC 请求和快捷键菜单共用。
 nonisolated enum ActionRunner {
+    private static let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")
     static let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
     /// 执行动作，失败时发通知告诉用户。访达扩展和快捷键菜单都走这里。
     static func runReportingFailures(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
         run(request) { response in
             if !response.ok {
+                logger.error("执行 \(request.action, privacy: .public) 失败：\(response.message ?? "")")
                 Notifier.post(title: "右手：操作没有完成", body: response.message ?? request.action)
             }
             completion(response)
@@ -41,14 +43,38 @@ nonisolated enum ActionRunner {
             Notifier.post(title: "右手后台服务工作正常", body: describe(request))
             completion(.success)
 
-        case .newFolder, .newFile:
-            completion(.failure("这个动作尚未接入：\(action.title)"))
+        case .newFolder:
+            startNewItem(request, kind: .folder, completion: completion)
+        case .newFile(let template):
+            startNewItem(request, kind: .file(template), completion: completion)
 
         case .copyPath:
             copyPaths(request, format: configCache.current().copyPath.defaultFormat, completion: completion)
         case .copyPathAs(let format):
             copyPaths(request, format: format, completion: completion)
         }
+    }
+
+    private static func startNewItem(
+        _ request: AgentRequest,
+        kind: NewItemKind,
+        completion: @escaping @Sendable (AgentResponse) -> Void
+    ) {
+        guard let path = request.subjectPaths.first else {
+            completion(.failure("没有可以新建项目的目标文件夹"))
+            return
+        }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            completion(.failure("目标不存在或不是文件夹：\(path)"))
+            return
+        }
+        let directory = URL(filePath: path, directoryHint: .isDirectory)
+        DispatchQueue.main.async {
+            NewItemController.shared.present(in: directory, kind: kind)
+        }
+        // 立即回复，不等待用户完成命名或授权。
+        completion(.success)
     }
 
     private static func copyPaths(

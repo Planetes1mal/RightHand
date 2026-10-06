@@ -4,6 +4,18 @@
 <dict>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>右手需要读取访达里选中的项目，才能在快捷键菜单里对它们执行操作。</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
+	<key>NSFileProviderDomainUsageDescription</key>
+	<string>右手需要在你选择的位置新建文件和文件夹。</string>
 	<key>RHAppBundleID</key>
 	<string>$(RH_APP_BUNDLE_ID)</string>
 	<key>RHExtensionBundleID</key>

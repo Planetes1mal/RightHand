@@ -19,10 +19,7 @@ extension MenuAction {
     public func isVisible(for selection: MenuSelection) -> Bool {
         switch self {
         case .newFolder, .newFile:
-            switch selection.context {
-            case .container, .sidebar: true
-            case .items, .toolbar: selection.itemKinds == [.folder]
-            }
+            MenuScene(selection: selection) == .folder || MenuScene(selection: selection) == .container
         default:
             true
         }

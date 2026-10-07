@@ -83,6 +83,89 @@ struct MenuConfigTests {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"menu":{"items":[]}}"#.utf8))
         #expect(config.menu.items.isEmpty)
     }
+
+    @Test func secondRoundMenuMigratesToDefaults() throws {
+        let json = #"{"items":[{"action":"copy.path"},{"group":"copyPathAs"},{"action":"open.terminal"},{"action":"open.editor"},{"group":"new"},{"group":"more"}]}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        #expect(menu == .default)
+    }
+
+    @Test func disabledLegacyGroupMigratesToDisabledChildren() throws {
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(#"{"items":[{"group":"new","enabled":false}]}"#.utf8))
+        let group = try #require(menu.items.first)
+        #expect(group.children.map(\.kind) == MenuGroup.new.actions.map(MenuItemConfig.Kind.action))
+        #expect(group.children.allSatisfy { !$0.enabled })
+        let object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(menu)) as? [String: Any])
+        let items = try #require(object["items"] as? [[String: Any]])
+        #expect(items[0]["enabled"] == nil)
+        #expect((items[0]["items"] as? [[String: Any]])?.count == 3)
+    }
+
+    @Test func explicitEmptyGroupsRemainEmpty() throws {
+        let json = #"{"items":[{"group":"copyPathAs","items":[]},{"customGroup":"custom","items":[]}]}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        #expect(menu.items.count == 2)
+        #expect(menu.items.allSatisfy { $0.children.isEmpty })
+        #expect(try JSONDecoder().decode(MenuConfig.self, from: JSONEncoder().encode(menu)) == menu)
+    }
+
+    @Test func nestedConfigurationAndScenesRoundTripAsObject() throws {
+        let json = #"{"items":[{"group":"copyPathAs","title":"复制为","symbol":"","items":[{"action":"copy.path.name","enabled":false,"title":"取名字","symbol":"tag"},{"separator":true}]},{"customGroup":"custom","title":"常用","symbol":"star","items":[{"action":"open.editor"}]}],"scenes":{"file":[{"action":"copy.path","title":"文件路径"}],"multiple":[],"future":[{"action":"open.terminal"}]}}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        #expect(menu.items[0].title == "复制为")
+        #expect(menu.items[0].symbol == "")
+        #expect(menu.items[0].children == [
+            MenuItemConfig(kind: .action(.copyPathAs(.name)), enabled: false, title: "取名字", symbol: "tag"),
+            MenuItemConfig(kind: .separator),
+        ])
+        #expect(menu.items[1].kind == .customGroup(id: "custom"))
+        #expect(menu.items[1].title == "常用")
+        #expect(menu.items[1].symbol == "star")
+        #expect(menu.scenes.count == 2)
+        #expect(menu.items(for: .file) == [MenuItemConfig(kind: .action(.copyPath), title: "文件路径")])
+        #expect(menu.items(for: .multiple).isEmpty)
+        #expect(menu.items(for: .folder) == menu.items)
+        let data = try JSONEncoder().encode(menu)
+        #expect(try JSONDecoder().decode(MenuConfig.self, from: data) == menu)
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let scenes = try #require(object["scenes"] as? [String: Any])
+        #expect(Set(scenes.keys) == Set(["file", "multiple"]))
+        let items = try #require(object["items"] as? [[String: Any]])
+        let customChildren = try #require(items[1]["items"] as? [[String: Any]])
+        #expect(customChildren[0]["enabled"] == nil)
+    }
+
+    @Test func skipsNestedGroupsAndMalformedChildren() throws {
+        let json = #"{"items":[{"customGroup":"custom","items":[{"group":"new"},{"customGroup":"nested","items":[{"action":"copy.path"}]},42,{}, {"action":"future"},{"action":"open.editor"},{"separator":true}]},{"group":"more","items":[{"group":"copyPathAs"},{"action":"debug.selftest"}]}]}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        #expect(menu.items[0].children == [MenuItemConfig(kind: .action(.openInEditor)), MenuItemConfig(kind: .separator)])
+        #expect(menu.items[1].children == [MenuItemConfig(kind: .action(.agentSelfTest))])
+    }
+
+    @Test func duplicatesKeepFirstDepthFirstOccurrenceInEachMenu() throws {
+        let json = #"{"items":[{"action":"copy.path.name","enabled":false},{"group":"copyPathAs","items":[{"action":"copy.path.name"},{"action":"copy.path.fullPath","title":"第一个"}]},{"action":"copy.path.fullPath","title":"第二个"},{"group":"copyPathAs","items":[{"action":"open.editor"}]},{"customGroup":"custom","items":[{"action":"open.terminal"},{"action":"open.terminal"}]}],"scenes":{"file":[{"action":"copy.path.name"},{"action":"copy.path.name"}]}}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        #expect(menu.items.count == 3)
+        #expect(menu.items[0] == MenuItemConfig(kind: .action(.copyPathAs(.name)), enabled: false))
+        #expect(menu.items[1].children == [MenuItemConfig(kind: .action(.copyPathAs(.fullPath)), title: "第一个")])
+        #expect(menu.items[2].children == [MenuItemConfig(kind: .action(.openInTerminal))])
+        #expect(menu.items(for: .file) == [MenuItemConfig(kind: .action(.copyPathAs(.name)))])
+    }
+
+    @Test func emptyOrRepeatedCustomGroupIDsBecomeUniqueUUIDs() throws {
+        let json = #"{"items":[{"customGroup":"kept"},{"customGroup":""},{"customGroup":"kept"},{"customGroup":""}]}"#
+        let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
+        let ids = menu.items.compactMap { item -> String? in
+            if case .customGroup(let id) = item.kind { return id }
+            return nil
+        }
+        #expect(ids.count == 4)
+        #expect(ids.first == "kept")
+        #expect(Set(ids).count == 4)
+        #expect(ids.dropFirst().allSatisfy { UUID(uuidString: $0) != nil })
+        #expect(try JSONDecoder().decode(MenuConfig.self, from: JSONEncoder().encode(menu)) == menu)
+    }
+
 }
 
 struct ConfigCacheTests {
@@ -138,13 +221,11 @@ struct AddableMenuKindsTests {
         #expect(!config.addableKinds.contains(.group(.copyPathAs)))
         #expect(!config.addableKinds.contains(.action(.openInEditor)))
         #expect(!config.addableKinds.contains(.separator))
-        #expect(config.addableKinds.contains(.action(.copyPathAs(.name))))
+        #expect(!config.addableKinds.contains(.action(.copyPathAs(.name))))
     }
 
-    @Test func defaultMenuOffersGroupChildrenIndividually() {
-        #expect(MenuConfig.default.addableKinds == MenuAction.all.filter {
-            $0 != .copyPath && $0 != .openInTerminal && $0 != .openInEditor
-        }.map(MenuItemConfig.Kind.action))
+    @Test func defaultMenuAlreadyContainsEveryAction() {
+        #expect(MenuConfig.default.addableKinds.isEmpty)
     }
 
     @Test func fullMenuHasNoCandidates() {
@@ -154,10 +235,10 @@ struct AddableMenuKindsTests {
 }
 
 struct SettingsWindowTests {
-    @Test func legacyAndPartialConfigDefaultToOverview() throws {
+    @Test func legacyAndPartialConfigDefaultToMenu() throws {
         for json in ["{}", #"{"settingsWindow":{}}"#] {
             let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(json.utf8))
-            #expect(config.settingsWindow.lastPage == "overview")
+            #expect(config.settingsWindow.lastPage == "menu")
         }
     }
 

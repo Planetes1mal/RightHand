@@ -48,7 +48,7 @@ final class FinderSync: FIFinderSync {
         let menu = NSMenu(title: "")
         let config = configCache.current()
         for entry in MenuLayout.entries(for: selection, config: config) {
-            menu.addItem(makeItem(entry, config: config))
+            menu.addItem(makeItem(entry))
         }
         return menu
     }
@@ -66,27 +66,29 @@ final class FinderSync: FIFinderSync {
         return kind
     }
 
-    private func makeItem(_ entry: MenuEntry, config: RightHandConfig) -> NSMenuItem {
+    private func makeItem(_ entry: MenuEntry) -> NSMenuItem {
         switch entry {
         case .separator:
             return .separator()
-        case .action(let action):
+        case .action(let action, let title, let symbol):
             // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
-            let item = NSMenuItem(title: action.title(using: config), action: #selector(performMenuAction(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
             item.tag = actionsByTag.count + 1
             actionsByTag[item.tag] = action
-            if !action.symbol.isEmpty {
-                item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            if !symbol.isEmpty {
+                item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
                 item.preferredImageVisibility = .visible
             }
             return item
-        case .submenu(let title, let symbol, let entries):
+        case .submenu(_, let title, let symbol, let entries):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-            item.preferredImageVisibility = .visible
+            if !symbol.isEmpty {
+                item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+                item.preferredImageVisibility = .visible
+            }
             let submenu = NSMenu(title: title)
             for child in entries {
-                submenu.addItem(makeItem(child, config: config))
+                submenu.addItem(makeItem(child))
             }
             item.submenu = submenu
             return item

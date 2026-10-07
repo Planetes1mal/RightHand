@@ -49,6 +49,35 @@ public enum MenuAction: Hashable, Sendable {
         }
     }
 
+    /// 只有动作位于原本的内置分组时才使用短标题。
+    public var defaultGroup: MenuGroup? {
+        switch self {
+        case .copyPathAs: .copyPathAs
+        case .newFolder, .newFile: .new
+        case .agentSelfTest: .more
+        case .copyPath, .openInTerminal, .openInEditor: nil
+        }
+    }
+
+    public func fullTitle(using config: RightHandConfig) -> String {
+        switch self {
+        case .copyPathAs(let format):
+            switch format {
+            case .fullPath: "复制完整路径"
+            case .tildePath: "复制 ~ 开头的路径"
+            case .name: "复制名称"
+            case .nameWithoutExtension: "复制名称（不含扩展名）"
+            case .parentPath: "复制所在文件夹的路径"
+            case .shellEscaped: "复制带引号的路径"
+            case .fileURL: "复制文件 URL"
+            }
+        case .newFolder: "新建文件夹"
+        case .newFile(let template): "新建 \(template.title)"
+        case .agentSelfTest: "测试右手后台服务"
+        case .copyPath, .openInTerminal, .openInEditor: title(using: config)
+        }
+    }
+
     public var symbol: String {
         switch self {
         case .copyPath: "doc.on.clipboard"

@@ -49,12 +49,12 @@ private struct MenuPreviewEntries: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                 switch entry {
-                case .action(let action):
+                case .action(_, let title, let symbol):
                     HStack(spacing: 6) {
-                        if !action.symbol.isEmpty { Image(systemName: action.symbol).frame(width: 18) }
-                        Text(action.title(using: config))
+                        if !symbol.isEmpty { Image(systemName: symbol).frame(width: 18) }
+                        Text(title)
                     }
-                case .submenu(let title, let symbol, let children):
+                case .submenu(_, let title, let symbol, let children):
                     Label("\(title) ▸", systemImage: symbol)
                     MenuPreviewEntries(entries: children, config: config)
                         .padding(.leading, 24)

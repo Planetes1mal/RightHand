@@ -78,9 +78,9 @@ struct MenuEditorPage: View {
         } else {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    itemLabel(row.item.kind)
-                    if case .group(let group) = row.item.kind {
-                        Text(group.actions.map { $0.title(using: model.config) }.joined(separator: "、"))
+                    itemLabel(row.item)
+                    if row.item.isGroup {
+                        Text(row.item.children.filter { $0.kind != .separator }.map { $0.title(using: model.config, parentGroup: builtinGroup(row.item)) }.joined(separator: "、"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -88,39 +88,44 @@ struct MenuEditorPage: View {
                 }
                 Spacer(minLength: 0)
                 Toggle("显示", isOn: Binding(
-                    get: { row.item.enabled },
+                    get: { row.item.isGroup ? row.item.children.contains { $0.kind != .separator && $0.enabled } : row.item.enabled },
                     set: { setEnabled($0, for: row.id) }
                 ))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.mini)
-                .accessibilityLabel("显示\(title(row.item.kind))")
+                .accessibilityLabel("显示\(row.item.title(using: model.config))")
             }
             .padding(.vertical, 4)
         }
+    }
+
+    @ViewBuilder private func itemLabel(_ item: MenuItemConfig) -> some View {
+        let title = item.title(using: model.config)
+        if item.resolvedSymbol.isEmpty { Text(title) }
+        else { Label(title, systemImage: item.resolvedSymbol) }
     }
 
     @ViewBuilder private func itemLabel(_ kind: MenuItemConfig.Kind) -> some View {
         switch kind {
         case .action(let action):
             if action.symbol.isEmpty {
-                Text(action.title(using: model.config))
+                Text(action.fullTitle(using: model.config))
             } else {
-                Label(action.title(using: model.config), systemImage: action.symbol)
+                Label(action.fullTitle(using: model.config), systemImage: action.symbol)
             }
         case .group(let group):
             Label("\(group.title) ▸", systemImage: group.symbol)
+        case .customGroup:
+            Text("未命名分组")
         case .separator:
             Text("分隔线")
         }
     }
 
-    private func title(_ kind: MenuItemConfig.Kind) -> String {
-        switch kind {
-        case .action(let action): action.title(using: model.config)
-        case .group(let group): group.title
-        case .separator: "分隔线"
-        }
+    private func builtinGroup(_ item: MenuItemConfig) -> MenuGroup? {
+        if case .group(let group) = item.kind { return group }
+        return nil
     }
 
     private func add(_ kind: MenuItemConfig.Kind) {
@@ -130,7 +135,13 @@ struct MenuEditorPage: View {
 
     private func setEnabled(_ enabled: Bool, for id: UUID) {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
-        rows[index].item.enabled = enabled
+        if rows[index].item.isGroup {
+            for child in rows[index].item.children.indices where rows[index].item.children[child].kind != .separator {
+                rows[index].item.children[child].enabled = enabled
+            }
+        } else {
+            rows[index].item.enabled = enabled
+        }
         save()
     }
 

@@ -46,7 +46,7 @@ struct SettingsPaneContent: View {
         case .menu: MenuPane()
         case .copyPath: CopyPathPane()
         case .openWith: OpenWithPane()
-        case .shortcuts: QuickMenuPage(showPermissions: showAdvanced)
+        case .shortcuts: ShortcutsPane(showPermissions: showAdvanced)
         case .advanced: AdvancedPane()
         case .about: AboutPane()
         }

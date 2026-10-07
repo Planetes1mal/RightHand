@@ -143,6 +143,16 @@ final class AppModel {
         }
     }
 
+    func setFormatShortcutEnabled(_ enabled: Bool, for action: MenuAction) {
+        config = ConfigStore.load()
+        guard let index = config.shortcuts.firstIndex(where: { $0.action == action }) else { return }
+        config.shortcuts[index].enabled = enabled
+        let combination = config.shortcuts[index].hotKey.displayString
+        if saveConfig() {
+            logger.notice("格式快捷键：\(action.id, privacy: .public)，\(combination, privacy: .public)，\(enabled ? "启用" : "停用", privacy: .public)")
+        }
+    }
+
     func setQuickMenuEnabled(_ enabled: Bool) {
         // 保留用户在设置窗口打开后手动修改的其他配置字段。
         config = ConfigStore.load()

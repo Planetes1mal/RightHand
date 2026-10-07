@@ -2,7 +2,7 @@ import RightHandKit
 import SwiftUI
 
 private enum PreviewScene: String, CaseIterable {
-    case file = "选中文件", folder = "选中文件夹", multiple = "多选", container = "空白处"
+    case file = "文件", folder = "文件夹", multiple = "多选", container = "空白处"
 
     var selection: MenuSelection {
         switch self {
@@ -21,16 +21,22 @@ struct MenuPreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("预览").font(.headline)
-            Picker("场景", selection: $scene) {
-                ForEach(PreviewScene.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            ViewThatFits(in: .horizontal) {
+                scenePicker.pickerStyle(.segmented)
+                scenePicker.pickerStyle(.menu)
             }
-            .pickerStyle(.segmented)
             .labelsHidden()
             .controlSize(.small)
             MenuPreviewEntries(entries: MenuLayout.entries(for: scene.selection, config: config), config: config)
             Text("访达自带的菜单项会排在这些项上面。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var scenePicker: some View {
+        Picker("场景", selection: $scene) {
+            ForEach(PreviewScene.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
     }
 }

@@ -37,7 +37,7 @@ struct SettingsRootView: View {
         NavigationSplitView {
             List(SettingsPage.allCases, selection: Binding<SettingsPage?>(
                 get: { SettingsPage(rawValue: selectedPage) ?? .overview },
-                set: { if let page = $0 { selectedPage = page.rawValue } }
+                set: { if let page = $0 { select(page) } }
             )) { page in
                 Label(page.title, systemImage: page.symbol).tag(page)
             }
@@ -57,6 +57,9 @@ struct SettingsRootView: View {
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: 760, minHeight: 520)
         .task {
+            // 关闭窗口会退出 App，SceneStorage 不足以跨此次退出恢复页面。
+            // 这里只读配置，用户切换页面时才写回。
+            selectedPage = (SettingsPage(rawValue: model.config.settingsWindow.lastPage) ?? .overview).rawValue
             model.refresh()
             if model.agentStatus == .enabled { await model.testConnection() }
         }
@@ -71,8 +74,13 @@ struct SettingsRootView: View {
         case .menu: MenuEditorPage()
         case .openWith: OpenWithPage()
         case .copyPath: CopyPathPage()
-        case .quickMenu: QuickMenuPage { selectedPage = SettingsPage.overview.rawValue }
+        case .quickMenu: QuickMenuPage { select(.overview) }
         case .about: AboutPage()
         }
+    }
+
+    private func select(_ page: SettingsPage) {
+        selectedPage = page.rawValue
+        model.setSettingsPage(page.rawValue)
     }
 }

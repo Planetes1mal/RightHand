@@ -112,6 +112,12 @@ final class AppModel {
         lastError = "这个 App 无法使用"
     }
 
+    func setSettingsPage(_ page: String) {
+        config = ConfigStore.load()
+        config.settingsWindow.lastPage = page
+        saveConfig()
+    }
+
     /// 权限要授给后台服务（监听快捷键的是它），所以让它来请求；
     /// 同时打开系统设置的辅助功能页面，之前拒绝过的话系统不会再弹提示。
     func requestAccessibility() {

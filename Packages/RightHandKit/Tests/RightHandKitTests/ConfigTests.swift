@@ -152,3 +152,29 @@ struct AddableMenuKindsTests {
         #expect(MenuConfig(items: kinds.map { MenuItemConfig(kind: $0) }).addableKinds.isEmpty)
     }
 }
+
+struct SettingsWindowTests {
+    @Test func legacyAndPartialConfigDefaultToOverview() throws {
+        for json in ["{}", #"{"settingsWindow":{}}"#] {
+            let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(json.utf8))
+            #expect(config.settingsWindow.lastPage == "overview")
+        }
+    }
+
+    @Test func pageSurvivesSaveLoadAndOtherFieldUpdate() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        var config = RightHandConfig(settingsWindow: SettingsWindowSettings(lastPage: "openWith"))
+        config.openWith.editor = AppChoice(bundleID: "abnerworks.Typora", name: "Typora")
+        try ConfigStore.save(config, to: url)
+        var loaded = ConfigStore.load(from: url)
+        #expect(loaded == config)
+        loaded.copyPath.defaultFormat = .name
+        try ConfigStore.save(loaded, to: url)
+        let reloaded = ConfigStore.load(from: url)
+        #expect(reloaded.settingsWindow.lastPage == "openWith")
+        #expect(reloaded.openWith == config.openWith)
+        #expect(reloaded.menu == config.menu)
+    }
+}

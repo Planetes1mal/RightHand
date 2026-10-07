@@ -9,17 +9,20 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var menu: MenuConfig
     public var quickMenu: QuickMenuSettings
     public var openWith: OpenWithSettings
+    public var settingsWindow: SettingsWindowSettings
 
     public init(
         copyPath: CopyPathSettings = CopyPathSettings(),
         menu: MenuConfig = .default,
         quickMenu: QuickMenuSettings = QuickMenuSettings(),
-        openWith: OpenWithSettings = OpenWithSettings()
+        openWith: OpenWithSettings = OpenWithSettings(),
+        settingsWindow: SettingsWindowSettings = SettingsWindowSettings()
     ) {
         self.copyPath = copyPath
         self.menu = menu
         self.quickMenu = quickMenu
         self.openWith = openWith
+        self.settingsWindow = settingsWindow
     }
 
     // 字段缺失时用默认值，这样旧版本写的配置文件也能读
@@ -29,6 +32,21 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         menu = try container.decodeIfPresent(MenuConfig.self, forKey: .menu) ?? .default
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
         openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
+        settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
+    }
+}
+
+/// 设置窗口退出后仍需保留的页面标识；页面的界面定义留在设置 App 中。
+public struct SettingsWindowSettings: Codable, Sendable, Equatable {
+    public var lastPage: String
+
+    public init(lastPage: String = "overview") {
+        self.lastPage = lastPage
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        lastPage = try container.decodeIfPresent(String.self, forKey: .lastPage) ?? "overview"
     }
 }
 

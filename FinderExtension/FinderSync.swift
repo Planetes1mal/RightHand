@@ -106,22 +106,7 @@ final class FinderSync: FIFinderSync {
         request.action = action.id
         logger.info("菜单执行 \(action.id, privacy: .public)：\(request.context.rawValue, privacy: .public)，目标 \(request.targetPath ?? "无")")
 
-        switch action {
-        case .copyPath:
-            copyPaths(request.subjectPaths, format: configCache.current().copyPath.defaultFormat)
-        case .copyPathAs(let format):
-            copyPaths(request.subjectPaths, format: format)
-        default:
-            forwardToAgent(request)
-        }
-    }
-
-    private func copyPaths(_ paths: [String], format: PathFormat) {
-        guard !paths.isEmpty else { return }
-        let text = PathFormatter.string(for: paths.map { URL(filePath: $0) }, format: format)
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        forwardToAgent(request)
     }
 
     private func forwardToAgent(_ request: AgentRequest) {

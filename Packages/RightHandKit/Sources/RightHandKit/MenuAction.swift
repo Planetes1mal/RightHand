@@ -1,7 +1,10 @@
+import Foundation
+
 /// 菜单里能执行的动作。XPC 请求和配置文件都使用稳定的字符串 ID。
 public enum MenuAction: Hashable, Sendable {
     case copyPath
     case copyPathAs(PathFormat)
+    case copyCustom(String)
     case openInTerminal
     case openInEditor
     case newFolder
@@ -12,6 +15,7 @@ public enum MenuAction: Hashable, Sendable {
         switch self {
         case .copyPath: "copy.path"
         case .copyPathAs(let format): "copy.path.\(format.rawValue)"
+        case .copyCustom(let id): "copy.custom.\(id)"
         case .openInTerminal: "open.terminal"
         case .openInEditor: "open.editor"
         case .newFolder: "new.folder"
@@ -21,6 +25,10 @@ public enum MenuAction: Hashable, Sendable {
     }
 
     public init?(id: String) {
+        if id.hasPrefix("copy.custom."), id.count > "copy.custom.".count {
+            self = .copyCustom(String(id.dropFirst("copy.custom.".count)))
+            return
+        }
         guard let action = Self.all.first(where: { $0.id == id }) else { return nil }
         self = action
     }
@@ -29,6 +37,7 @@ public enum MenuAction: Hashable, Sendable {
         switch self {
         case .copyPath: "复制路径"
         case .copyPathAs(let format): format.title
+        case .copyCustom: "未命名格式"
         case .openInTerminal: "在终端打开"
         case .openInEditor: "用编辑器打开"
         case .newFolder: "文件夹"
@@ -39,6 +48,8 @@ public enum MenuAction: Hashable, Sendable {
 
     public func title(using config: RightHandConfig) -> String {
         switch self {
+        case .copyCustom(let id):
+            config.copyPath.customFormat(id: id)?.displayName ?? "未命名格式"
         case .openInTerminal:
             config.openWith.terminal.bundleID == OpenWithSettings.defaultTerminal.bundleID
                 ? "在终端打开" : "在 \(config.openWith.terminal.name) 中打开"
@@ -52,7 +63,7 @@ public enum MenuAction: Hashable, Sendable {
     /// 只有动作位于原本的内置分组时才使用短标题。
     public var defaultGroup: MenuGroup? {
         switch self {
-        case .copyPathAs: .copyPathAs
+        case .copyPathAs, .copyCustom: .copyPathAs
         case .newFolder, .newFile: .new
         case .agentSelfTest: .more
         case .copyPath, .openInTerminal, .openInEditor: nil
@@ -70,7 +81,10 @@ public enum MenuAction: Hashable, Sendable {
             case .parentPath: "复制所在文件夹的路径"
             case .shellEscaped: "复制带引号的路径"
             case .fileURL: "复制文件 URL"
+            case .relativePath: "复制相对路径"
             }
+        case .copyCustom:
+            Self.customFullTitle(name: title(using: config))
         case .newFolder: "新建文件夹"
         case .newFile(let template): "新建 \(template.title)"
         case .agentSelfTest: "测试右手后台服务"
@@ -81,7 +95,7 @@ public enum MenuAction: Hashable, Sendable {
     public var symbol: String {
         switch self {
         case .copyPath: "doc.on.clipboard"
-        case .copyPathAs: ""
+        case .copyPathAs, .copyCustom: ""
         case .openInTerminal: "apple.terminal"
         case .openInEditor: "chevron.left.forwardslash.chevron.right"
         case .newFolder: "folder.badge.plus"
@@ -94,6 +108,11 @@ public enum MenuAction: Hashable, Sendable {
         [.copyPath] + PathFormat.allCases.map(Self.copyPathAs)
             + [.openInTerminal, .openInEditor, .newFolder]
             + FileTemplate.allCases.map(Self.newFile) + [.agentSelfTest]
+    }
+
+    private static func customFullTitle(name: String) -> String {
+        let separator = name.range(of: #"^\p{Han}"#, options: .regularExpression) == nil ? " " : ""
+        return "复制\(separator)\(name)"
     }
 
 }

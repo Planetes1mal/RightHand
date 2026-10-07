@@ -48,14 +48,14 @@ struct AgentRequestTests {
         #expect(request.subjectPaths == ["/dir"])
     }
 
-    @Test func sidebarUsesClickedFolderInsteadOfCurrentDirectory() {
+    @Test func sidebarUsesClickedFolderInsteadOfCurrentDirectory() throws {
         // macOS 27 的侧边栏回调：paths 是被右键的位置，targetPath 是窗口当前目录。
         let request = AgentRequest(
             action: MenuAction.copyPath.id, context: .sidebar,
             paths: ["/Users/tester/MyData"], targetPath: "/Users/tester/Desktop"
         )
         #expect(request.subjectPaths == ["/Users/tester/MyData"])
-        #expect(PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: .name) == "MyData")
+        #expect(try PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: .name) == "MyData")
     }
 
     @Test func sidebarUsesOnlyFirstLocation() {

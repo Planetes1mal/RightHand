@@ -23,6 +23,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         self.quickMenu = quickMenu
         self.openWith = openWith
         self.settingsWindow = settingsWindow
+        removeMissingCustomFormats()
     }
 
     // 字段缺失时用默认值，这样旧版本写的配置文件也能读
@@ -33,6 +34,21 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
         openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
+        removeMissingCustomFormats()
+    }
+
+    private mutating func removeMissingCustomFormats() {
+        let ids = Set(copyPath.customFormats.map(\.id))
+        func cleaned(_ items: [MenuItemConfig]) -> [MenuItemConfig] {
+            items.compactMap { original in
+                var item = original
+                if case .action(.copyCustom(let id)) = item.kind, !ids.contains(id) { return nil }
+                item.children = cleaned(item.children)
+                return item
+            }
+        }
+        menu.items = cleaned(menu.items)
+        menu.scenes = menu.scenes.mapValues(cleaned)
     }
 }
 
@@ -145,19 +161,5 @@ public enum ConfigStore {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(config).write(to: url, options: .atomic)
-    }
-}
-
-public struct CopyPathSettings: Codable, Sendable, Equatable {
-    public var defaultFormat: PathFormat
-
-    public init(defaultFormat: PathFormat = .fullPath) {
-        self.defaultFormat = defaultFormat
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let rawValue = try container.decodeIfPresent(String.self, forKey: .defaultFormat)
-        defaultFormat = rawValue.flatMap(PathFormat.init(rawValue:)) ?? .fullPath
     }
 }

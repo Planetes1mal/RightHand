@@ -67,7 +67,7 @@ final class AppModel {
 
     // MARK: - 设置
 
-    func setDefaultCopyPathFormat(_ format: PathFormat) {
+    func setDefaultCopyPathFormat(_ format: CopyFormat) {
         config = ConfigStore.load()
         config.copyPath.defaultFormat = format
         saveConfig()

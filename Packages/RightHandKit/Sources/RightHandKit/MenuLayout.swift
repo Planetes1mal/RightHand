@@ -23,6 +23,9 @@ public enum MenuLayout {
         for item in items {
             switch item.kind {
             case .action(let action):
+                if case .copyCustom(let id) = action {
+                    guard let format = config.copyPath.customFormat(id: id), !format.template.isEmpty else { continue }
+                }
                 if item.enabled, action.isVisible(for: selection) {
                     entries.append(.action(action, title: item.title(using: config, parentGroup: parentGroup), symbol: item.resolvedSymbol))
                 }

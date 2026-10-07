@@ -16,6 +16,8 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
     case shellEscaped
     /// `file:///Users/roy-h/Codes/RightHand/`
     case fileURL
+    /// 从 Git 仓库根目录或指定文件夹算起。
+    case relativePath
 
     public var title: String {
         switch self {
@@ -26,6 +28,7 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
         case .parentPath: "所在文件夹的路径"
         case .shellEscaped: "终端里可用的路径（带引号）"
         case .fileURL: "文件 URL"
+        case .relativePath: "相对路径"
         }
     }
 
@@ -38,8 +41,9 @@ public enum PathFormatter {
         format: PathFormat,
         separator: String = "\n",
         homeDirectory: String = RealUser.homeDirectory
-    ) -> String {
-        urls.map { string(for: $0, format: format, homeDirectory: homeDirectory) }
+    ) throws -> String {
+        guard format != .relativePath else { throw CopyFormattingError.settingsRequired }
+        return try urls.map { try string(for: $0, format: format, homeDirectory: homeDirectory) }
             .joined(separator: separator)
     }
 
@@ -54,7 +58,7 @@ public enum PathFormatter {
         return path
     }
 
-    static func string(for url: URL, format: PathFormat, homeDirectory: String) -> String {
+    static func string(for url: URL, format: PathFormat, homeDirectory: String) throws -> String {
         let path = path(of: url)
         switch format {
         case .fullPath:
@@ -74,6 +78,8 @@ public enum PathFormatter {
         case .fileURL:
             let hint: URL.DirectoryHint = url.hasDirectoryPath ? .isDirectory : .notDirectory
             return URL(filePath: path, directoryHint: hint).absoluteString
+        case .relativePath:
+            throw CopyFormattingError.settingsRequired
         }
     }
 }

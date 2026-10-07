@@ -51,7 +51,9 @@ nonisolated enum ActionRunner {
         case .copyPath:
             copyPaths(request, format: configCache.current().copyPath.defaultFormat, completion: completion)
         case .copyPathAs(let format):
-            copyPaths(request, format: format, completion: completion)
+            copyPaths(request, format: .builtIn(format), completion: completion)
+        case .copyCustom(let id):
+            copyPaths(request, format: .custom(id), completion: completion)
         }
     }
 
@@ -79,20 +81,30 @@ nonisolated enum ActionRunner {
 
     private static func copyPaths(
         _ request: AgentRequest,
-        format: PathFormat,
+        format: CopyFormat,
         completion: @escaping @Sendable (AgentResponse) -> Void
     ) {
-        // 右键菜单在扩展里直接复制；快捷键菜单在后台服务里复制。
         guard !request.subjectPaths.isEmpty else {
             completion(.failure("没有可以复制的路径"))
             return
         }
-        let text = PathFormatter.string(for: request.subjectPaths.map { URL(filePath: $0) }, format: format)
-        DispatchQueue.main.async {
-            let pasteboard = NSPasteboard.general
-            pasteboard.clearContents()
-            pasteboard.setString(text, forType: .string)
-            completion(.success)
+        let settings = configCache.current().copyPath
+        do {
+            let result = try CopyFormatter.format(for: request.subjectPaths.map { URL(filePath: $0) },
+                                                  format: format, settings: settings)
+            logger.info("复制：\(request.action, privacy: .public)，\(request.subjectPaths.count) 项，使用回退 \(result.usedFallback)")
+            DispatchQueue.main.async {
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                guard pasteboard.setString(result.text, forType: .string) else {
+                    completion(.failure("没有复制：无法写入剪贴板。"))
+                    return
+                }
+                CopyNotice.shared.show(text: result.text, count: request.subjectPaths.count, style: settings.notice)
+                completion(.success)
+            }
+        } catch {
+            completion(.failure(error.localizedDescription))
         }
     }
 

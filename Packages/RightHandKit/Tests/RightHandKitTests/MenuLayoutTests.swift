@@ -138,6 +138,7 @@ struct MenuLayoutTests {
         (.copyPathAs(.parentPath), "所在文件夹的路径", "复制所在文件夹的路径", .copyPathAs),
         (.copyPathAs(.shellEscaped), "终端里可用的路径（带引号）", "复制带引号的路径", .copyPathAs),
         (.copyPathAs(.fileURL), "文件 URL", "复制文件 URL", .copyPathAs),
+        (.copyPathAs(.relativePath), "相对路径", "复制相对路径", .copyPathAs),
         (.newFolder, "文件夹", "新建文件夹", .new),
         (.newFile(.markdown), "Markdown 文件", "新建 Markdown 文件", .new),
         (.newFile(.word), "Word 文档", "新建 Word 文档", .new),

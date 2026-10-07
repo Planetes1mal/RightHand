@@ -4,6 +4,7 @@ import SwiftUI
 struct QuickMenuPage: View {
     @Environment(AppModel.self) private var model
     let showPermissions: () -> Void
+    @State private var recordingHint: String?
 
     var body: some View {
         Form {
@@ -17,9 +18,12 @@ struct QuickMenuPage: View {
                 }
 
                 LabeledContent("快捷键") {
-                    HotKeyRecorder(hotKey: model.config.quickMenu.hotKey) { model.setQuickMenuHotKey($0) }
+                    HotKeyRecorder(hotKey: model.config.quickMenu.hotKey, config: model.config,
+                                   onChange: model.setQuickMenuHotKey, onHint: { recordingHint = $0 })
                 }
                 .disabled(!model.config.quickMenu.enabled)
+
+                if let recordingHint { Text(recordingHint).foregroundStyle(.orange) }
 
                 if !model.accessibilityRowStatus.isOK || !model.finderAutomationRowStatus.isOK {
                     LabeledContent {

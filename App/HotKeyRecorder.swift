@@ -1,68 +1,96 @@
 import AppKit
-import SwiftUI
+import Observation
 import RightHandKit
+import SwiftUI
 
-/// 录制快捷键的按钮：点一下进入录制状态，按下新的组合键就保存，按 Esc 取消。
-struct HotKeyRecorder: View {
-    let hotKey: HotKey
-    let onChange: (HotKey) -> Void
+/// 所有录制按钮共用一个监听器，换按钮、换窗格或点别处时结束上一次录制。
+@Observable
+private final class HotKeyRecording {
+    static let shared = HotKeyRecording()
+    private(set) var activeID: UUID?
+    @ObservationIgnored private var monitor: Any?
+    @ObservationIgnored private var cancellation: (() -> Void)?
+    @ObservationIgnored private var hint: ((String?) -> Void)?
 
-    @State private var isRecording = false
-    @State private var monitor: Any?
-    @State private var hint: String?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if let hint {
-                Text(hint)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+    func start(id: UUID, action: MenuAction?, config: RightHandConfig,
+               onChange: @escaping (HotKey) -> Void, onCancel: @escaping () -> Void,
+               onHint: @escaping (String?) -> Void) {
+        stop(cancelled: true)
+        activeID = id
+        cancellation = onCancel
+        hint = onHint
+        onHint(nil)
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseUp, .rightMouseUp]) { [weak self] event in
+            guard let self else { return event }
+            if event.type != .keyDown {
+                // 等本次点击的按钮动作先完成；点击另一个录制按钮时不取消新按钮。
+                let previous = self.activeID
+                Task { @MainActor [weak self] in
+                    guard let self, self.activeID == previous else { return }
+                    self.stop(cancelled: true)
+                }
+                return event
             }
-            Button(isRecording ? "请按下快捷键…" : hotKey.displayString) {
-                isRecording ? stopRecording() : startRecording()
+            if event.keyCode == 0x35 {
+                self.stop(cancelled: true)
+                return nil
             }
-            .monospaced()
-        }
-        .onDisappear { stopRecording() }
-    }
-
-    private func startRecording() {
-        hint = "按 Esc 取消"
-        isRecording = true
-        // 录制期间吞掉所有按键，免得触发 App 里的其他快捷键
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            record(event)
+            let label = HotKey.specialKeyLabel(for: event.keyCode)
+                ?? (event.charactersIgnoringModifiers ?? "").uppercased()
+            let candidate = HotKey(keyCode: event.keyCode,
+                                   modifiers: .init(eventFlags: UInt64(event.modifierFlags.rawValue)), keyLabel: label)
+            if let message = ShortcutValidation.message(for: candidate, recording: action, config: config) {
+                onHint(message)
+                return nil
+            }
+            guard !label.isEmpty else { return nil }
+            self.stop(cancelled: false)
+            onChange(candidate)
             return nil
         }
     }
 
-    private func record(_ event: NSEvent) {
-        if event.keyCode == 0x35 { // Esc
-            stopRecording()
-            return
+    func stop(id: UUID? = nil, cancelled: Bool) {
+        if let id, activeID != id { return }
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        activeID = nil
+        let onCancel = cancellation
+        let onHint = hint
+        cancellation = nil
+        hint = nil
+        onHint?(nil)
+        if cancelled { onCancel?() }
+    }
+}
+
+struct HotKeyRecorder: View {
+    let hotKey: HotKey?
+    var action: MenuAction? = nil
+    let config: RightHandConfig
+    var startAutomatically = false
+    let onChange: (HotKey) -> Void
+    var onCancel: () -> Void = {}
+    var onHint: (String?) -> Void = { _ in }
+    @State private var id = UUID()
+    @State private var recording = HotKeyRecording.shared
+
+    private var isRecording: Bool { recording.activeID == id }
+
+    var body: some View {
+        Button(isRecording ? "按下快捷键…" : hotKey?.displayString ?? "点按录制") {
+            if isRecording { recording.stop(id: id, cancelled: true) }
+            else { start() }
         }
-        let label = HotKey.specialKeyLabel(for: event.keyCode)
-            ?? (event.charactersIgnoringModifiers ?? "").uppercased()
-        let candidate = HotKey(
-            keyCode: event.keyCode,
-            modifiers: HotKey.Modifiers(eventFlags: UInt64(event.modifierFlags.rawValue)),
-            keyLabel: label
-        )
-        guard candidate.isValid, !label.isEmpty else {
-            hint = "需要包含 ⌃、⌥ 或 ⌘"
-            NSSound.beep()
-            return
-        }
-        onChange(candidate)
-        stopRecording()
+        .monospaced()
+        .frame(minWidth: 100)
+        .tint(isRecording ? .accentColor : nil)
+        .onAppear { if startAutomatically { start() } }
+        .onDisappear { recording.stop(id: id, cancelled: true) }
     }
 
-    private func stopRecording() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        monitor = nil
-        isRecording = false
-        hint = nil
+    private func start() {
+        recording.start(id: id, action: action, config: config,
+                        onChange: onChange, onCancel: onCancel, onHint: onHint)
     }
 }

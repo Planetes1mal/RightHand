@@ -74,6 +74,75 @@ final class AppModel {
         saveConfig()
     }
 
+    func setCopyNotice(_ notice: CopyNoticeStyle) {
+        config = ConfigStore.load()
+        config.copyPath.notice = notice
+        saveConfig()
+    }
+
+    func setRelativePathBase(_ base: RelativePathBase) {
+        config = ConfigStore.load()
+        config.copyPath.relativePath.base = base
+        saveConfig()
+    }
+
+    func setRelativePathFolder(_ path: String) {
+        config = ConfigStore.load()
+        config.copyPath.relativePath.base = .folder
+        config.copyPath.relativePath.folder = path
+        saveConfig()
+    }
+
+    func setRelativePathFallback(_ fallback: RelativePathFallback) {
+        config = ConfigStore.load()
+        config.copyPath.relativePath.fallback = fallback
+        saveConfig()
+    }
+
+    func addCustomCopyFormat() -> String? {
+        let id = UUID().uuidString
+        config = ConfigEditing.addingCustomFormat(to: ConfigStore.load(), id: id)
+        guard saveConfig() else { return nil }
+        logger.notice("新建自定义格式：\(id, privacy: .public)")
+        return id
+    }
+
+    func updateCustomCopyFormat(_ id: String, name: String? = nil, template: String? = nil) {
+        config = ConfigStore.load()
+        guard let index = config.copyPath.customFormats.firstIndex(where: { $0.id == id }) else { return }
+        if let name { config.copyPath.customFormats[index].name = name }
+        if let template { config.copyPath.customFormats[index].template = template }
+        saveConfig()
+    }
+
+    @discardableResult func deleteCustomCopyFormat(_ id: String) -> Bool {
+        config = ConfigEditing.deletingCustomFormat(id, from: ConfigStore.load())
+        guard saveConfig() else { return false }
+        logger.notice("删除自定义格式：\(id, privacy: .public)")
+        return true
+    }
+
+    func setFormatShortcut(_ hotKey: HotKey?, for action: MenuAction) {
+        config = ConfigStore.load()
+        guard action.copyFormat != nil else { return }
+        if let hotKey {
+            if let message = ShortcutValidation.message(for: hotKey, recording: action, config: config) {
+                lastError = message
+                return
+            }
+            if let index = config.shortcuts.firstIndex(where: { $0.action == action }) {
+                config.shortcuts[index].hotKey = hotKey
+            } else {
+                config.shortcuts.append(FormatShortcut(action: action, hotKey: hotKey))
+            }
+        } else {
+            config.shortcuts.removeAll { $0.action == action }
+        }
+        if saveConfig() {
+            logger.notice("格式快捷键：\(action.id, privacy: .public)，\(hotKey?.displayString ?? "清除", privacy: .public)")
+        }
+    }
+
     func setQuickMenuEnabled(_ enabled: Bool) {
         // 保留用户在设置窗口打开后手动修改的其他配置字段。
         config = ConfigStore.load()
@@ -83,6 +152,10 @@ final class AppModel {
 
     func setQuickMenuHotKey(_ hotKey: HotKey) {
         config = ConfigStore.load()
+        if let message = ShortcutValidation.message(for: hotKey, recording: nil, config: config) {
+            lastError = message
+            return
+        }
         config.quickMenu.hotKey = hotKey
         saveConfig()
     }

@@ -44,7 +44,7 @@ struct SettingsPaneContent: View {
     @ViewBuilder var body: some View {
         switch pane {
         case .menu: MenuPane()
-        case .copyPath: CopyPathPage()
+        case .copyPath: CopyPathPane()
         case .openWith: OpenWithPane()
         case .shortcuts: QuickMenuPage(showPermissions: showAdvanced)
         case .advanced: AdvancedPane()

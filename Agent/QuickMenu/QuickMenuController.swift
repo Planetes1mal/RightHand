@@ -169,11 +169,13 @@ final class QuickMenuController: NSObject {
             actionsByTag[item.tag] = action
             if !action.symbol.isEmpty {
                 item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+                item.preferredImageVisibility = .visible
             }
             return item
         case .submenu(let title, let symbol, let entries):
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            item.preferredImageVisibility = .visible
             let submenu = NSMenu(title: title)
             for child in entries {
                 submenu.addItem(makeItem(child, config: config))

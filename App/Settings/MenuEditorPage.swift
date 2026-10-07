@@ -19,8 +19,8 @@ struct MenuEditorPage: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("一级菜单").font(.headline)
                         List {
-                            ForEach($rows) { $row in
-                                editorRow(item: $row.item)
+                            ForEach(rows) { row in
+                                editorRow(row)
                                     .contextMenu {
                                         Button("上移") { move(row.id, by: -1) }
                                             .disabled(rows.first?.id == row.id)
@@ -68,8 +68,8 @@ struct MenuEditorPage: View {
         }
     }
 
-    @ViewBuilder private func editorRow(item: Binding<MenuItemConfig>) -> some View {
-        if item.wrappedValue.kind == .separator {
+    @ViewBuilder private func editorRow(_ row: EditorRow) -> some View {
+        if row.item.kind == .separator {
             HStack {
                 Text("分隔线").foregroundStyle(.secondary)
                 Rectangle().fill(.quaternary).frame(height: 1)
@@ -78,8 +78,8 @@ struct MenuEditorPage: View {
         } else {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    itemLabel(item.wrappedValue.kind)
-                    if case .group(let group) = item.wrappedValue.kind {
+                    itemLabel(row.item.kind)
+                    if case .group(let group) = row.item.kind {
                         Text(group.actions.map { $0.title(using: model.config) }.joined(separator: "、"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -88,13 +88,13 @@ struct MenuEditorPage: View {
                 }
                 Spacer(minLength: 0)
                 Toggle("显示", isOn: Binding(
-                    get: { item.wrappedValue.enabled },
-                    set: { item.wrappedValue.enabled = $0; save() }
+                    get: { row.item.enabled },
+                    set: { setEnabled($0, for: row.id) }
                 ))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.mini)
-                .accessibilityLabel("显示\(title(item.wrappedValue.kind))")
+                .accessibilityLabel("显示\(title(row.item.kind))")
             }
             .padding(.vertical, 4)
         }
@@ -125,6 +125,12 @@ struct MenuEditorPage: View {
 
     private func add(_ kind: MenuItemConfig.Kind) {
         rows.append(EditorRow(item: MenuItemConfig(kind: kind)))
+        save()
+    }
+
+    private func setEnabled(_ enabled: Bool, for id: UUID) {
+        guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+        rows[index].item.enabled = enabled
         save()
     }
 

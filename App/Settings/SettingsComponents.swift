@@ -39,3 +39,27 @@ struct StatusRow<Accessory: View>: View {
         }
     }
 }
+
+/// 固定窗格中的分组底色；分隔线由内容决定。
+struct PaneGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(.horizontal, 14)
+            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+struct StatusValue: View {
+    let status: RowStatus
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: status.isOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(status.isOK ? .green : .orange)
+            Text(status.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout)
+    }
+}

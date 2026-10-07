@@ -22,6 +22,7 @@ final class AppModel {
 
     private(set) var extensionEnabled = false
     private(set) var agentStatus: AgentStatus = .notRegistered
+    private(set) var isTestingConnection = false
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
     private(set) var config = ConfigStore.load()
@@ -106,6 +107,21 @@ final class AppModel {
         config = ConfigStore.load()
         config.openWith.editor = choice
         if saveConfig() { logger.notice("已选择编辑器：\(choice.bundleID, privacy: .public)，\(choice.name, privacy: .public)") }
+    }
+
+    func clearLastError() { lastError = nil }
+
+    func revealConfig() {
+        guard let url = ConfigStore.fileURL else {
+            lastError = ConfigStoreError.noContainer.localizedDescription
+            return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    @discardableResult func resetAllSettings() -> Bool {
+        config = ConfigEditing.resettingSettings(in: ConfigStore.load())
+        return saveConfig()
     }
 
     func reportUnusableApp() {
@@ -195,6 +211,9 @@ final class AppModel {
     }
 
     func testConnection() async {
+        guard !isTestingConnection else { return }
+        isTestingConnection = true
+        defer { isTestingConnection = false }
         do {
             let version = try await client.ping()
             connectionResult = .connected(version: version)

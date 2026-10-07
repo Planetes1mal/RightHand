@@ -50,10 +50,10 @@ struct MenuEditorPage: View {
                             Button("恢复默认") { confirmingReset = true }
                         }
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(minWidth: 0, maxWidth: .infinity)
                     Divider()
                     MenuPreview(config: model.config)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
                 }
             }
             .formStyle(.grouped)
@@ -70,7 +70,10 @@ struct MenuEditorPage: View {
 
     @ViewBuilder private func editorRow(item: Binding<MenuItemConfig>) -> some View {
         if item.wrappedValue.kind == .separator {
-            HStack { Text("分隔线").foregroundStyle(.secondary); Divider() }
+            HStack {
+                Text("分隔线").foregroundStyle(.secondary)
+                Rectangle().fill(.quaternary).frame(height: 1)
+            }
                 .padding(.vertical, 6)
         } else {
             HStack(alignment: .top, spacing: 8) {

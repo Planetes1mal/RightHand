@@ -135,6 +135,34 @@ final class MenuEditorState {
         return finish(MenuEditing.changingTitle(title, at: position, in: original, using: config), original: original)
     }
 
+    @discardableResult func changeSymbol(_ symbol: String, for id: UUID) -> Bool {
+        guard let position = position(for: id) else { return false }
+        let original = items
+        return finish(MenuEditing.changingSymbol(symbol, at: position, in: original), original: original)
+    }
+
+    @discardableResult func applyCreatedGroup(_ result: MenuEditResult) -> Bool {
+        let original = items
+        guard result.items != original, let insertion = result.selection, insertion.child == nil,
+              let group = MenuEditing.item(at: insertion, in: result.items), group.isGroup else { return false }
+        let allNodes = nodes.flatMap { [$0] + $0.children }
+        let movingNodes = group.children.compactMap { item -> MenuEditorNode? in
+            guard case .action(let action) = item.kind else { return nil }
+            return allNodes.first { $0.value.kind == .action(action) }
+        }
+        guard movingNodes.count == group.children.count else { return false }
+
+        // 先按 UUID 从原位置取走动作，再按纯函数给出的最终位置放入新组。
+        // 原分组与分隔线保持原节点，空分组也保留。
+        for node in movingNodes {
+            if let source = position(for: node.id) { _ = takeNode(at: source) }
+        }
+        var newGroup = MenuEditorNode(item: group)
+        newGroup.children = movingNodes
+        insert(newGroup, at: insertion)
+        return finish(result, original: original)
+    }
+
     @discardableResult func add(_ kind: MenuItemConfig.Kind, after id: UUID?, using config: RightHandConfig) -> Bool {
         let original = items
         let result = MenuEditing.adding(kind, after: id.flatMap { position(for: $0) }, to: original, using: config)

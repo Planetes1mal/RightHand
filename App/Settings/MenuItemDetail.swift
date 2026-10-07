@@ -6,6 +6,7 @@ struct MenuItemDetail: View {
     let config: RightHandConfig
     let onChange: () -> Void
     @State private var titleText = ""
+    @State private var showingSymbolPicker = false
     @FocusState private var titleFocused: Bool
 
     var body: some View {
@@ -104,13 +105,17 @@ struct MenuItemDetail: View {
         HStack(spacing: 8) {
             if item.kind != .separator {
                 fieldLabel("图标")
-                Button {} label: {
+                Button { showingSymbolPicker = true } label: {
                     HStack(spacing: 5) {
                         if !info.symbol.isEmpty { Image(systemName: info.symbol) }
                         Text(info.symbol.isEmpty ? "添加图标…" : "更换…")
                     }
                 }
-                .disabled(true)
+                .popover(isPresented: $showingSymbolPicker) {
+                    SymbolPicker(currentSymbol: info.symbol) { symbol in
+                        if editor.changeSymbol(symbol, for: id) { onChange() }
+                    }
+                }
             }
             if !item.isGroup {
                 fieldLabel("位置")

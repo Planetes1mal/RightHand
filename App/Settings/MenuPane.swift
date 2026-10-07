@@ -6,6 +6,7 @@ struct MenuPane: View {
     @Environment(AppModel.self) private var model
     @State private var editor = MenuEditorState()
     @State private var pendingAlert: MenuPaneAlert?
+    @State private var showingNewGroup = false
 
     private var isReadOnly: Bool { editor.isReadOnly(using: model.config) }
 
@@ -20,7 +21,13 @@ struct MenuPane: View {
                 VStack(spacing: 10) {
                     detail.frame(width: 504, height: 150)
                         .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
-                    interimPreview.frame(width: 504, height: 289)
+                    MenuPreview(
+                        config: model.config,
+                        scene: editor.scene,
+                        selection: editor.selectedID.flatMap { editor.position(for: $0) },
+                        items: editor.items
+                    )
+                        .frame(width: 504, height: 289)
                         .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
                 }
             }
@@ -33,6 +40,11 @@ struct MenuPane: View {
         .frame(width: 860, height: 540, alignment: .topLeading)
         .onAppear { editor.synchronize(using: model.config) }
         .onChange(of: model.config.menu) { _, _ in editor.synchronize(using: model.config) }
+        .sheet(isPresented: $showingNewGroup) {
+            NewGroupSheet(items: editor.items, config: model.config) { result in
+                if editor.applyCreatedGroup(result) { save() }
+            }
+        }
         .alert(pendingAlert?.title ?? "", isPresented: Binding(
             get: { pendingAlert != nil },
             set: { if !$0 { pendingAlert = nil } }
@@ -236,7 +248,7 @@ struct MenuPane: View {
     @ViewBuilder private func addMenuContent(after id: UUID?) -> some View {
         Text(MenuEditing.addDestinationDescription(selection: id.flatMap { editor.position(for: $0) }, in: editor.items, using: model.config))
             .foregroundStyle(.secondary)
-        Button("新建分组…") {}.disabled(true)
+        Button("新建分组…") { showingNewGroup = true }
         Button("分隔线") { if editor.add(.separator, after: id, using: model.config) { save() } }
         Divider()
         let sections = MenuEditing.addCandidates(in: editor.items, using: model.config)
@@ -276,14 +288,6 @@ struct MenuPane: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 34)
-        }
-    }
-
-    /// T6 保留菜单内容预览；场景控件、高亮和子菜单版式在 T7 接入。
-    private var interimPreview: some View {
-        ScrollView {
-            MenuPreview(config: model.config)
-                .padding(14)
         }
     }
 

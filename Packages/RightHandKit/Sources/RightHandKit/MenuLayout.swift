@@ -27,7 +27,7 @@ public enum MenuLayout {
     }
 }
 
-extension MenuGroup {
+public extension MenuGroup {
     var title: String {
         switch self {
         case .copyPathAs: "复制路径为"

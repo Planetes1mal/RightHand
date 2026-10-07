@@ -122,3 +122,33 @@ struct ConfigCacheTests {
         #expect(cache.reload() == changed)
     }
 }
+
+struct AddableMenuKindsTests {
+    @Test func emptyMenuOffersGroupsThenAllActions() {
+        #expect(MenuConfig(items: []).addableKinds == MenuGroup.allCases.map(MenuItemConfig.Kind.group)
+            + MenuAction.all.map(MenuItemConfig.Kind.action))
+    }
+
+    @Test func excludesExistingAndDisabledTopLevelItems() {
+        let config = MenuConfig(items: [
+            MenuItemConfig(kind: .group(.copyPathAs), enabled: false),
+            MenuItemConfig(kind: .action(.openInEditor), enabled: false),
+            MenuItemConfig(kind: .separator), MenuItemConfig(kind: .separator),
+        ])
+        #expect(!config.addableKinds.contains(.group(.copyPathAs)))
+        #expect(!config.addableKinds.contains(.action(.openInEditor)))
+        #expect(!config.addableKinds.contains(.separator))
+        #expect(config.addableKinds.contains(.action(.copyPathAs(.name))))
+    }
+
+    @Test func defaultMenuOffersGroupChildrenIndividually() {
+        #expect(MenuConfig.default.addableKinds == MenuAction.all.filter {
+            $0 != .copyPath && $0 != .openInTerminal && $0 != .openInEditor
+        }.map(MenuItemConfig.Kind.action))
+    }
+
+    @Test func fullMenuHasNoCandidates() {
+        let kinds = MenuConfig(items: []).addableKinds
+        #expect(MenuConfig(items: kinds.map { MenuItemConfig(kind: $0) }).addableKinds.isEmpty)
+    }
+}

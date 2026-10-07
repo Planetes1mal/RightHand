@@ -6,10 +6,11 @@ struct RightHandApp: App {
 
     var body: some Scene {
         Window("右手", id: "main") {
-            StatusView()
+            SettingsRootView()
                 .environment(model)
         }
-        .windowResizability(.contentSize)
+        .defaultSize(width: 900, height: 640)
+        .windowResizability(.contentMinSize)
     }
 }
 

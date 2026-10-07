@@ -86,6 +86,28 @@ final class AppModel {
         saveConfig()
     }
 
+    func setMenuItems(_ items: [MenuItemConfig]) {
+        config = ConfigStore.load()
+        config.menu.items = items
+        if saveConfig() { logger.notice("已保存菜单配置：\(items.count) 项") }
+    }
+
+    func resetMenu() {
+        setMenuItems(MenuConfig.default.items)
+    }
+
+    func setTerminal(_ choice: AppChoice) {
+        config = ConfigStore.load()
+        config.openWith.terminal = choice
+        if saveConfig() { logger.notice("已选择终端：\(choice.bundleID, privacy: .public)，\(choice.name, privacy: .public)") }
+    }
+
+    func setEditor(_ choice: AppChoice) {
+        config = ConfigStore.load()
+        config.openWith.editor = choice
+        if saveConfig() { logger.notice("已选择编辑器：\(choice.bundleID, privacy: .public)，\(choice.name, privacy: .public)") }
+    }
+
     /// 权限要授给后台服务（监听快捷键的是它），所以让它来请求；
     /// 同时打开系统设置的辅助功能页面，之前拒绝过的话系统不会再弹提示。
     func requestAccessibility() {
@@ -113,13 +135,13 @@ final class AppModel {
         }
     }
 
-    private func saveConfig() {
+    @discardableResult private func saveConfig() -> Bool {
         do {
             try ConfigStore.save(config)
             lastError = nil
         } catch {
             lastError = "保存设置失败：\(error.localizedDescription)"
-            return
+            return false
         }
         // 通知后台服务重新读配置；后台服务没运行也没关系，它启动时会读
         Task {
@@ -127,6 +149,7 @@ final class AppModel {
                 agentRuntime = status
             }
         }
+        return true
     }
 
     func enableAgent() {

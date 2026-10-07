@@ -155,6 +155,13 @@ public struct MenuConfig: Codable, Sendable, Equatable {
         self.items = items
     }
 
+    /// 分组在前，动作在后；隐藏项也视为已添加，分组子项仍可单独添加。
+    public var addableKinds: [MenuItemConfig.Kind] {
+        let candidates = MenuGroup.allCases.map(MenuItemConfig.Kind.group)
+            + MenuAction.all.map(MenuItemConfig.Kind.action)
+        return candidates.filter { kind in !items.contains { $0.kind == kind } }
+    }
+
     public static let `default` = MenuConfig(items: [
         MenuItemConfig(kind: .action(.copyPath)),
         MenuItemConfig(kind: .group(.copyPathAs)),

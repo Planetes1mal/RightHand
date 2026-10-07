@@ -10,21 +10,40 @@ import RightHandKit
 /// 只在访达位于前台时拦截快捷键，其他 App 里按同样的键不受影响。
 /// 只读取键码和修饰键，不记录任何按键内容。
 final class HotKeyMonitor {
+    enum Target: Sendable {
+        case quickMenu
+        case copy(MenuAction)
+
+        var logName: String {
+            switch self {
+            case .quickMenu: "呼出右手菜单"
+            case .copy(let action): action.id
+            }
+        }
+    }
+
+    struct Binding: Sendable {
+        let target: Target
+        let hotKey: HotKey
+    }
+
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "HotKey")
-    private let onTrigger: @MainActor () -> Void
+    private let onTrigger: @MainActor (Target) -> Void
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
-    private(set) var hotKey: HotKey
+    private(set) var bindings: [Binding]
 
-    init(hotKey: HotKey, onTrigger: @escaping @MainActor () -> Void) {
-        self.hotKey = hotKey
+    init(bindings: [Binding], onTrigger: @escaping @MainActor (Target) -> Void) {
+        self.bindings = bindings
         self.onTrigger = onTrigger
     }
 
     var isRunning: Bool { tap != nil }
 
-    func update(hotKey: HotKey) {
-        self.hotKey = hotKey
+    func update(bindings: [Binding]) {
+        self.bindings = bindings
+        let summary = bindings.map { "\($0.target.logName)：\($0.hotKey.displayString)" }.joined(separator: "，")
+        logger.info("更新快捷键监听：\(bindings.count) 项，\(summary, privacy: .public)")
     }
 
     /// 开始监听。没有辅助功能权限时返回 false。
@@ -51,7 +70,7 @@ final class HotKeyMonitor {
         CGEvent.tapEnable(tap: tap, enable: true)
         self.tap = tap
         runLoopSource = source
-        logger.info("开始监听快捷键 \(self.hotKey.displayString, privacy: .public)")
+        logger.info("快捷键监听已启动：\(self.bindings.count) 项")
         return true
     }
 
@@ -75,12 +94,12 @@ final class HotKeyMonitor {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return false
         case .keyDown:
-            guard hotKey.matches(keyCode: keyCode, eventFlags: flags),
-                  NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
+            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder",
+                  let binding = bindings.first(where: { $0.hotKey.matches(keyCode: keyCode, eventFlags: flags) })
             else { return false }
             if !isRepeat {
-                // 回调里要尽快返回，弹菜单放到下一轮
-                Task { @MainActor [onTrigger] in onTrigger() }
+                // 回调里要尽快返回，弹菜单或复制都放到下一轮。
+                Task { @MainActor [onTrigger, target = binding.target] in onTrigger(target) }
             }
             return true
         default:

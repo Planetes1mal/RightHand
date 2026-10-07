@@ -10,19 +10,22 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var quickMenu: QuickMenuSettings
     public var openWith: OpenWithSettings
     public var settingsWindow: SettingsWindowSettings
+    public var shortcuts: [FormatShortcut]
 
     public init(
         copyPath: CopyPathSettings = CopyPathSettings(),
         menu: MenuConfig = .default,
         quickMenu: QuickMenuSettings = QuickMenuSettings(),
         openWith: OpenWithSettings = OpenWithSettings(),
-        settingsWindow: SettingsWindowSettings = SettingsWindowSettings()
+        settingsWindow: SettingsWindowSettings = SettingsWindowSettings(),
+        shortcuts: [FormatShortcut] = []
     ) {
         self.copyPath = copyPath
         self.menu = menu
         self.quickMenu = quickMenu
         self.openWith = openWith
         self.settingsWindow = settingsWindow
+        self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
     }
 
@@ -34,6 +37,8 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
         openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
+        let shortcuts = try container.decodeIfPresent([DecodedShortcut].self, forKey: .shortcuts)?.compactMap(\.value) ?? []
+        self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
     }
 

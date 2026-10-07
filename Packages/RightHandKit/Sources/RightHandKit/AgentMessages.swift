@@ -39,11 +39,11 @@ public enum AutomationPermission: String, Codable, Sendable {
 
 /// 后台服务的运行状态。
 public struct AgentRuntimeStatus: Codable, Sendable, Equatable {
-    /// 后台服务是否已获得辅助功能权限（快捷键菜单需要）
+    /// 后台服务是否已获得辅助功能权限（快捷键监听需要）
     public var accessibilityTrusted: Bool
-    /// 快捷键菜单是否正在监听快捷键
+    /// 快捷键监听是否正在运行，包含菜单和各复制格式的快捷键。
     public var quickMenuActive: Bool
-    /// 能否控制访达（快捷键菜单读取选中项需要）
+    /// 能否控制访达（快捷键读取选中项需要）
     public var finderAutomation: AutomationPermission
 
     public init(accessibilityTrusted: Bool, quickMenuActive: Bool, finderAutomation: AutomationPermission) {

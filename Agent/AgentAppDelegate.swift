@@ -4,12 +4,12 @@ import RightHandKit
 
 final class AgentAppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")
-    private let quickMenu = QuickMenuController(settings: ActionRunner.configCache.current().quickMenu)
+    private let quickMenu = QuickMenuController(config: ActionRunner.configCache.current())
     private var service: AgentService?
     private var listener: NSXPCListener?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        quickMenu.apply(ActionRunner.configCache.current().quickMenu)
+        quickMenu.apply(ActionRunner.configCache.current())
 
         // 只有由 launchd 按 LaunchAgent 配置启动时，才能拿到这个 Mach 服务名
         let listener = NSXPCListener(machServiceName: SharedConstants.agentMachServiceName)
@@ -45,7 +45,7 @@ extension AgentAppDelegate: AgentCommandHandling {
         case .status:
             break
         case .reloadConfig:
-            quickMenu.apply(ActionRunner.configCache.reload().quickMenu)
+            quickMenu.apply(ActionRunner.configCache.reload())
         case .requestAccessibility:
             quickMenu.requestAccessibility()
         case .requestFinderAutomation:
@@ -58,7 +58,7 @@ extension AgentAppDelegate: AgentCommandHandling {
         )
         logger.info("""
             状态：辅助功能 \(status.accessibilityTrusted ? "已授权" : "未授权", privacy: .public)，\
-            快捷键菜单 \(status.quickMenuActive ? "监听中" : "未监听", privacy: .public)，\
+            快捷键监听 \(status.quickMenuActive ? "已运行" : "未运行", privacy: .public)，\
             控制访达 \(status.finderAutomation.rawValue, privacy: .public)
             """)
         return AgentResponse(ok: true, status: status)

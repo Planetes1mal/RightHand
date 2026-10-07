@@ -8,15 +8,18 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var copyPath: CopyPathSettings
     public var menu: MenuConfig
     public var quickMenu: QuickMenuSettings
+    public var openWith: OpenWithSettings
 
     public init(
         copyPath: CopyPathSettings = CopyPathSettings(),
         menu: MenuConfig = .default,
-        quickMenu: QuickMenuSettings = QuickMenuSettings()
+        quickMenu: QuickMenuSettings = QuickMenuSettings(),
+        openWith: OpenWithSettings = OpenWithSettings()
     ) {
         self.copyPath = copyPath
         self.menu = menu
         self.quickMenu = quickMenu
+        self.openWith = openWith
     }
 
     // 字段缺失时用默认值，这样旧版本写的配置文件也能读
@@ -25,6 +28,44 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         copyPath = try container.decodeIfPresent(CopyPathSettings.self, forKey: .copyPath) ?? CopyPathSettings()
         menu = try container.decodeIfPresent(MenuConfig.self, forKey: .menu) ?? .default
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
+        openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
+    }
+}
+
+/// 用哪个 App 打开。名称保存在配置里，扩展无需查找 App 就能生成标题。
+public struct AppChoice: Codable, Sendable, Hashable {
+    public var bundleID: String
+    public var name: String
+
+    public init(bundleID: String, name: String) {
+        self.bundleID = bundleID
+        self.name = name
+    }
+}
+
+public struct OpenWithSettings: Codable, Sendable, Equatable {
+    public static let defaultTerminal = AppChoice(bundleID: "com.apple.Terminal", name: "终端")
+    public static let defaultEditor = AppChoice(bundleID: "com.microsoft.VSCode", name: "VS Code")
+
+    public var terminal: AppChoice
+    public var editor: AppChoice
+
+    public init(terminal: AppChoice = Self.defaultTerminal, editor: AppChoice = Self.defaultEditor) {
+        self.terminal = terminal
+        self.editor = editor
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let terminal = try container.decodeIfPresent(AppChoice.self, forKey: .terminal)
+        let editor = try container.decodeIfPresent(AppChoice.self, forKey: .editor)
+        self.terminal = Self.validChoice(terminal) ?? Self.defaultTerminal
+        self.editor = Self.validChoice(editor) ?? Self.defaultEditor
+    }
+
+    private static func validChoice(_ choice: AppChoice?) -> AppChoice? {
+        guard let choice, !choice.bundleID.isEmpty, !choice.name.isEmpty else { return nil }
+        return choice
     }
 }
 

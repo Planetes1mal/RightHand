@@ -30,10 +30,22 @@ public enum MenuAction: Hashable, Sendable {
         case .copyPath: "复制路径"
         case .copyPathAs(let format): format.title
         case .openInTerminal: "在终端打开"
-        case .openInEditor: "用 VS Code 打开"
+        case .openInEditor: "用编辑器打开"
         case .newFolder: "文件夹"
         case .newFile(let template): template.title
         case .agentSelfTest: "测试后台服务"
+        }
+    }
+
+    public func title(using config: RightHandConfig) -> String {
+        switch self {
+        case .openInTerminal:
+            config.openWith.terminal.bundleID == OpenWithSettings.defaultTerminal.bundleID
+                ? "在终端打开" : "在 \(config.openWith.terminal.name) 中打开"
+        case .openInEditor:
+            "用 \(config.openWith.editor.name) 打开"
+        default:
+            title
         }
     }
 

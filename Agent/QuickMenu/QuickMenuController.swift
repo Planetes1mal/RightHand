@@ -124,8 +124,9 @@ final class QuickMenuController: NSObject {
         let menu = NSMenu(title: "右手")
         menu.addItem(headerItem(for: request))
         menu.addItem(.separator())
-        for entry in MenuLayout.entries(for: selection, config: ActionRunner.configCache.current()) {
-            menu.addItem(makeItem(entry))
+        let config = ActionRunner.configCache.current()
+        for entry in MenuLayout.entries(for: selection, config: config) {
+            menu.addItem(makeItem(entry, config: config))
         }
 
         pendingRequest = request
@@ -157,12 +158,12 @@ final class QuickMenuController: NSObject {
         return item
     }
 
-    private func makeItem(_ entry: MenuEntry) -> NSMenuItem {
+    private func makeItem(_ entry: MenuEntry, config: RightHandConfig) -> NSMenuItem {
         switch entry {
         case .separator:
             return .separator()
         case .action(let action):
-            let item = NSMenuItem(title: action.title, action: #selector(performMenuItem(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: action.title(using: config), action: #selector(performMenuItem(_:)), keyEquivalent: "")
             item.target = self
             item.tag = actionsByTag.count + 1
             actionsByTag[item.tag] = action
@@ -175,7 +176,7 @@ final class QuickMenuController: NSObject {
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             let submenu = NSMenu(title: title)
             for child in entries {
-                submenu.addItem(makeItem(child))
+                submenu.addItem(makeItem(child, config: config))
             }
             item.submenu = submenu
             return item

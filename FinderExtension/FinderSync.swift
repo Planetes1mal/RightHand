@@ -46,8 +46,9 @@ final class FinderSync: FIFinderSync {
         }
         let selection = MenuSelection(context: context, itemKinds: kinds)
         let menu = NSMenu(title: "")
-        for entry in MenuLayout.entries(for: selection, config: configCache.current()) {
-            menu.addItem(makeItem(entry))
+        let config = configCache.current()
+        for entry in MenuLayout.entries(for: selection, config: config) {
+            menu.addItem(makeItem(entry, config: config))
         }
         return menu
     }
@@ -65,13 +66,13 @@ final class FinderSync: FIFinderSync {
         return kind
     }
 
-    private func makeItem(_ entry: MenuEntry) -> NSMenuItem {
+    private func makeItem(_ entry: MenuEntry, config: RightHandConfig) -> NSMenuItem {
         switch entry {
         case .separator:
             return .separator()
         case .action(let action):
             // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
-            let item = NSMenuItem(title: action.title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: action.title(using: config), action: #selector(performMenuAction(_:)), keyEquivalent: "")
             item.tag = actionsByTag.count + 1
             actionsByTag[item.tag] = action
             if !action.symbol.isEmpty {
@@ -83,7 +84,7 @@ final class FinderSync: FIFinderSync {
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             let submenu = NSMenu(title: title)
             for child in entries {
-                submenu.addItem(makeItem(child))
+                submenu.addItem(makeItem(child, config: config))
             }
             item.submenu = submenu
             return item

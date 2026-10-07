@@ -29,7 +29,7 @@ nonisolated enum ActionRunner {
                 completion(.failure("没有可以在终端里打开的文件夹"))
                 return
             }
-            open([directory], with: .terminal, completion: completion)
+            open([directory], with: configCache.current().openWith.terminal, completion: completion)
 
         case .openInEditor:
             let urls = request.subjectPaths.map { URL(filePath: $0) }
@@ -37,7 +37,7 @@ nonisolated enum ActionRunner {
                 completion(.failure("没有可以打开的项目"))
                 return
             }
-            open(urls, with: .vsCode, completion: completion)
+            open(urls, with: configCache.current().openWith.editor, completion: completion)
 
         case .agentSelfTest:
             Notifier.post(title: "右手后台服务工作正常", body: describe(request))
@@ -109,11 +109,12 @@ nonisolated enum ActionRunner {
 
     private static func open(
         _ urls: [URL],
-        with app: KnownApp,
+        with app: AppChoice,
         completion: @escaping @Sendable (AgentResponse) -> Void
     ) {
         guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else {
-            completion(.failure("没有找到「\(app.name)」，请先安装"))
+            logger.error("找不到打开方式 App：\(app.bundleID, privacy: .public)，名称 \(app.name, privacy: .public)")
+            completion(.failure("没有找到「\(app.name)」。请在右手设置的「打开方式」里重新选择。"))
             return
         }
         let configuration = NSWorkspace.OpenConfiguration()
@@ -133,13 +134,4 @@ nonisolated enum ActionRunner {
         let shown = names.prefix(3).joined(separator: "、")
         return names.count > 3 ? "收到 \(names.count) 个项目：\(shown) 等" : "收到 \(names.count) 个项目：\(shown)"
     }
-}
-
-/// M0 先写死的几个 App。M2 起由设置里的「打开方式」决定。
-nonisolated struct KnownApp: Sendable {
-    let name: String
-    let bundleID: String
-
-    static let terminal = KnownApp(name: "终端", bundleID: "com.apple.Terminal")
-    static let vsCode = KnownApp(name: "VS Code", bundleID: "com.microsoft.VSCode")
 }

@@ -17,14 +17,6 @@ public struct MenuConfig: Codable, Sendable, Equatable {
         scenes[scene] ?? items
     }
 
-    /// 供旧菜单编辑器过渡使用；隐藏的动作和分组内的动作也视为已添加。
-    public var addableKinds: [MenuItemConfig.Kind] {
-        let existing = items.flatMap { [$0] + $0.children }
-        let candidates = MenuGroup.allCases.map(MenuItemConfig.Kind.group)
-            + MenuAction.all.map(MenuItemConfig.Kind.action)
-        return candidates.filter { kind in !existing.contains { $0.kind == kind } }
-    }
-
     public static let `default` = MenuConfig(items: [
         MenuItemConfig(kind: .action(.copyPath)),
         MenuItemConfig(kind: .group(.copyPathAs)),

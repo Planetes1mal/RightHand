@@ -1,3 +1,5 @@
+import AppKit
+import RightHandKit
 import SwiftUI
 
 enum RowStatus {
@@ -61,5 +63,39 @@ struct StatusValue: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.callout)
+    }
+}
+
+/// 一次点击只调用一次编辑操作，三态完全由菜单数据决定。
+struct MenuCheckbox: NSViewRepresentable {
+    let state: MenuCheckState
+    let label: String
+    let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeNSView(context: Context) -> NSButton {
+        let button = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked))
+        button.allowsMixedState = true
+        button.controlSize = .small
+        return button
+    }
+
+    func updateNSView(_ button: NSButton, context: Context) {
+        context.coordinator.action = action
+        button.isEnabled = isEnabled
+        button.setAccessibilityLabel(label)
+        button.state = switch state {
+        case .off: .off
+        case .mixed: .mixed
+        case .on: .on
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func clicked() { action() }
     }
 }

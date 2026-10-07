@@ -207,8 +207,12 @@ struct ConfigCacheTests {
 }
 
 struct AddableMenuKindsTests {
+    private func kinds(in menu: MenuConfig) -> [MenuItemConfig.Kind] {
+        MenuEditing.addCandidates(in: menu.items, using: RightHandConfig(menu: menu)).flatMap(\.candidates).map(\.kind)
+    }
+
     @Test func emptyMenuOffersGroupsThenAllActions() {
-        #expect(MenuConfig(items: []).addableKinds == MenuGroup.allCases.map(MenuItemConfig.Kind.group)
+        #expect(kinds(in: MenuConfig(items: [])) == MenuGroup.allCases.map(MenuItemConfig.Kind.group)
             + MenuAction.all.map(MenuItemConfig.Kind.action))
     }
 
@@ -218,19 +222,19 @@ struct AddableMenuKindsTests {
             MenuItemConfig(kind: .action(.openInEditor), enabled: false),
             MenuItemConfig(kind: .separator), MenuItemConfig(kind: .separator),
         ])
-        #expect(!config.addableKinds.contains(.group(.copyPathAs)))
-        #expect(!config.addableKinds.contains(.action(.openInEditor)))
-        #expect(!config.addableKinds.contains(.separator))
-        #expect(!config.addableKinds.contains(.action(.copyPathAs(.name))))
+        #expect(!kinds(in: config).contains(.group(.copyPathAs)))
+        #expect(!kinds(in: config).contains(.action(.openInEditor)))
+        #expect(!kinds(in: config).contains(.separator))
+        #expect(!kinds(in: config).contains(.action(.copyPathAs(.name))))
     }
 
     @Test func defaultMenuAlreadyContainsEveryAction() {
-        #expect(MenuConfig.default.addableKinds.isEmpty)
+        #expect(kinds(in: .default).isEmpty)
     }
 
     @Test func fullMenuHasNoCandidates() {
-        let kinds = MenuConfig(items: []).addableKinds
-        #expect(MenuConfig(items: kinds.map { MenuItemConfig(kind: $0) }).addableKinds.isEmpty)
+        let kinds = kinds(in: MenuConfig(items: []))
+        #expect(self.kinds(in: MenuConfig(items: kinds.map { MenuItemConfig(kind: $0) })).isEmpty)
     }
 }
 

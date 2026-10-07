@@ -87,14 +87,25 @@ final class AppModel {
         saveConfig()
     }
 
-    func setMenuItems(_ items: [MenuItemConfig]) {
+    func setMenuItems(_ items: [MenuItemConfig], scene: MenuScene? = nil) {
         config = ConfigStore.load()
-        config.menu.items = items
-        if saveConfig() { logger.notice("已保存菜单配置：\(items.count) 项") }
+        if let scene { config.menu.scenes[scene] = items }
+        else { config.menu.items = items }
+        if saveConfig() {
+            logger.notice("已保存菜单：\(scene?.title ?? "通用", privacy: .public)，一级 \(MenuEditing.topLevelCount(in: items)) 项")
+        }
     }
 
-    func resetMenu() {
-        setMenuItems(MenuConfig.default.items)
+    func setMenuSceneEnabled(_ enabled: Bool, scene: MenuScene) {
+        config = ConfigEditing.settingSeparateMenu(enabled, for: scene, in: ConfigStore.load())
+        if saveConfig() {
+            logger.notice("场景单独设置：\(scene.title, privacy: .public)，\(enabled ? "打开" : "关闭", privacy: .public)")
+        }
+    }
+
+    func resetMenu(scene: MenuScene? = nil) {
+        config = ConfigEditing.resettingMenu(for: scene, in: ConfigStore.load())
+        if saveConfig() { logger.notice("已恢复默认菜单：\(scene?.title ?? "通用", privacy: .public)") }
     }
 
     func setTerminal(_ choice: AppChoice) {

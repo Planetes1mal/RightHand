@@ -34,6 +34,8 @@ public final class ConfigCache: @unchecked Sendable {
         config = url.map(ConfigStore.load(from:)) ?? RightHandConfig()
         modificationDate = date
         hasLoaded = true
+        // 后台服务和访达扩展都经过这里读配置，语言在这里套用，不用另外接线。
+        Localization.language = config.language
         logger.info("已重新读取配置，一级菜单配置共 \(self.config.menu.items.count) 项")
         return config
     }

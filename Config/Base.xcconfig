@@ -32,6 +32,11 @@ SDKROOT = macosx
 MACOSX_DEPLOYMENT_TARGET = 27.0
 SWIFT_VERSION = 6.0
 
+// MARK: - 本地化（源语言是简体中文，键就是中文原文；译文在各 target 的 Localizable.xcstrings 里）
+
+// 让编译器把代码里的界面文字抽到 .stringsdata，scripts/check-localization.swift 拿它核对 String Catalog
+SWIFT_EMIT_LOC_STRINGS = YES
+
 // MARK: - 签名
 
 CODE_SIGN_STYLE = Automatic

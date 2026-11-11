@@ -11,7 +11,7 @@ nonisolated enum ActionRunner {
         run(request) { response in
             if !response.ok {
                 logger.error("执行 \(request.action, privacy: .public) 失败：\(response.message ?? "")")
-                Notifier.post(title: "右手：操作没有完成", body: response.message ?? request.action)
+                Notifier.post(title: localized("右手：操作没有完成"), body: response.message ?? request.action)
             }
             completion(response)
         }
@@ -19,14 +19,15 @@ nonisolated enum ActionRunner {
 
     static func run(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
         guard let action = MenuAction(id: request.action) else {
-            completion(.failure("不认识的动作：\(request.action)"))
+            completion(.failure(localized("不认识的动作：\(request.action)")))
             return
         }
 
         switch action {
         case .transfer(let operation):
             guard (request.context == .items || request.context == .toolbar), !request.paths.isEmpty else {
-                completion(.failure("请先在访达中选择要\(operation.verb)的文件或文件夹"))
+                completion(.failure(operation == .move
+                    ? localized("请先在访达中选择要移动的文件或文件夹") : localized("请先在访达中选择要复制的文件或文件夹")))
                 return
             }
             DispatchQueue.main.async {
@@ -37,7 +38,7 @@ nonisolated enum ActionRunner {
 
         case .openInTerminal:
             guard let directory = workingDirectory(for: request) else {
-                completion(.failure("没有可以在终端里打开的文件夹"))
+                completion(.failure(localized("没有可以在终端里打开的文件夹")))
                 return
             }
             open([directory], with: configCache.current().openWith.terminal, completion: completion)
@@ -45,13 +46,13 @@ nonisolated enum ActionRunner {
         case .openInEditor:
             let urls = request.subjectPaths.map { URL(filePath: $0) }
             guard !urls.isEmpty else {
-                completion(.failure("没有可以打开的项目"))
+                completion(.failure(localized("没有可以打开的项目")))
                 return
             }
             open(urls, with: configCache.current().openWith.editor, completion: completion)
 
         case .agentSelfTest:
-            Notifier.post(title: "右手后台服务工作正常", body: describe(request))
+            Notifier.post(title: localized("右手后台服务工作正常"), body: describe(request))
             completion(.success)
 
         case .newFolder:
@@ -74,12 +75,12 @@ nonisolated enum ActionRunner {
         completion: @escaping @Sendable (AgentResponse) -> Void
     ) {
         guard let path = request.subjectPaths.first else {
-            completion(.failure("没有可以新建项目的目标文件夹"))
+            completion(.failure(localized("没有可以新建项目的目标文件夹")))
             return
         }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
-            completion(.failure("目标不存在或不是文件夹：\(path)"))
+            completion(.failure(localized("目标不存在或不是文件夹：\(path)")))
             return
         }
         let directory = URL(filePath: path, directoryHint: .isDirectory)
@@ -96,7 +97,7 @@ nonisolated enum ActionRunner {
         completion: @escaping @Sendable (AgentResponse) -> Void
     ) {
         guard !request.subjectPaths.isEmpty else {
-            completion(.failure("没有可以复制的路径"))
+            completion(.failure(localized("没有可以复制的路径")))
             return
         }
         let settings = configCache.current().copyPath
@@ -108,7 +109,7 @@ nonisolated enum ActionRunner {
                 let pasteboard = NSPasteboard.general
                 pasteboard.clearContents()
                 guard pasteboard.setString(result.text, forType: .string) else {
-                    completion(.failure("没有复制：无法写入剪贴板。"))
+                    completion(.failure(localized("没有复制：无法写入剪贴板。")))
                     return
                 }
                 CopyNotice.shared.show(text: result.text, count: request.subjectPaths.count, style: settings.notice)
@@ -137,14 +138,14 @@ nonisolated enum ActionRunner {
     ) {
         guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else {
             logger.error("找不到打开方式 App：\(app.bundleID, privacy: .public)，名称 \(app.name, privacy: .public)")
-            completion(.failure("没有找到「\(app.name)」。请在右手设置的「打开方式」里重新选择。"))
+            completion(.failure(localized("没有找到「\(app.displayName)」。请在右手设置的「打开方式」里重新选择。")))
             return
         }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.open(urls, withApplicationAt: appURL, configuration: configuration) { _, error in
             if let error {
-                completion(.failure("「\(app.name)」打开失败：\(error.localizedDescription)"))
+                completion(.failure(localized("「\(app.displayName)」打开失败：\(error.localizedDescription)")))
             } else {
                 completion(.success)
             }
@@ -153,8 +154,8 @@ nonisolated enum ActionRunner {
 
     private static func describe(_ request: AgentRequest) -> String {
         let names = request.subjectPaths.map { URL(filePath: $0).lastPathComponent }
-        guard !names.isEmpty else { return "没有收到任何文件" }
-        let shown = names.prefix(3).joined(separator: "、")
-        return names.count > 3 ? "收到 \(names.count) 个项目：\(shown) 等" : "收到 \(names.count) 个项目：\(shown)"
+        guard !names.isEmpty else { return localized("没有收到任何文件") }
+        let shown = names.prefix(3).joined(separator: localized("、"))
+        return names.count > 3 ? localized("收到 \(names.count) 个项目：\(shown) 等") : localized("收到 \(names.count) 个项目：\(shown)")
     }
 }

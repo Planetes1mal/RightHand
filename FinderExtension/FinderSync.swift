@@ -27,10 +27,16 @@ final class FinderSync: FIFinderSync {
 
     // MARK: - 菜单
 
-    override var toolbarItemName: String { "右手" }
-    override var toolbarItemToolTip: String { "右手" }
+    /// 工具栏按钮的名字。访达可能在生成菜单之前就来问，先读一次配置，把语言套用上。
+    private var toolbarName: String {
+        _ = configCache.current()
+        return Localization.string("右手", bundle: .main)
+    }
+
+    override var toolbarItemName: String { toolbarName }
+    override var toolbarItemToolTip: String { toolbarName }
     override var toolbarItemImage: NSImage {
-        NSImage(systemSymbolName: "hand.point.up.left", accessibilityDescription: "右手") ?? NSImage()
+        NSImage(systemSymbolName: "hand.point.up.left", accessibilityDescription: toolbarName) ?? NSImage()
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {

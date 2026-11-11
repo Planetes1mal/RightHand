@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct MenuGroupingTests {
     private let newID = "574DAB20-5361-42C2-9F75-5E13FC36044A"
 

@@ -73,7 +73,7 @@ public enum MenuLayout {
         if !favorites.isEmpty && !recent.isEmpty { entries.append(.separator) }
         entries += recent.map { entry($0, symbol: "clock") }
         if !entries.isEmpty { entries.append(.separator) }
-        entries.append(.destination(operation, path: nil, title: "选择文件夹…", symbol: "folder"))
+        entries.append(.destination(operation, path: nil, title: localized("选择文件夹…"), symbol: "folder"))
         return entries
     }
 }
@@ -81,9 +81,9 @@ public enum MenuLayout {
 public extension MenuGroup {
     var title: String {
         switch self {
-        case .copyPathAs: "复制路径为"
-        case .new: "新建"
-        case .more: "右手"
+        case .copyPathAs: localized("复制路径为")
+        case .new: localized("新建")
+        case .more: localized("右手")
         }
     }
 

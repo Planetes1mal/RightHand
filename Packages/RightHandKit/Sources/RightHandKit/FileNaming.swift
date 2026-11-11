@@ -6,14 +6,14 @@ public enum NewItemKind: Sendable, Equatable {
 
     public var title: String {
         switch self {
-        case .folder: "文件夹"
+        case .folder: localized("文件夹")
         case .file(let template): template.title
         }
     }
 
     public var baseName: String {
         switch self {
-        case .folder: "未命名文件夹"
+        case .folder: localized("未命名文件夹")
         case .file(let template): template.baseName
         }
     }
@@ -31,10 +31,10 @@ public enum NamingError: Error, LocalizedError, Sendable, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .empty: "名称不能为空"
-        case .invalidSeparator: "名称里不能有 / 或 :"
-        case .hidden: "以 . 开头的项目会被隐藏，请换个名字"
-        case .tooLong: "名称太长了"
+        case .empty: localized("名称不能为空")
+        case .invalidSeparator: localized("名称里不能有 / 或 :")
+        case .hidden: localized("以 . 开头的项目会被隐藏，请换个名字")
+        case .tooLong: localized("名称太长了")
         }
     }
 }

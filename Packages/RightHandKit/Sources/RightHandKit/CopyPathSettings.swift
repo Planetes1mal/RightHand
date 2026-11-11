@@ -90,7 +90,7 @@ public struct CustomCopyFormat: Codable, Sendable, Equatable, Identifiable {
         self.template = template
     }
 
-    public var displayName: String { name.isEmpty ? "未命名格式" : name }
+    public var displayName: String { name.isEmpty ? localized("未命名格式") : name }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)

@@ -1,6 +1,7 @@
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct MenuDraggingTests {
     private let first = MenuItemConfig(kind: .action(.copyPath))
     private let last = MenuItemConfig(kind: .action(.openInEditor))

@@ -11,13 +11,15 @@ final class TransferNotice {
     private var dismissal: Task<Void, Never>?
 
     func showProgress(operation: TransferOperation, count: Int, destination: URL, queued: Int) {
-        let queuedText = queued > 0 ? " · 另有 \(queued) 个操作等待" : ""
-        show(title: "正在\(operation.verb) \(count) 项\(queuedText)",
+        let queuedText = queued > 0 ? " · " + localized("另有 \(queued) 个操作等待") : ""
+        let progressText = operation == .move ? localized("正在移动 \(count) 项") : localized("正在复制 \(count) 项")
+        show(title: progressText + queuedText,
              detail: destination.path, destination: nil, progress: true, attention: false)
     }
 
-    func showResult(title: String, detail: String, destination: URL?, attention: Bool = false) {
-        show(title: title, detail: detail, destination: destination, progress: false, attention: attention)
+    func showResult(title: String, detail: String, destination: URL?, attention: Bool = false,
+                    undo: (() -> Void)? = nil) {
+        show(title: title, detail: detail, destination: destination, progress: false, attention: attention, undo: undo)
     }
 
     func dismiss() {
@@ -27,7 +29,8 @@ final class TransferNotice {
         panel = nil
     }
 
-    private func show(title: String, detail: String, destination: URL?, progress: Bool, attention: Bool) {
+    private func show(title: String, detail: String, destination: URL?, progress: Bool, attention: Bool,
+                      undo: (() -> Void)? = nil) {
         dismiss()
         let size = NSSize(width: 520, height: 76)
         let notice = TransferNoticePanel(contentRect: NSRect(origin: .zero, size: size),
@@ -42,20 +45,24 @@ final class TransferNotice {
         notice.contentView = TransferNoticeHostingView(rootView: TransferNoticeView(
             title: title, detail: detail, progress: progress, attention: attention,
             canOpenDestination: destination != nil,
+            undo: undo.map { undo in { [weak self] in
+                self?.dismiss()
+                undo()
+            } },
             openDestination: { [weak self] in
                 guard let destination else { return }
                 self?.dismiss()
                 if !NSWorkspace.shared.open(destination) {
                     let alert = NSAlert()
-                    alert.messageText = "无法打开目标文件夹"
+                    alert.messageText = localized("无法打开目标文件夹")
                     alert.informativeText = destination.path
-                    alert.addButton(withTitle: "好")
+                    alert.addButton(withTitle: localized("好"))
                     alert.window.level = .floating
                     alert.runModal()
                 }
             },
             dismiss: { [weak self] in self?.dismiss() }
-        ))
+        ).pinnedLanguage())
 
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
@@ -92,6 +99,7 @@ private struct TransferNoticeView: View {
     let progress: Bool
     let attention: Bool
     let canOpenDestination: Bool
+    let undo: (() -> Void)?
     let openDestination: () -> Void
     let dismiss: () -> Void
 
@@ -110,6 +118,10 @@ private struct TransferNoticeView: View {
                     .lineLimit(1).truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if let undo {
+                Button("撤销", action: undo)
+                    .controlSize(.small)
+            }
             if canOpenDestination {
                 Button("打开文件夹", action: openDestination)
                     .controlSize(.small)

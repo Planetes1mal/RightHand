@@ -100,6 +100,31 @@ final class MenuEditorState {
         position(for: id).flatMap { MenuEditing.itemInfo(at: $0, in: items, using: config, scene: scene) }
     }
 
+    /// 选中预览里点到的菜单项；它在分组里时先展开分组。找不到时不改选中。
+    @discardableResult func select(_ target: MenuPreviewTarget) -> UUID? {
+        func matches(_ item: MenuItemConfig) -> Bool {
+            switch target {
+            case .action(let action): item.kind == .action(action)
+            case .group(let id):
+                if item.groupID == id { true }
+                else if case .action(let action) = item.kind { action.id == id }
+                else { false }
+            }
+        }
+        for node in nodes {
+            if matches(node.value) {
+                selectedID = node.id
+                return node.id
+            }
+            if let child = node.children.first(where: { matches($0.value) }) {
+                if let groupID = node.value.groupID { expandedGroupIDs.insert(groupID) }
+                selectedID = child.id
+                return child.id
+            }
+        }
+        return nil
+    }
+
     func toggleExpanded(_ id: UUID) {
         guard let item = item(for: id), let groupID = item.groupID else { return }
         if expandedGroupIDs.contains(groupID) {

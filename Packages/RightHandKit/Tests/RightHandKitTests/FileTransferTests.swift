@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct FileTransferTests {
     @Test(arguments: TransferOperation.allCases)
     func transfersFilesAndFolders(operation: TransferOperation) async throws {
@@ -308,6 +309,41 @@ struct FileTransferTests {
         let staging = try #require(fixture.stagingDirectories().first)
         #expect(result.warnings.first?.contains(staging.lastPathComponent) == true)
         #expect(try String(contentsOf: staging.appendingPathComponent("previous/locked"), encoding: .utf8) == "old")
+    }
+
+    @Test func undoPutsMovedItemsBackAndLeavesBlockedOnesInPlace() async throws {
+        let fixture = try TransferFixture()
+        defer { fixture.cleanUp() }
+        let first = try fixture.file("source/a.txt", text: "a")
+        let second = try fixture.file("source/b.txt", text: "b")
+        let third = try fixture.file("gone/c.txt", text: "c")
+        let destination = try fixture.folder("destination")
+
+        let result = await FileTransferEngine.run(sources: [first, second, third], to: destination, operation: .move) { _ in .skip }
+        #expect(result.moved.map(\.source) == [first, second, third])
+        #expect(result.moved.map(\.target.lastPathComponent) == ["a.txt", "b.txt", "c.txt"])
+
+        // 原位置又出现了同名文件、原文件夹被删掉：这两项不能动。
+        try fixture.file("source/b.txt", text: "newer")
+        try FileManager.default.removeItem(at: fixture.url("gone"))
+        let undone = FileTransferEngine.undoMove(result.moved)
+
+        #expect(undone.restored == [first])
+        #expect(undone.failures.count == 2)
+        #expect(try fixture.read("source/a.txt") == "a")
+        #expect(try fixture.read("source/b.txt") == "newer")
+        #expect(try fixture.read("destination/b.txt") == "b")
+        #expect(try fixture.read("destination/c.txt") == "c")
+        #expect(!fixture.exists("destination/a.txt"))
+    }
+
+    @Test func copyRecordsNothingToUndo() async throws {
+        let fixture = try TransferFixture()
+        defer { fixture.cleanUp() }
+        let file = try fixture.file("source/a.txt", text: "a")
+        let result = await FileTransferEngine.run(sources: [file], to: try fixture.folder("destination"), operation: .copy) { _ in .skip }
+        #expect(result.completed.count == 1)
+        #expect(result.moved.isEmpty)
     }
 }
 

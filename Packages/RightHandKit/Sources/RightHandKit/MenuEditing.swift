@@ -122,14 +122,14 @@ public enum MenuEditing {
         let copyActions: [MenuAction] = [.copyPath] + PathFormat.allCases.map(MenuAction.copyPathAs)
             + config.copyPath.customFormats.map { MenuAction.copyCustom($0.id) }
         let sections: [(String, [MenuAction])] = [
-            ("复制路径", copyActions),
-            ("打开", [.openInTerminal, .openInEditor]),
-            ("新建", [.newFolder] + FileTemplate.allCases.map(MenuAction.newFile)),
-            ("文件归档", TransferOperation.allCases.map(MenuAction.transfer)),
-            ("其他", [.agentSelfTest]),
+            (localized("复制路径"), copyActions),
+            (localized("打开"), [.openInTerminal, .openInEditor]),
+            (localized("新建"), [.newFolder] + FileTemplate.allCases.map(MenuAction.newFile)),
+            (localized("文件归档"), TransferOperation.allCases.map(MenuAction.transfer)),
+            (localized("其他"), [.agentSelfTest]),
         ]
         var result: [MenuAddSection] = []
-        if !groupCandidates.isEmpty { result.append(MenuAddSection(title: "分组", candidates: groupCandidates)) }
+        if !groupCandidates.isEmpty { result.append(MenuAddSection(title: localized("分组"), candidates: groupCandidates)) }
         for (title, actions) in sections {
             let candidates = actions.filter { !existing.contains($0) }.map {
                 MenuAddCandidate(kind: .action($0), title: $0.fullTitle(using: config), symbol: $0.symbol)
@@ -254,21 +254,21 @@ public enum MenuEditing {
     }
 
     public static func locationTitle(at position: MenuPosition, in items: [MenuItemConfig], using config: RightHandConfig) -> String {
-        guard position.child != nil, items.indices.contains(position.topLevel) else { return "一级菜单" }
+        guard position.child != nil, items.indices.contains(position.topLevel) else { return localized("一级菜单") }
         return items[position.topLevel].title(using: config)
     }
 
     public static func locationOptions(in items: [MenuItemConfig], using config: RightHandConfig) -> [MenuLocationOption] {
-        [MenuLocationOption(location: .topLevel, title: "一级菜单")] + items.compactMap { item in
+        [MenuLocationOption(location: .topLevel, title: localized("一级菜单"))] + items.compactMap { item in
             item.groupID.map { MenuLocationOption(location: .group(id: $0), title: item.title(using: config)) }
         }
     }
 
     public static func addDestinationDescription(selection: MenuPosition?, in items: [MenuItemConfig], using config: RightHandConfig) -> String {
-        guard let selection, let selected = item(at: selection, in: items) else { return "会加到一级菜单。" }
-        if selected.isGroup { return "会加到「\(selected.title(using: config))」里。" }
-        if selection.child != nil { return "会加到「\(locationTitle(at: selection, in: items, using: config))」里。" }
-        return "会加到一级菜单。"
+        guard let selection, let selected = item(at: selection, in: items) else { return localized("会加到一级菜单。") }
+        if selected.isGroup { return localized("会加到「\(selected.title(using: config))」里。") }
+        if selection.child != nil { return localized("会加到「\(locationTitle(at: selection, in: items, using: config))」里。") }
+        return localized("会加到一级菜单。")
     }
 
     public static func topLevelCount(in items: [MenuItemConfig]) -> Int {
@@ -288,33 +288,35 @@ public enum MenuEditing {
         let parent = parentGroup(at: position, in: items)
         let locationTitle = locationTitle(at: position, in: items, using: config)
         let location: MenuLocation = position.child.flatMap { _ in items[position.topLevel].groupID }.map { .group(id: $0) } ?? .topLevel
-        let place = position.child == nil ? "在一级菜单里" : "在「\(locationTitle)」里"
+        let place = position.child == nil ? localized("在一级菜单里") : localized("在「\(locationTitle)」里")
+        // 说明由几段并列的短语组成，段与段之间的标点也跟着语言走。
+        let comma = localized("，")
         let copyFormat: Bool
         let detail: String
         let actions: [MenuAction]
         switch item.kind {
         case .action(let action):
             copyFormat = action.defaultGroup == .copyPathAs
-            detail = "\(copyFormat ? "复制格式" : "菜单项")，\(place)"
+            detail = (copyFormat ? localized("复制格式") : localized("菜单项")) + comma + place
             actions = [action]
         case .separator:
             copyFormat = false
-            detail = "分隔线，\(place)"
+            detail = localized("分隔线") + comma + place
             actions = []
         case .group, .customGroup:
             copyFormat = false
             let children = item.children.filter { if case .action = $0.kind { true } else { false } }
             let disabled = children.filter { !$0.enabled }.count
-            let kind = if case .group = item.kind { "内置分组" } else { "自建分组" }
-            detail = "\(kind)，\(children.count) 项" + (disabled > 0 ? "，关掉了 \(disabled) 项" : "")
+            let kind = if case .group = item.kind { localized("内置分组") } else { localized("自建分组") }
+            detail = kind + comma + localized("\(children.count) 项") + (disabled > 0 ? comma + localized("关掉了 \(disabled) 项") : "")
             actions = children.compactMap { if case .action(let action) = $0.kind { action } else { nil } }
         }
         let sceneWarning = scene.flatMap { scene -> String? in
             guard !actions.isEmpty, actions.allSatisfy({ !$0.isVisible(for: scene.selection) }) else { return nil }
             if actions.allSatisfy({ if case .transfer = $0 { true } else { false } }) {
-                return "「\(scene.title)」场景下不会显示：移动和复制需要先选中文件或文件夹。"
+                return localized("「\(scene.title)」场景下不会显示：移动和复制需要先选中文件或文件夹。")
             }
-            return "「\(scene.title)」场景下不会显示：新建只在文件夹和空白处出现。"
+            return localized("「\(scene.title)」场景下不会显示：新建只在文件夹和空白处出现。")
         }
         let index = position.child ?? position.topLevel
         let count = position.child == nil ? items.count : items[position.topLevel].children.count

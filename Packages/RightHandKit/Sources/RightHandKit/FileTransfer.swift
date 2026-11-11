@@ -3,8 +3,9 @@ import Foundation
 public enum TransferOperation: String, Codable, Sendable, CaseIterable {
     case move, copy
 
+    /// 只用在日志里；界面上的句子按操作各写一条，不拿动词去拼。
     public var verb: String { self == .move ? "移动" : "复制" }
-    public var title: String { "\(verb)到…" }
+    public var title: String { self == .move ? localized("移动到…") : localized("复制到…") }
 }
 
 public enum TransferConflictResolution: Sendable {
@@ -31,6 +32,17 @@ public struct TransferFailure: Sendable, Equatable {
     }
 }
 
+/// 一次移动的来去位置，用来撤销。
+public struct TransferredItem: Sendable, Equatable {
+    public let source: URL
+    public let target: URL
+
+    public init(source: URL, target: URL) {
+        self.source = source
+        self.target = target
+    }
+}
+
 public struct TransferResult: Sendable {
     public let operation: TransferOperation
     public let destination: URL
@@ -42,6 +54,8 @@ public struct TransferResult: Sendable {
     /// 传输已完成，但仍需处理的事项，例如清理不了的旧目标备份。
     public var warnings: [String]
     public var cancelled: Bool
+    /// 移动成功的项目和它们原来的位置；复制不记录。
+    public var moved: [TransferredItem] = []
 
     public init(
         operation: TransferOperation, destination: URL,
@@ -72,10 +86,10 @@ public enum FileTransferEngine {
         do {
             guard destination.isFileURL,
                   try manager.attributesOfItem(atPath: destination.resolvingSymlinksInPath().path)[.type] as? FileAttributeType == .typeDirectory else {
-                throw TransferError("目标不是可用的文件夹")
+                throw TransferError(localized("目标不是可用的文件夹"))
             }
         } catch {
-            result.failures = sources.map { TransferFailure(source: $0, message: "目标文件夹不可用：\(error.localizedDescription)") }
+            result.failures = sources.map { TransferFailure(source: $0, message: localized("目标文件夹不可用：\(error.localizedDescription)")) }
             return result
         }
 
@@ -95,7 +109,7 @@ public enum FileTransferEngine {
             }
 
             do {
-                guard source.isFileURL else { throw TransferError("源项目不是本地文件") }
+                guard source.isFileURL else { throw TransferError(localized("源项目不是本地文件")) }
                 let attributes = try manager.attributesOfItem(atPath: source.path)
                 let isDirectory = attributes[.type] as? FileAttributeType == .typeDirectory
                 let sourceLocation = entryLocation(source)
@@ -103,10 +117,10 @@ public enum FileTransferEngine {
                 var target = destination.appendingPathComponent(source.lastPathComponent)
 
                 guard entryLocation(target) != sourceLocation else {
-                    throw TransferError("项目已经位于这个文件夹中")
+                    throw TransferError(localized("项目已经位于这个文件夹中"))
                 }
                 if isDirectory && (directoryLocation.path == sourceLocation.path || isDescendant(directoryLocation, of: sourceLocation)) {
-                    throw TransferError("不能把文件夹放入它自身或它的子文件夹")
+                    throw TransferError(localized("不能把文件夹放入它自身或它的子文件夹"))
                 }
 
                 var replace = false
@@ -124,7 +138,7 @@ public enum FileTransferEngine {
                     case .replace:
                         // 替换祖先目录会连源项目一起移走，必须在任何文件变更之前拦截。
                         if isDescendant(sourceLocation, of: entryLocation(target)) {
-                            throw TransferError("目标文件夹包含源项目，不能替换它")
+                            throw TransferError(localized("目标文件夹包含源项目，不能替换它"))
                         }
                         replace = true
                     }
@@ -136,6 +150,7 @@ public enum FileTransferEngine {
 
                 let cleanupWarning = try transfer(source, to: target, operation: operation, replace: replace, manager: manager)
                 result.completed.append(target)
+                if operation == .move { result.moved.append(TransferredItem(source: source, target: target)) }
                 if let cleanupWarning {
                     result.warnings.append(cleanupWarning)
                 }
@@ -144,6 +159,31 @@ public enum FileTransferEngine {
             }
         }
         return result
+    }
+
+    /// 把移动过的项目放回原处。原位置已被占用、原文件夹不在了或项目已不在目标处时，这一项保持不动并报告原因。
+    public static func undoMove(_ items: [TransferredItem]) -> (restored: [URL], failures: [TransferFailure]) {
+        let manager = FileManager()
+        var restored: [URL] = []
+        var failures: [TransferFailure] = []
+        for item in items.reversed() {
+            do {
+                guard try itemExists(item.target, manager: manager) else {
+                    throw TransferError(localized("项目已经不在目标文件夹里"))
+                }
+                if try itemExists(item.source, manager: manager) {
+                    throw TransferError(localized("原位置已经有同名项目"))
+                }
+                guard try itemExists(item.source.deletingLastPathComponent(), manager: manager) else {
+                    throw TransferError(localized("原来的文件夹已经不在了"))
+                }
+                try manager.moveItem(at: item.target, to: item.source)
+                restored.append(item.source)
+            } catch {
+                failures.append(TransferFailure(source: item.target, message: error.localizedDescription))
+            }
+        }
+        return (restored, failures)
     }
 
     /// 先准备新项目，再备份旧目标，最后发布新项目。失败时恢复源及旧目标。
@@ -174,7 +214,7 @@ public enum FileTransferEngine {
                     try manager.moveItem(at: previous, to: target)
                 }
             } catch {
-                recoveryProblems.append("原目标保存在 \(previous.path)：\(error.localizedDescription)")
+                recoveryProblems.append(localized("原目标保存在 \(previous.path)：\(error.localizedDescription)"))
             }
             if operation == .move {
                 do {
@@ -183,20 +223,24 @@ public enum FileTransferEngine {
                         try manager.moveItem(at: incoming, to: source)
                     }
                 } catch {
-                    recoveryProblems.append("移动中的项目保存在 \(incoming.path)：\(error.localizedDescription)")
+                    recoveryProblems.append(localized("移动中的项目保存在 \(incoming.path)：\(error.localizedDescription)"))
                 }
             }
 
             if recoveryProblems.isEmpty {
                 do { try manager.removeItem(at: staging) }
-                catch { recoveryProblems.append("临时项目保存在 \(staging.path)：\(error.localizedDescription)") }
+                catch { recoveryProblems.append(localized("临时项目保存在 \(staging.path)：\(error.localizedDescription)")) }
             }
             let recovery = recoveryProblems.isEmpty ? "" : "\n" + recoveryProblems.joined(separator: "\n")
             throw TransferError(error.localizedDescription + recovery)
         }
 
         do { try manager.removeItem(at: staging) }
-        catch { return "\(operation.verb)已完成，但临时项目未能清理：\(staging.path)\n\(error.localizedDescription)" }
+        catch {
+            return operation == .move
+                ? localized("移动已完成，但临时项目未能清理：\(staging.path)\n\(error.localizedDescription)")
+                : localized("复制已完成，但临时项目未能清理：\(staging.path)\n\(error.localizedDescription)")
+        }
         return nil
     }
 

@@ -10,7 +10,7 @@ struct ShortcutsPane: View {
 
     private var rows: [ShortcutRow] {
         var result = [ShortcutRow(
-            id: ShortcutRow.quickMenuID, action: nil, title: "呼出右手菜单",
+            id: ShortcutRow.quickMenuID, action: nil, title: localized("呼出右手菜单"),
             enabled: model.config.quickMenu.enabled, hotKey: model.config.quickMenu.hotKey
         )]
         result += model.config.shortcuts.map { shortcut in
@@ -51,7 +51,7 @@ struct ShortcutsPane: View {
             if let recordingHint {
                 hint(recordingHint, warning: true)
             } else if let pendingAction {
-                hint("按下「\(pendingAction.fullTitle(using: model.config))」的快捷键。", warning: false)
+                hint(localized("按下「\(pendingAction.fullTitle(using: model.config))」的快捷键。"), warning: false)
             }
             permissions
             Spacer(minLength: 0)
@@ -92,7 +92,7 @@ struct ShortcutsPane: View {
 
     private func shortcutRow(_ row: ShortcutRow) -> some View {
         HStack(spacing: 8) {
-            MenuCheckbox(state: row.enabled ? .on : .off, label: "启用「\(row.title)」的快捷键") {
+            MenuCheckbox(state: row.enabled ? .on : .off, label: localized("启用「\(row.title)」的快捷键")) {
                 selectedID = row.id
                 if row.isPending {
                     cancelPending()
@@ -102,7 +102,8 @@ struct ShortcutsPane: View {
                     model.setQuickMenuEnabled(!row.enabled)
                 }
             }
-            .frame(width: 24, height: 18, alignment: .leading)
+            .fixedSize()
+            .padding(.trailing, 6)
             Text(row.title)
                 .foregroundStyle(row.enabled ? Color.primary : Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -5,6 +5,8 @@ struct MenuItemDetail: View {
     let editor: MenuEditorState
     let config: RightHandConfig
     let onChange: () -> Void
+    /// 标题边输入边保存，不进撤销记录。
+    let onTextChange: () -> Void
     @State private var titleText = ""
     @State private var showingSymbolPicker = false
     @FocusState private var titleFocused: Bool
@@ -67,13 +69,13 @@ struct MenuItemDetail: View {
 
     private func titleRow(id: UUID, item: MenuItemConfig, info: MenuItemInfo) -> some View {
         HStack(spacing: 8) {
-            fieldLabel("标题")
+            fieldLabel(localized("标题"))
             TextField(info.defaultTitle, text: Binding(
                 get: { titleText },
                 set: { value in
                     // 先更新输入状态；保存后的模型刷新不重建文本框或改动光标。
                     titleText = value
-                    if editor.changeTitle(value, for: id, using: config) { onChange() }
+                    if editor.changeTitle(value, for: id, using: config) { onTextChange() }
                 }
             ))
             .textFieldStyle(.roundedBorder)
@@ -95,7 +97,7 @@ struct MenuItemDetail: View {
     private func controls(id: UUID, item: MenuItemConfig, info: MenuItemInfo) -> some View {
         HStack(spacing: 8) {
             if item.kind != .separator {
-                fieldLabel("图标")
+                fieldLabel(localized("图标"))
                 Button { showingSymbolPicker = true } label: {
                     HStack(spacing: 5) {
                         if !info.symbol.isEmpty { Image(systemName: info.symbol) }
@@ -109,7 +111,7 @@ struct MenuItemDetail: View {
                 }
             }
             if !item.isGroup {
-                fieldLabel("位置")
+                fieldLabel(localized("位置"))
                     .padding(.leading, item.kind == .separator ? 0 : 12)
                 Picker("位置", selection: Binding(
                     get: { info.location },

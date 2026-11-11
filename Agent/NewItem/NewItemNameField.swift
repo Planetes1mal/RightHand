@@ -12,8 +12,8 @@ struct NewItemNameField: NSViewRepresentable {
         field.isBezeled = true
         field.bezelStyle = .roundedBezel
         field.font = .preferredFont(forTextStyle: .body)
-        field.placeholderString = "名称"
-        field.setAccessibilityLabel("名称")
+        field.placeholderString = localized("名称")
+        field.setAccessibilityLabel(localized("名称"))
         field.initialSelection = initialSelection
         field.delegate = context.coordinator
         return field

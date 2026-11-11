@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct OpenWithTests {
     private let typora = AppChoice(bundleID: "abnerworks.Typora", name: "Typora")
     private let iterm = AppChoice(bundleID: "com.googlecode.iterm2", name: "iTerm2")

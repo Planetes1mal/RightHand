@@ -10,13 +10,13 @@ struct OpenWithPane: View {
     var body: some View {
         PaneGroup {
             AppChoiceRow(
-                title: "终端", catalog: AppCatalog.terminals,
+                title: localized("终端"), chooserTitle: localized("选择终端 App"), catalog: AppCatalog.terminals,
                 selection: model.config.openWith.terminal, choose: model.setTerminal,
                 invalidApp: model.reportUnusableApp
             )
             Divider()
             AppChoiceRow(
-                title: "编辑器", catalog: AppCatalog.editors,
+                title: localized("编辑器"), chooserTitle: localized("选择编辑器 App"), catalog: AppCatalog.editors,
                 selection: model.config.openWith.editor, choose: model.setEditor,
                 invalidApp: model.reportUnusableApp
             )
@@ -29,6 +29,8 @@ struct OpenWithPane: View {
 
 private struct AppChoiceRow: View {
     let title: String
+    /// 弹出按钮的辅助功能标题，也是「其他…」面板的标题。
+    let chooserTitle: String
     let catalog: [AppChoice]
     let selection: AppChoice
     let choose: (AppChoice) -> Void
@@ -53,7 +55,7 @@ private struct AppChoiceRow: View {
             Text(title)
             Spacer(minLength: 24)
             AppChoicePopup(
-                title: "选择\(title) App", choices: choices, installedURLs: installedURLs,
+                title: chooserTitle, choices: choices, installedURLs: installedURLs,
                 selection: selection, choose: choose, chooseOther: chooseOtherApp
             )
             .frame(width: 280, alignment: .trailing)
@@ -86,7 +88,7 @@ private struct AppChoiceRow: View {
 
     private func chooseOtherApp() {
         let panel = NSOpenPanel()
-        panel.title = "选择\(title) App"
+        panel.title = chooserTitle
         panel.allowedContentTypes = [.applicationBundle]
         panel.directoryURL = URL(filePath: "/Applications", directoryHint: .isDirectory)
         panel.allowsMultipleSelection = false
@@ -149,7 +151,7 @@ private struct AppChoicePopup: View {
                 Image(systemName: "app.dashed")
                     .frame(width: 18, height: 18)
             }
-            Text(choice.name + (installedURLs[choice.bundleID] == nil ? "（未安装）" : ""))
+            Text(installedURLs[choice.bundleID] == nil ? localized("\(choice.displayName)（未安装）") : choice.displayName)
                 .lineLimit(1)
         }
     }

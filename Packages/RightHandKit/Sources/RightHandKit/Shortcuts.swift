@@ -79,15 +79,15 @@ public enum ShortcutValidation {
     /// recording 为 nil 时正在录制「呼出右手菜单」。
     public static func message(for candidate: HotKey, recording: MenuAction?, config: RightHandConfig) -> String? {
         guard !candidate.modifiers.isDisjoint(with: [.control, .option]) else {
-            return "需要包含 ⌃ 或 ⌥。"
+            return localized("需要包含 ⌃ 或 ⌥。")
         }
         if recording != nil, candidate.hasSameCombination(as: config.quickMenu.hotKey) {
-            return "\(candidate.displayString) 已经用来呼出右手菜单了，请换一个。"
+            return localized("\(candidate.displayString) 已经用来呼出右手菜单了，请换一个。")
         }
         if let other = config.shortcuts.first(where: {
             $0.action != recording && candidate.hasSameCombination(as: $0.hotKey)
         }) {
-            return "\(candidate.displayString) 已经给「\(other.action.fullTitle(using: config))」用了，请换一个。"
+            return localized("\(candidate.displayString) 已经给「\(other.action.fullTitle(using: config))」用了，请换一个。")
         }
         return nil
     }

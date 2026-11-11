@@ -23,6 +23,8 @@ enum CommandLineTool {
     }
 
     static func run(_ command: Command) -> Int32 {
+        // 命令行模式不经过 AppModel，输出的语言在这里按配置套用。
+        Localization.language = ConfigStore.load().language
         let agent = SMAppService.agent(plistName: SharedConstants.agentPlistName)
         switch command {
         case .status:
@@ -34,20 +36,20 @@ enum CommandLineTool {
         case .unregisterAgent:
             do {
                 try agent.unregister()
-                print("后台服务已注销")
+                print(localized("后台服务已注销"))
                 return 0
             } catch {
-                print("注销失败：\(error.localizedDescription)")
+                print(localized("注销失败：\(error.localizedDescription)"))
                 return 1
             }
         }
     }
 
     private static func printStatus(_ agent: SMAppService) {
-        print("访达扩展：\(FIFinderSyncController.isExtensionEnabled ? "已启用" : "未启用")")
-        print("后台服务：\(AgentStatus(agent.status).text)")
-        print("Team ID：\(CodeSigning.currentTeamID ?? "无（未签名构建）")")
-        print("XPC 服务：\(SharedConstants.agentMachServiceName)")
+        print(localized("访达扩展：\(FIFinderSyncController.isExtensionEnabled ? localized("已启用") : localized("未启用"))"))
+        print(localized("后台服务：\(AgentStatus(agent.status).text)"))
+        print(localized("Team ID：\(CodeSigning.currentTeamID ?? localized("无（未签名构建）"))"))
+        print(localized("XPC 服务：\(SharedConstants.agentMachServiceName)"))
     }
 
     private static func testConnection() -> Bool {
@@ -59,15 +61,15 @@ enum CommandLineTool {
         }
 
         guard semaphore.wait(timeout: .now() + 5) == .success, let result = outcome.withLock({ $0 }) else {
-            report("连接后台服务：超时", ok: false)
+            report(localized("连接后台服务：超时"), ok: false)
             return false
         }
         switch result {
         case .success(let version):
-            report("连接后台服务：正常（版本 \(version)）", ok: true)
+            report(localized("连接后台服务：正常（版本 \(version)）"), ok: true)
             return true
         case .failure(let error):
-            report("连接后台服务：失败（\(error.localizedDescription)）", ok: false)
+            report(localized("连接后台服务：失败（\(error.localizedDescription)）"), ok: false)
             return false
         }
     }

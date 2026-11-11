@@ -55,7 +55,7 @@ struct NewGroupSheet: View {
                                     state: selected.contains(candidate.position) ? .on : .off,
                                     label: candidate.title
                                 ) { toggle(candidate.position) }
-                                .frame(width: 14, height: 14)
+                                .fixedSize()
                                 Button { toggle(candidate.position) } label: {
                                     Text(candidate.title).fixedSize()
                                 }

@@ -1,6 +1,7 @@
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct MenuEditingTests {
     private let config = RightHandConfig(copyPath: CopyPathSettings(customFormats: [
         CustomCopyFormat(id: "markdown", name: "Markdown 链接", template: "[{name}]({path})"),

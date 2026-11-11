@@ -5,7 +5,7 @@ public enum AgentClientError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidProxy: "无法创建到后台服务的连接"
+        case .invalidProxy: localized("无法创建到后台服务的连接")
         }
     }
 }

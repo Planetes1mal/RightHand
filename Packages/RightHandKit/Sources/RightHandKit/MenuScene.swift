@@ -29,10 +29,10 @@ public enum MenuScene: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .file: "文件"
-        case .folder: "文件夹"
-        case .multiple: "多选"
-        case .container: "空白处"
+        case .file: localized("文件")
+        case .folder: localized("文件夹")
+        case .multiple: localized("多选")
+        case .container: localized("空白处")
         }
     }
 }

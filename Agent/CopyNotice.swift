@@ -18,7 +18,7 @@ final class CopyNotice {
         guard style != .off else { return }
 
         let firstLine = text.components(separatedBy: "\n").first ?? ""
-        let content = style == .content ? firstLine + (count > 1 ? " 等 \(count) 项" : "") : nil
+        let content = style == .content ? (count > 1 ? localized("\(firstLine) 等 \(count) 项") : firstLine) : nil
         let textWidth = content.map {
             ($0 as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)]).width
         } ?? 0
@@ -33,7 +33,7 @@ final class CopyNotice {
         notice.hidesOnDeactivate = false
         notice.level = .statusBar
         notice.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        notice.contentView = NSHostingView(rootView: CopyNoticeView(content: content, width: width))
+        notice.contentView = NSHostingView(rootView: CopyNoticeView(content: content, width: width).pinnedLanguage())
 
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main

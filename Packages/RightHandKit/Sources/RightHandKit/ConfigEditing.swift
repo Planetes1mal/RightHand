@@ -4,7 +4,7 @@ import Foundation
 public enum ConfigEditing {
     public static func addingCustomFormat(to config: RightHandConfig, id: String) -> RightHandConfig {
         var result = config
-        result.copyPath.customFormats.append(CustomCopyFormat(id: id, name: "新格式", template: "{path}"))
+        result.copyPath.customFormats.append(CustomCopyFormat(id: id, name: localized("新格式"), template: "{path}"))
         func adding(to items: [MenuItemConfig]) -> [MenuItemConfig] {
             items.map { original in
                 var item = original

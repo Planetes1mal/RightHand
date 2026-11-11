@@ -91,19 +91,19 @@ struct HotKeyRecorder: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .accessibilityValue(isRecording ? "按下快捷键…" : hotKey?.displayString ?? "点按录制")
+        .accessibilityValue(isRecording ? localized("按下快捷键…") : hotKey?.displayString ?? localized("点按录制"))
         .onAppear { if startAutomatically { start() } }
         .onDisappear { recording.stop(id: id, cancelled: true) }
     }
 
     @ViewBuilder private var label: some View {
         if isRecording {
-            placeholder("按下快捷键…", color: .accentColor, dashed: false)
+            placeholder(localized("按下快捷键…"), color: .accentColor, dashed: false)
                 .background(Color.accentColor.opacity(0.12), in: placeholderShape)
         } else if let hotKey {
             KeyCaps(hotKey: hotKey)
         } else {
-            placeholder("点按录制", color: .secondary, dashed: true)
+            placeholder(localized("点按录制"), color: .secondary, dashed: true)
         }
     }
 

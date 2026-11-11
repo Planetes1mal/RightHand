@@ -5,7 +5,9 @@ import SwiftUI
 final class SettingsWindowController: NSWindowController {
     private let model: AppModel
 
+    private static let frameName = "RightHandSettings"
     private let toolbarDelegate: SettingsToolbarDelegate
+    private let restoredPosition: Bool
     private var layoutObservation: NSKeyValueObservation?
 
     init(model: AppModel) {
@@ -25,14 +27,25 @@ final class SettingsWindowController: NSWindowController {
         window.titleVisibility = .visible
         window.isReleasedWhenClosed = false
         window.setContentSize(SettingsSplitViewController.contentSize)
-        window.center()
+        // 记住上次的位置；第一次打开时居中。
+        let restoredPosition = window.setFrameUsingName(Self.frameName)
+        if restoredPosition {
+            let topLeft = NSPoint(x: window.frame.minX, y: window.frame.maxY)
+            window.setContentSize(SettingsSplitViewController.contentSize)
+            window.setFrameTopLeftPoint(topLeft)
+        } else {
+            window.center()
+        }
+        window.setFrameAutosaveName(Self.frameName)
         self.toolbarDelegate = toolbarDelegate
+        self.restoredPosition = restoredPosition
         super.init(window: window)
         // 内容延伸到标题栏下面，窗口要加上标题栏的高度，窗格才是完整的大小。
         // 标题栏高度要等工具栏装好才知道，所以跟着 contentLayoutRect 调整。
+        let keepsPosition = restoredPosition
         layoutObservation = window.observe(\.contentLayoutRect, options: [.initial]) { window, _ in
             // 通知可能在布局过程中发出，等这一轮布局结束再改窗口大小。
-            Task { @MainActor in Self.fitToPane(window) }
+            Task { @MainActor in Self.fitToPane(window, keepsPosition: keepsPosition) }
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(sheetDidEnd(_:)),
@@ -45,7 +58,11 @@ final class SettingsWindowController: NSWindowController {
         fatalError("设置窗口不使用归档初始化")
     }
 
-    private static func fitToPane(_ window: NSWindow) {
+    func select(_ pane: SettingsPane) {
+        (window?.contentViewController as? SettingsSplitViewController)?.select(pane)
+    }
+
+    private static func fitToPane(_ window: NSWindow, keepsPosition: Bool) {
         let size = SettingsSplitViewController.contentSize
         let titlebarHeight = window.frame.height - window.contentLayoutRect.height
         let height = size.height + titlebarHeight
@@ -54,7 +71,7 @@ final class SettingsWindowController: NSWindowController {
         // 窗口大小跟随内容控制器的 preferredContentSize，改这里两边才一致。
         window.contentViewController?.preferredContentSize = NSSize(width: size.width, height: height)
         window.setContentSize(NSSize(width: size.width, height: height))
-        if window.isVisible { window.setFrameTopLeftPoint(topLeft) } else { window.center() }
+        if window.isVisible || keepsPosition { window.setFrameTopLeftPoint(topLeft) } else { window.center() }
     }
 
     private func observeErrors() {
@@ -80,9 +97,9 @@ final class SettingsWindowController: NSWindowController {
         model.clearLastError()
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "无法完成操作"
+        alert.messageText = localized("无法完成操作")
         alert.informativeText = message
-        alert.addButton(withTitle: "关闭")
+        alert.addButton(withTitle: localized("关闭"))
         alert.beginSheetModal(for: window) { [weak self] _ in
             self?.presentErrorIfNeeded()
         }
@@ -114,9 +131,11 @@ private final class SettingsSplitViewController: NSSplitViewController {
         content = SettingsContentViewController(model: model)
         super.init(nibName: nil, bundle: nil)
 
-        let sidebar = NSHostingController(rootView: SettingsSidebar(navigation: navigation) { [weak self] in
-            self?.select($0)
-        })
+        let sidebar = NSHostingController(rootView: LanguageRoot {
+            SettingsSidebar(navigation: navigation) { [weak self] in
+                self?.select($0)
+            }
+        }.environment(model))
         sidebar.sizingOptions = []
         let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebar)
         sidebarItem.canCollapse = false
@@ -132,6 +151,20 @@ private final class SettingsSplitViewController: NSSplitViewController {
         content.show(pane)
         title = pane.title
         preferredContentSize = Self.contentSize
+        observeLanguage()
+    }
+
+    /// 窗口标题取的是当时那门语言的窗格标题；语言变了要重新取一次。
+    private func observeLanguage() {
+        withObservationTracking {
+            _ = model.config.language
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.title = self.navigation.pane.title
+                self.observeLanguage()
+            }
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -148,6 +181,7 @@ private final class SettingsSplitViewController: NSSplitViewController {
 }
 
 /// 每个窗格只建立一次宿主，切换时只换视图：窗格里的选中和展开状态都留着，保存配置也不会重建输入框。
+/// 只有换语言时例外：`LanguageRoot` 会把整棵树重建一遍。
 private final class SettingsContentViewController: NSViewController {
     var showAdvanced: () -> Void = {}
     private let model: AppModel
@@ -186,7 +220,9 @@ private final class SettingsContentViewController: NSViewController {
 
     private func host(for pane: SettingsPane) -> NSViewController {
         if let host = hosts[pane] { return host }
-        let content = SettingsPaneContent(pane: pane) { [weak self] in self?.showAdvanced() }
+        let content = LanguageRoot {
+            SettingsPaneContent(pane: pane) { [weak self] in self?.showAdvanced() }
+        }
             .environment(model)
             .frame(width: SettingsLayout.width, height: SettingsLayout.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

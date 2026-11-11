@@ -2,12 +2,21 @@ import AppKit
 import RightHandKit
 import SwiftUI
 
+/// 预览里被点到的菜单项。
+enum MenuPreviewTarget {
+    case action(MenuAction)
+    /// 内置分组、自建分组，或带子菜单的动作（移动到、复制到）的 ID。
+    case group(String)
+}
+
 /// 只绘制 MenuLayout 的结果，不在预览里另写可见性规则。
 struct MenuPreview: View {
     let config: RightHandConfig
     let scene: MenuScene?
     let selection: MenuPosition?
     let items: [MenuItemConfig]
+    /// 点预览里的一项，在左边列表里选中它。
+    var onSelect: (MenuPreviewTarget) -> Void = { _ in }
     @State private var commonPreviewScene = MenuScene.file
     @Environment(\.colorScheme) private var colorScheme
 
@@ -70,15 +79,18 @@ struct MenuPreview: View {
             Text("预览").font(.headline)
             Spacer(minLength: 8)
             if scene == nil, inheritedScenes.count > 1 {
-                Picker("预览场景", selection: Binding(
+                let picker = Picker("预览场景", selection: Binding(
                     get: { effectiveScene }, set: { commonPreviewScene = $0 }
                 )) {
                     ForEach(inheritedScenes, id: \.self) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
-                .pickerStyle(.segmented)
                 .controlSize(.small)
-                .frame(width: 276, alignment: .trailing)
+                // 场景名在别的语言里更长：分段放不下时改用下拉。
+                ViewThatFits(in: .horizontal) {
+                    picker.pickerStyle(.segmented).fixedSize()
+                    picker.pickerStyle(.menu).fixedSize()
+                }
             } else {
                 Text(effectiveScene.title).font(.callout).foregroundStyle(.secondary)
             }
@@ -113,10 +125,13 @@ struct MenuPreview: View {
                     case .action(let action, let title, let symbol):
                         previewRow(title: title, symbol: symbol, isGroup: false,
                                    highlighted: action == selectedAction && (!finderHeader || selection?.child == nil))
-                    case .destination(_, _, let title, let symbol):
+                            .onTapGesture { onSelect(.action(action)) }
+                    case .destination(let operation, _, let title, let symbol):
                         previewRow(title: title, symbol: symbol, isGroup: false, highlighted: false)
+                            .onTapGesture { onSelect(.action(.transfer(operation))) }
                     case .submenu(let id, let title, let symbol, _):
                         previewRow(title: title, symbol: symbol, isGroup: true, highlighted: id == highlightedGroup)
+                            .onTapGesture { onSelect(.group(id)) }
                     }
                 }
             }
@@ -154,6 +169,8 @@ struct MenuPreview: View {
         .frame(height: Self.rowHeight)
         .background(highlighted ? Color.accentColor : Color.clear,
                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(.isButton)
     }
 
     private var selectedAction: MenuAction? {

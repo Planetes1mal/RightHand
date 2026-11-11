@@ -10,14 +10,19 @@ struct RightHandAgentApp: App {
     @ObservedObject private var menuBarIcon = MenuBarIcon.shared
 
     var body: some Scene {
-        MenuBarExtra("右手", systemImage: "hand.point.up.left", isInserted: Binding(
+        // 菜单由系统从这些视图转成 NSMenu，标题都经过 `localized`；
+        // menuBarIcon 发布语言变化时这里重算，菜单随之更新。
+        MenuBarExtra(localized("右手"), systemImage: "hand.point.up.left", isInserted: Binding(
             get: { menuBarIcon.isVisible },
             set: { menuBarIcon.setVisibleFromMenuBar($0) }
         )) {
-            Text("右手后台服务 \(Bundle.main.shortVersion)")
-            Divider()
-            Button("打开右手设置…") { appDelegate.openSettingsApp() }
-            Button("退出后台服务") { NSApplication.shared.terminate(nil) }
+            Group {
+                Text(localized("右手后台服务 \(Bundle.main.shortVersion)"))
+                Divider()
+                Button(localized("打开右手设置…")) { appDelegate.openSettingsApp() }
+                Button(localized("退出后台服务")) { NSApplication.shared.terminate(nil) }
+            }
+            .pinnedLanguage()
         }
     }
 }
@@ -26,9 +31,12 @@ struct RightHandAgentApp: App {
 final class MenuBarIcon: ObservableObject {
     static let shared = MenuBarIcon()
     @Published private(set) var isVisible = ActionRunner.configCache.current().showsMenuBarIcon
+    /// 界面语言。菜单栏菜单的标题跟着它重算。
+    @Published private(set) var language = ActionRunner.configCache.current().language
 
     func apply(_ config: RightHandConfig) {
         if isVisible != config.showsMenuBarIcon { isVisible = config.showsMenuBarIcon }
+        if language != config.language { language = config.language }
     }
 
     /// 按住 ⌘ 把图标拖出菜单栏时，系统只改绑定值；写回配置，设置窗口才和实际一致。

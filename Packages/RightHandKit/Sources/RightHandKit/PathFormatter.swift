@@ -21,14 +21,14 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .fullPath: "完整路径"
-        case .tildePath: "以 ~ 开头的路径"
-        case .name: "名称"
-        case .nameWithoutExtension: "名称（不含扩展名）"
-        case .parentPath: "所在文件夹的路径"
-        case .shellEscaped: "终端里可用的路径（带引号）"
-        case .fileURL: "文件 URL"
-        case .relativePath: "相对路径"
+        case .fullPath: localized("完整路径")
+        case .tildePath: localized("以 ~ 开头的路径")
+        case .name: localized("名称")
+        case .nameWithoutExtension: localized("名称（不含扩展名）")
+        case .parentPath: localized("所在文件夹的路径")
+        case .shellEscaped: localized("终端里可用的路径（带引号）")
+        case .fileURL: localized("文件 URL")
+        case .relativePath: localized("相对路径")
         }
     }
 

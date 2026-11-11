@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct TransferSettingsTests {
     @Test func oldConfigDefaultsToEmptyFavorites() throws {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"openWith":{"editor":{"bundleID":"editor.example","name":"My Editor"}}}"#.utf8))
@@ -23,6 +24,20 @@ struct TransferSettingsTests {
         let settings = try JSONDecoder().decode(TransferSettings.self, from: Data(#"{"favorites":["/a/b/../c","/a/c/","relative"]}"#.utf8))
         #expect(settings.favorites == ["/a/c"])
         #expect(try JSONDecoder().decode(TransferSettings.self, from: Data("{}".utf8)).favorites.isEmpty)
+    }
+
+    @Test func favoriteMovesToRequestedPositionAndStaysInRange() {
+        var settings = TransferSettings(favorites: ["/a", "/b", "/c"])
+        settings.moveFavorite("/c", to: 0)
+        #expect(settings.favorites == ["/c", "/a", "/b"])
+        settings.moveFavorite("/c", to: 1)
+        #expect(settings.favorites == ["/a", "/c", "/b"])
+        settings.moveFavorite("/a", to: 9)
+        #expect(settings.favorites == ["/c", "/b", "/a"])
+        settings.moveFavorite("/b", to: -3)
+        #expect(settings.favorites == ["/b", "/c", "/a"])
+        settings.moveFavorite("/missing", to: 0)
+        #expect(settings.favorites == ["/b", "/c", "/a"])
     }
 
     @Test func recentDestinationMovesToFrontWithoutDuplicates() {
@@ -63,6 +78,11 @@ struct TransferSettingsTests {
         changed.transfer.favorites.append("/two")
         try ConfigStore.save(changed, to: configURL)
         #expect(TransferHistoryStore.load(from: historyURL).destinations == ["/one", "/two"])
+
+        try TransferHistoryStore.clear(at: historyURL)
+        #expect(TransferHistoryStore.load(from: historyURL).destinations.isEmpty)
+        #expect(ConfigStore.load(from: configURL).transfer.favorites == ["/favorite", "/two"])
+        try TransferHistoryStore.clear(at: historyURL)
     }
 
     @Test func invalidHistoryReadIsEmptyAndUnwritableHistoryThrows() throws {

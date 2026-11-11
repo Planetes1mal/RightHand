@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct PathFormatterTests {
     let home = "/Users/tester"
     let file = URL(filePath: "/Users/tester/Codes/My App/notes.final.md")

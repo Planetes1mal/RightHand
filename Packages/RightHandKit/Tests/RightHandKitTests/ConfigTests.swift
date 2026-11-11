@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct ConfigTests {
     @Test func emptyFileUsesDefaults() throws {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data("{}".utf8))
@@ -41,6 +42,7 @@ struct ConfigTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct MenuConfigTests {
     @Test func legacyQuickMenuConfigUsesNewDefaults() throws {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"quickMenu":{"enabled":false}}"#.utf8))
@@ -170,6 +172,7 @@ struct MenuConfigTests {
 
 }
 
+@Suite(.language(.simplifiedChinese))
 struct ConfigCacheTests {
     @Test func reloadsWhenFileChangesOrDisappears() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -208,6 +211,7 @@ struct ConfigCacheTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct AddableMenuKindsTests {
     private func kinds(in menu: MenuConfig) -> [MenuItemConfig.Kind] {
         MenuEditing.addCandidates(in: menu.items, using: RightHandConfig(menu: menu)).flatMap(\.candidates).map(\.kind)
@@ -240,6 +244,7 @@ struct AddableMenuKindsTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct SettingsWindowTests {
     @Test func legacyAndPartialConfigDefaultToMenu() throws {
         for json in ["{}", #"{"settingsWindow":{}}"#] {
@@ -266,6 +271,7 @@ struct SettingsWindowTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct MenuBarIconTests {
     @Test func legacyConfigShowsMenuBarIcon() throws {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data("{}".utf8))
@@ -282,5 +288,65 @@ struct MenuBarIconTests {
         let loaded = ConfigStore.load(from: url)
         #expect(!loaded.showsMenuBarIcon)
         #expect(ConfigEditing.resettingSettings(in: loaded).showsMenuBarIcon)
+    }
+}
+
+@Suite(.language(.simplifiedChinese))
+struct LanguageSettingTests {
+    @Test func legacyConfigFollowsSystem() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data("{}".utf8))
+        #expect(config.language == .system)
+    }
+
+    @Test func unknownLanguageFollowsSystemWithoutLosingOtherSettings() throws {
+        let json = #"{"language":"fr","showsMenuBarIcon":false}"#
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(json.utf8))
+        #expect(config.language == .system)
+        #expect(!config.showsMenuBarIcon)
+    }
+
+    @Test(arguments: [AppLanguage.simplifiedChinese, .english])
+    func pinnedLanguageSurvivesSaveLoadAndIsRestoredByReset(language: AppLanguage) throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        var config = RightHandConfig()
+        config.language = language
+        try ConfigStore.save(config, to: url)
+        #expect(try String(contentsOf: url, encoding: .utf8).contains(#""language" : "\#(language.rawValue)""#))
+        let loaded = ConfigStore.load(from: url)
+        #expect(loaded.language == language)
+        #expect(ConfigEditing.resettingSettings(in: loaded).language == .system)
+    }
+}
+
+/// 进程级的语言只有这一组测试会改；串行执行，结束时放回跟随系统。
+@Suite(.serialized, .language(.simplifiedChinese))
+struct ConfigCacheLanguageTests {
+    @Test func cacheAppliesTheLanguageItReads() throws {
+        defer { Localization.language = .system }
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        try ConfigStore.save(RightHandConfig(language: .english), to: url)
+        let cache = ConfigCache(url: url)
+        #expect(cache.current().language == .english)
+        #expect(Localization.language == .english)
+        try ConfigStore.save(RightHandConfig(language: .simplifiedChinese), to: url)
+        #expect(cache.reload().language == .simplifiedChinese)
+        #expect(Localization.language == .simplifiedChinese)
+        try FileManager.default.removeItem(at: url)
+        #expect(cache.reload().language == .system)
+        #expect(Localization.language == .system)
+    }
+
+    @Test func processLanguageDrivesLookupsOutsideAnyTaskOverride() {
+        defer { Localization.language = .system }
+        Localization.$taskLanguage.withValue(nil) {
+            Localization.language = .english
+            #expect(MenuAction.copyPath.title == "Copy Path")
+            Localization.language = .simplifiedChinese
+            #expect(MenuAction.copyPath.title == "复制路径")
+        }
     }
 }

@@ -14,6 +14,15 @@ public struct TransferSettings: Codable, Sendable, Equatable {
     }
 }
 
+public extension TransferSettings {
+    /// 把一个常用目录移到新位置。位置按移走它之后的列表计算，超出范围时放到两端。
+    mutating func moveFavorite(_ path: String, to index: Int) {
+        guard let current = favorites.firstIndex(of: path) else { return }
+        favorites.remove(at: current)
+        favorites.insert(path, at: min(max(index, 0), favorites.count))
+    }
+}
+
 public struct TransferHistory: Codable, Sendable, Equatable {
     public static let limit = 8
     public var destinations: [String]
@@ -59,6 +68,18 @@ public enum TransferHistoryStore {
     public static func record(_ path: String) throws {
         guard let fileURL else { throw ConfigStoreError.noContainer }
         try record(path, to: fileURL)
+    }
+
+    public static func clear() throws {
+        guard let fileURL else { throw ConfigStoreError.noContainer }
+        try clear(at: fileURL)
+    }
+
+    static func clear(at url: URL) throws {
+        try lock.withLock {
+            guard FileManager.default.fileExists(atPath: url.path) else { return }
+            try FileManager.default.removeItem(at: url)
+        }
     }
 
     static func load(from url: URL) -> TransferHistory {

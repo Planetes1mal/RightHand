@@ -16,13 +16,13 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .menu: "菜单"
-        case .copyPath: "复制路径"
-        case .openWith: "打开方式"
-        case .transfer: "文件归档"
-        case .shortcuts: "快捷键"
-        case .advanced: "高级"
-        case .about: "关于"
+        case .menu: localized("菜单")
+        case .copyPath: localized("复制路径")
+        case .openWith: localized("打开方式")
+        case .transfer: localized("文件归档")
+        case .shortcuts: localized("快捷键")
+        case .advanced: localized("高级")
+        case .about: localized("关于")
         }
     }
 
@@ -47,7 +47,18 @@ final class SettingsNavigation {
     init(pane: SettingsPane) { self.pane = pane }
 }
 
+extension AppModel {
+    /// 右键菜单出不来，或者已经启用的快捷键用不了。侧边栏据此在「高级」上给出提醒。
+    var needsAttention: Bool {
+        if !extensionEnabled || agentStatus != .enabled { return true }
+        guard let agentRuntime else { return false }
+        let shortcutsInUse = config.quickMenu.enabled || config.shortcuts.contains(where: \.enabled)
+        return shortcutsInUse && (!agentRuntime.accessibilityTrusted || agentRuntime.finderAutomation != .granted)
+    }
+}
+
 struct SettingsSidebar: View {
+    @Environment(AppModel.self) private var model
     let navigation: SettingsNavigation
     let select: (SettingsPane) -> Void
 
@@ -69,7 +80,17 @@ struct SettingsSidebar: View {
 
     private func rows(_ panes: [SettingsPane]) -> some View {
         ForEach(panes) { pane in
-            Label(pane.title, systemImage: pane.symbol).tag(pane)
+            HStack(spacing: 4) {
+                Label(pane.title, systemImage: pane.symbol)
+                if pane == .advanced, model.needsAttention {
+                    Spacer(minLength: 0)
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundStyle(.orange)
+                        .help("有需要处理的项目")
+                        .accessibilityLabel("有需要处理的项目")
+                }
+            }
+            .tag(pane)
         }
     }
 }

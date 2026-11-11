@@ -111,8 +111,8 @@ final class QuickMenuController: NSObject {
 
     private func notifyAutomationDenied() {
         Notifier.post(
-            title: "右手需要控制访达的权限",
-            body: "请到「系统设置 → 隐私与安全性 → 自动化」里，允许「右手」控制「访达」。"
+            title: localized("右手需要控制访达的权限"),
+            body: localized("请到「系统设置 → 隐私与安全性 → 自动化」里，允许「右手」控制「访达」。")
         )
     }
 
@@ -125,7 +125,7 @@ final class QuickMenuController: NSObject {
             return
         } catch {
             logger.error("读取访达选中项失败：\(error.localizedDescription, privacy: .public)")
-            Notifier.post(title: "右手：读取访达选中的项目失败", body: error.localizedDescription)
+            Notifier.post(title: localized("右手：读取访达选中的项目失败"), body: error.localizedDescription)
             return
         }
 
@@ -150,7 +150,7 @@ final class QuickMenuController: NSObject {
         let selection = MenuSelection(context: request.context, itemKinds: snapshot.selectedPaths.map { classify(URL(filePath: $0)) })
         actionsByTag.removeAll()
         destinationsByTag.removeAll()
-        let menu = NSMenu(title: "右手")
+        let menu = NSMenu(title: localized("右手"))
         menu.addItem(headerItem(for: request))
         menu.addItem(.separator())
         let config = ActionRunner.configCache.current()
@@ -179,8 +179,8 @@ final class QuickMenuController: NSObject {
     private func headerItem(for request: AgentRequest) -> NSMenuItem {
         let names = request.subjectPaths.map { URL(filePath: $0).lastPathComponent }
         let title = switch request.context {
-        case .container, .sidebar: "当前文件夹：\(names.first ?? "")"
-        case .items, .toolbar: names.count == 1 ? names[0] : "已选 \(names.count) 个项目"
+        case .container, .sidebar: localized("当前文件夹：\(names.first ?? "")")
+        case .items, .toolbar: names.count == 1 ? names[0] : localized("已选 \(names.count) 个项目")
         }
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.isEnabled = false

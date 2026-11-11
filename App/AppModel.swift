@@ -14,8 +14,8 @@ final class AppModel {
 
         var text: String {
             switch self {
-            case .connected(let version): "连接正常（后台服务 \(version)）"
-            case .failed(let reason): "连接失败：\(reason)"
+            case .connected(let version): localized("连接正常（后台服务 \(version)）")
+            case .failed(let reason): localized("连接失败：\(reason)")
             }
         }
     }
@@ -25,7 +25,10 @@ final class AppModel {
     private(set) var isTestingConnection = false
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
-    private(set) var config = ConfigStore.load()
+    /// 每次读到或改动配置，都把里面的语言套用到这个进程。
+    private(set) var config = ConfigStore.load() {
+        didSet { Localization.language = config.language }
+    }
     private(set) var transferHistory = TransferHistoryStore.load()
     /// 后台服务报告的运行状态；后台服务没运行或连不上时为 nil
     private(set) var agentRuntime: AgentRuntimeStatus?
@@ -34,22 +37,27 @@ final class AppModel {
     @ObservationIgnored private let client = AgentClient()
     @ObservationIgnored private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Settings")
 
+    init() {
+        // 属性的初始值不经过 didSet
+        Localization.language = config.language
+    }
+
     var agentRowStatus: RowStatus {
         agentStatus == .enabled ? .ok(agentStatus.text) : .attention(agentStatus.text)
     }
 
     var accessibilityRowStatus: RowStatus {
-        guard let agentRuntime else { return .attention("后台服务没有运行，无法检查") }
-        return agentRuntime.accessibilityTrusted ? .ok("已授权") : .attention("未授权，快捷键菜单还不能用")
+        guard let agentRuntime else { return .attention(localized("后台服务没有运行，无法检查")) }
+        return agentRuntime.accessibilityTrusted ? .ok(localized("已授权")) : .attention(localized("未授权，快捷键菜单还不能用"))
     }
 
     var finderAutomationRowStatus: RowStatus {
-        guard let agentRuntime else { return .attention("后台服务没有运行，无法检查") }
+        guard let agentRuntime else { return .attention(localized("后台服务没有运行，无法检查")) }
         return switch agentRuntime.finderAutomation {
-        case .granted: .ok("已授权")
-        case .denied: .attention("已拒绝，需要到系统设置里打开")
-        case .notDetermined: .attention("还没授权，第一次用快捷键菜单时也会询问")
-        case .unknown: .attention("暂时查不到")
+        case .granted: .ok(localized("已授权"))
+        case .denied: .attention(localized("已拒绝，需要到系统设置里打开"))
+        case .notDetermined: .attention(localized("还没授权，第一次用快捷键菜单时也会询问"))
+        case .unknown: .attention(localized("暂时查不到"))
         }
     }
 
@@ -217,6 +225,31 @@ final class AppModel {
         saveConfig()
     }
 
+    /// 从访达拖进来的文件夹插到落下的位置；已经在列表里的保持原位。
+    func insertTransferFavorites(_ paths: [String], at index: Int) {
+        config = ConfigStore.load()
+        var favorites = config.transfer.favorites
+        favorites.insert(contentsOf: paths.filter { !favorites.contains($0) }, at: min(max(index, 0), favorites.count))
+        config.transfer = TransferSettings(favorites: favorites)
+        saveConfig()
+    }
+
+    func clearTransferHistory() {
+        do {
+            try TransferHistoryStore.clear()
+            logger.notice("已清除最近目录")
+        } catch {
+            lastError = localized("清除最近目录失败：\(error.localizedDescription)")
+        }
+        transferHistory = TransferHistoryStore.load()
+    }
+
+    func moveTransferFavorite(_ path: String, to index: Int) {
+        config = ConfigStore.load()
+        config.transfer.moveFavorite(path, to: index)
+        saveConfig()
+    }
+
     func removeTransferFavorite(_ path: String) {
         config = ConfigStore.load()
         config.transfer.favorites.removeAll { $0 == path }
@@ -227,6 +260,12 @@ final class AppModel {
         config = ConfigStore.load()
         config.showsMenuBarIcon = shows
         if saveConfig() { logger.notice("菜单栏图标：\(shows ? "显示" : "隐藏", privacy: .public)") }
+    }
+
+    func setLanguage(_ language: AppLanguage) {
+        config = ConfigStore.load()
+        config.language = language
+        if saveConfig() { logger.notice("界面语言：\(language.rawValue, privacy: .public)") }
     }
 
     func clearLastError() { lastError = nil }
@@ -245,7 +284,7 @@ final class AppModel {
     }
 
     func reportUnusableApp() {
-        lastError = "这个 App 无法使用"
+        lastError = localized("这个 App 无法使用")
     }
 
     func setSettingsPage(_ page: String) {
@@ -286,7 +325,7 @@ final class AppModel {
             try ConfigStore.save(config)
             lastError = nil
         } catch {
-            lastError = "保存设置失败：\(error.localizedDescription)"
+            lastError = localized("保存设置失败：\(error.localizedDescription)")
             return false
         }
         // 通知后台服务重新读配置；后台服务没运行也没关系，它启动时会读
@@ -303,7 +342,7 @@ final class AppModel {
             try agentService.register()
             lastError = nil
         } catch {
-            lastError = "启用后台服务失败：\(error.localizedDescription)"
+            lastError = localized("启用后台服务失败：\(error.localizedDescription)")
         }
         refresh()
         if agentStatus == .requiresApproval {
@@ -315,7 +354,7 @@ final class AppModel {
         agentService.unregister { [weak self] error in
             Task { @MainActor in
                 if let error {
-                    self?.lastError = "停用后台服务失败：\(error.localizedDescription)"
+                    self?.lastError = localized("停用后台服务失败：\(error.localizedDescription)")
                 }
                 self?.refresh()
             }

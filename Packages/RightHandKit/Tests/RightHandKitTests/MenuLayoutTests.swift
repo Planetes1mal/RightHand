@@ -1,6 +1,7 @@
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct MenuLayoutTests {
     private func actions(in entries: [MenuEntry]) -> [MenuAction] {
         entries.flatMap { entry -> [MenuAction] in
@@ -209,6 +210,7 @@ struct MenuLayoutTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct MenuSceneTests {
     @Test(arguments: [
         (MenuContext.items, [ItemKind](), MenuScene.container),

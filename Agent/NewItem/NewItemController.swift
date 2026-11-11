@@ -40,13 +40,13 @@ final class NewItemController: NSObject {
             backing: .buffered,
             defer: false
         )
-        panel.title = "新建 \(kind.title)"
+        panel.title = localized("新建 \(kind.title)")
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.onCancel = { [weak self] in self?.cancel() }
-        panel.contentView = NSHostingView(rootView: NewItemView(controller: self, kind: kind))
+        panel.contentView = NSHostingView(rootView: NewItemView(controller: self, kind: kind).pinnedLanguage())
         self.panel = panel
         // 鼠标所在屏幕可能不是主屏幕，按该屏幕的可见区域居中。
         let mouse = NSEvent.mouseLocation
@@ -105,7 +105,7 @@ final class NewItemController: NSObject {
             finalName = resolved
             do {
                 let duplicate = try existingNames().contains { $0.lowercased() == resolved.lowercased() }
-                validationMessage = duplicate ? "这里已经有「\(resolved)」了" : nil
+                validationMessage = duplicate ? localized("这里已经有「\(resolved)」了") : nil
             } catch {
                 if let directory {
                     closePanel()
@@ -128,11 +128,11 @@ final class NewItemController: NSObject {
 
     private func reportFailure(_ error: any Error, in directory: URL) {
         logger.error("新建失败，目标文件夹 \(directory.path)，原因 \(error.localizedDescription)")
-        var body = "在「\(directory.path)」新建失败：\(error.localizedDescription)"
+        var body = localized("在「\(directory.path)」新建失败：\(error.localizedDescription)")
         if Self.isPermissionError(error as NSError) {
-            body += "\n请到「系统设置 → 隐私与安全性 → 文件与文件夹」里，给「右手」打开权限。"
+            body += "\n" + localized("请到「系统设置 → 隐私与安全性 → 文件与文件夹」里，给「右手」打开权限。")
         }
-        Notifier.post(title: "右手：新建没有完成", body: body)
+        Notifier.post(title: localized("右手：新建没有完成"), body: body)
     }
 
     private static func isPermissionError(_ error: NSError) -> Bool {
@@ -150,7 +150,7 @@ final class NewItemController: NSObject {
 
         var errorDescription: String? {
             switch self {
-            case .missingTemplate(let title): "找不到「\(title)」的内置模板，请重新安装右手"
+            case .missingTemplate(let title): localized("找不到「\(title)」的内置模板，请重新安装右手")
             }
         }
     }

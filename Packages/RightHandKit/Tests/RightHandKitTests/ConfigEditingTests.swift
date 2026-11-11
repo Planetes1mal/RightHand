@@ -1,6 +1,7 @@
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct ConfigEditingTests {
     private let custom = CustomCopyFormat(id: "existing", name: "链接", template: "{url}")
 

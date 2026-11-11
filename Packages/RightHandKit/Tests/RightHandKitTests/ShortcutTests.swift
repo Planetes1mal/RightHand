@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct ShortcutConfigTests {
     private let copyKey = HotKey(keyCode: 8, modifiers: [.control, .option], keyLabel: "C")
 
@@ -46,6 +47,7 @@ struct ShortcutConfigTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct ShortcutValidationTests {
     private let copyKey = HotKey(keyCode: 8, modifiers: [.control, .option], keyLabel: "C")
 

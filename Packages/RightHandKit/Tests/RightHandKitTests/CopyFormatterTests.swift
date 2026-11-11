@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct CopyFormatterTests {
     private let home = "/Users/tester"
     private let repository = "/Users/tester/Projects/RightHand"

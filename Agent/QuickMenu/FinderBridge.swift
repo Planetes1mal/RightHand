@@ -17,7 +17,7 @@ enum FinderBridge {
 
         var errorDescription: String? {
             switch self {
-            case .notPermitted: "没有控制访达的权限"
+            case .notPermitted: localized("没有控制访达的权限")
             case .scriptFailed(let message): message
             }
         }
@@ -44,7 +44,7 @@ enum FinderBridge {
 
     static func snapshot() throws(BridgeError) -> Snapshot {
         guard let script = NSAppleScript(source: source) else {
-            throw .scriptFailed("无法创建 AppleScript")
+            throw .scriptFailed(localized("无法创建 AppleScript"))
         }
 
         var errorInfo: NSDictionary?
@@ -52,7 +52,7 @@ enum FinderBridge {
         if let errorInfo {
             let number = errorInfo[NSAppleScript.errorNumber] as? Int ?? 0
             if number == notPermittedError { throw .notPermitted }
-            let message = errorInfo[NSAppleScript.errorMessage] as? String ?? "AppleScript 错误 \(number)"
+            let message = errorInfo[NSAppleScript.errorMessage] as? String ?? localized("AppleScript 错误 \(number)")
             throw .scriptFailed(message)
         }
 

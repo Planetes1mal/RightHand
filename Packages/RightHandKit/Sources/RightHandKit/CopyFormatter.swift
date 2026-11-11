@@ -47,12 +47,12 @@ public enum CopyFormattingError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .settingsRequired: "相对路径需要复制路径设置，请使用统一格式化入口。"
-        case .missingCustomFormat: "没有复制：这个复制格式已经删除了。"
-        case .emptyTemplate: "没有复制：这个复制格式的模板是空的。"
-        case .notInGit(let name): "没有复制：「\(name)」不在 Git 仓库里。"
-        case .notInFolder(let name, let folderName): "没有复制：「\(name)」不在「\(folderName)」文件夹里。"
-        case .folderNotSelected: "没有复制：还没有选择相对路径从哪个文件夹算起。"
+        case .settingsRequired: localized("相对路径需要复制路径设置，请使用统一格式化入口。")
+        case .missingCustomFormat: localized("没有复制：这个复制格式已经删除了。")
+        case .emptyTemplate: localized("没有复制：这个复制格式的模板是空的。")
+        case .notInGit(let name): localized("没有复制：「\(name)」不在 Git 仓库里。")
+        case .notInFolder(let name, let folderName): localized("没有复制：「\(name)」不在「\(folderName)」文件夹里。")
+        case .folderNotSelected: localized("没有复制：还没有选择相对路径从哪个文件夹算起。")
         }
     }
 }

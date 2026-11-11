@@ -6,9 +6,10 @@ import RightHandKit
 enum SymbolCatalog {
     struct Entry: Identifiable {
         let name: String
-        let keywords: [String]
+        /// 关键词留着键，显示和搜索时再取译文，换语言后不用重建这张表。
+        let keywords: [String.LocalizationValue]
         var id: String { name }
-        var label: String { keywords.joined(separator: "、") }
+        var label: String { keywords.map { localized($0) }.joined(separator: localized("、")) }
     }
 
     private static let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Settings")
@@ -121,10 +122,10 @@ enum SymbolCatalog {
         guard !query.isEmpty else { return entries }
         var matches = entries.filter { entry in
             entry.name.localizedCaseInsensitiveContains(query)
-                || entry.keywords.contains { $0.localizedCaseInsensitiveContains(query) }
+                || entry.keywords.contains { localized($0).localizedCaseInsensitiveContains(query) }
         }
         if NSImage(systemSymbolName: query, accessibilityDescription: nil) != nil {
-            let exact = entries.first { $0.name == query } ?? Entry(name: query, keywords: [query])
+            let exact = entries.first { $0.name == query } ?? Entry(name: query, keywords: [String.LocalizationValue(query)])
             matches.removeAll { $0.name == query }
             matches.insert(exact, at: 0)
         }

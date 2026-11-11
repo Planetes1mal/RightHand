@@ -175,8 +175,8 @@ public struct MenuItemConfig: Codable, Sendable, Equatable {
             parentGroup != nil && action.defaultGroup == parentGroup
                 ? action.title(using: config) : action.fullTitle(using: config)
         case .group(let group): group.title
-        case .customGroup: "未命名分组"
-        case .separator: "分隔线"
+        case .customGroup: localized("未命名分组")
+        case .separator: localized("分隔线")
         }
     }
 

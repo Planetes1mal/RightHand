@@ -8,6 +8,8 @@ struct MenuPane: View {
     @State private var pendingAlert: MenuPaneAlert?
     @State private var showingNewGroup = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.undoManager) private var undoManager
+    @State private var revealID: UUID?
 
     private var isReadOnly: Bool { editor.isReadOnly(using: model.config) }
 
@@ -39,7 +41,11 @@ struct MenuPane: View {
                         config: model.config,
                         scene: editor.scene,
                         selection: editor.selectedID.flatMap { editor.position(for: $0) },
-                        items: editor.items
+                        items: editor.items,
+                        onSelect: { target in
+                            guard !isReadOnly else { return }
+                            revealID = editor.select(target)
+                        }
                     )
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .settingsSurface()
@@ -77,12 +83,13 @@ struct MenuPane: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .frame(width: 420, alignment: .leading)
+        .fixedSize()
         .help("未单独设置的场景沿用通用菜单")
     }
 
     private var menuList: some View {
         VStack(spacing: 0) {
+            ScrollViewReader { proxy in
             List(selection: Binding(
                 get: { editor.selectedID },
                 set: { id in
@@ -108,6 +115,12 @@ struct MenuPane: View {
             .scrollContentBackground(.hidden)
             .onDeleteCommand { removeSelected() }
             .accessibilityLabel("菜单项")
+            .onChange(of: revealID) { _, id in
+                // 从预览点过来的项可能在列表可见范围之外。
+                if let id { proxy.scrollTo(id, anchor: .center) }
+                revealID = nil
+            }
+            }
             Divider()
             buttonBar.frame(height: 34)
         }
@@ -143,7 +156,7 @@ struct MenuPane: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(editor.expandedGroupIDs.contains(groupID) ? "收起" : "展开")「\(info.title)」")
+                    .accessibilityLabel(editor.expandedGroupIDs.contains(groupID) ? localized("收起「\(info.title)」") : localized("展开「\(info.title)」"))
                 } else {
                     Color.clear.frame(width: 12)
                 }
@@ -153,10 +166,10 @@ struct MenuPane: View {
                     Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
                 } else {
                     if let checkState = info.checkState {
-                        MenuCheckbox(state: checkState, label: "显示「\(info.title)」") {
+                        MenuCheckbox(state: checkState, label: localized("显示「\(info.title)」")) {
                             if editor.toggle(row.nodeID) { save() }
                         }
-                        .frame(width: 14, height: 18)
+                        .fixedSize()
                     }
                     if !info.symbol.isEmpty {
                         Image(systemName: info.symbol)
@@ -265,13 +278,14 @@ struct MenuPane: View {
 
     @ViewBuilder private var detail: some View {
         if isReadOnly {
-            emptyDetail("沿用通用菜单", symbol: "link")
+            emptyDetail(localized("沿用通用菜单"), symbol: "link")
         } else if let selectedID = editor.selectedID {
-            MenuItemDetail(editor: editor, config: model.config, onChange: save)
+            MenuItemDetail(editor: editor, config: model.config, onChange: { save() },
+                           onTextChange: { save(undoable: false) })
                 .id(selectedID)
                 .padding(16)
         } else {
-            emptyDetail("选择菜单项", symbol: "cursorarrow")
+            emptyDetail(localized("选择菜单项"), symbol: "cursorarrow")
         }
     }
 
@@ -284,8 +298,28 @@ struct MenuPane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func save() {
-        model.setMenuItems(editor.items, scene: editor.scene)
+    /// 结构上的改动（移除、移动、开关、添加、换图标）可以用 ⌘Z 撤销；标题的输入由输入框自己撤销。
+    private func save(undoable: Bool = true) {
+        let scene = editor.scene
+        let before = scene.map { model.config.menu.items(for: $0) } ?? model.config.menu.items
+        let after = editor.items
+        model.setMenuItems(after, scene: scene)
+        if undoable, before != after {
+            Self.registerUndo(undoManager, model: model, restoring: before, replacing: after, scene: scene)
+        }
+    }
+
+    private static func registerUndo(_ undoManager: UndoManager?, model: AppModel,
+                                     restoring items: [MenuItemConfig], replacing current: [MenuItemConfig],
+                                     scene: MenuScene?) {
+        guard let undoManager else { return }
+        undoManager.registerUndo(withTarget: model) { model in
+            // 这个场景已经改回沿用通用菜单时，没有可以恢复的菜单。
+            if let scene, model.config.menu.scenes[scene] == nil { return }
+            model.setMenuItems(items, scene: scene)
+            registerUndo(undoManager, model: model, restoring: current, replacing: items, scene: scene)
+        }
+        undoManager.setActionName(localized("修改菜单"))
     }
 
     private func removeSelected() {
@@ -319,24 +353,24 @@ private enum MenuPaneAlert {
 
     var title: String {
         switch self {
-        case .reset(nil): "恢复默认菜单？"
-        case .reset(let scene?): "把「\(scene.title)」的菜单恢复默认？"
-        case .inherit(let scene): "让「\(scene.title)」改回沿用通用菜单？"
+        case .reset(nil): localized("恢复默认菜单？")
+        case .reset(let scene?): localized("把「\(scene.title)」的菜单恢复默认？")
+        case .inherit(let scene): localized("让「\(scene.title)」改回沿用通用菜单？")
         }
     }
 
     var message: String {
         switch self {
-        case .reset(nil): "通用菜单会回到默认的样子。自建分组、改过的标题和图标都会去掉。"
-        case .reset(let scene?): "「\(scene.title)」的菜单会回到默认的样子。自建分组、改过的标题和图标都会去掉。"
-        case .inherit(let scene): "「\(scene.title)」单独做的修改会去掉。"
+        case .reset(nil): localized("通用菜单会回到默认的样子。自建分组、改过的标题和图标都会去掉。")
+        case .reset(let scene?): localized("「\(scene.title)」的菜单会回到默认的样子。自建分组、改过的标题和图标都会去掉。")
+        case .inherit(let scene): localized("「\(scene.title)」单独做的修改会去掉。")
         }
     }
 
     var button: String {
         switch self {
-        case .reset: "恢复默认"
-        case .inherit: "改回通用菜单"
+        case .reset: localized("恢复默认")
+        case .inherit: localized("改回通用菜单")
         }
     }
 }

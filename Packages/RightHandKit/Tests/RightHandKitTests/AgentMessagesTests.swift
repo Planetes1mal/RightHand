@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct MenuActionTests {
     @Test(arguments: MenuAction.all)
     func idRoundTrip(action: MenuAction) {
@@ -25,6 +26,7 @@ struct MenuActionTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct AgentRequestTests {
     @Test func jsonRoundTrip() throws {
         let request = AgentRequest(
@@ -78,6 +80,7 @@ struct AgentRequestTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct AgentResponseTests {
     @Test func oldResponsesWithoutStatusStillDecode() throws {
         let response = try JSONDecoder().decode(AgentResponse.self, from: Data(#"{"ok":true}"#.utf8))
@@ -99,6 +102,7 @@ struct AgentResponseTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct AgentCommandTests {
     @Test func commandsDoNotCollideWithMenuActions() {
         let commandIDs = Set(AgentCommand.allCases.map(\.rawValue))
@@ -113,6 +117,7 @@ struct AgentCommandTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct CodeSigningTests {
     @Test func requirementListsAllIdentifiers() {
         let requirement = CodeSigning.requirement(teamID: "ABCDE12345", identifiers: ["com.a.App", "com.a.App.Ext"])

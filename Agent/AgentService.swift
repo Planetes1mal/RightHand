@@ -41,7 +41,7 @@ nonisolated final class AgentService: NSObject, NSXPCListenerDelegate, AgentXPCP
             decoded = try JSONDecoder().decode(AgentRequest.self, from: request)
         } catch {
             logger.error("请求解码失败：\(error.localizedDescription, privacy: .public)")
-            reply(Self.encode(.failure("请求格式不对：\(error.localizedDescription)")))
+            reply(Self.encode(.failure(localized("请求格式不对：\(error.localizedDescription)"))))
             return
         }
 

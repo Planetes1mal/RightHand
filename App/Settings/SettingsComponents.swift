@@ -188,7 +188,13 @@ struct MenuCheckbox: NSViewRepresentable {
         let button = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked))
         button.allowsMixedState = true
         button.controlSize = .small
+        button.imagePosition = .imageOnly
         return button
+    }
+
+    /// 按钮按自己的大小排版。给它比方框还窄的宽度时，方框左边会被裁掉一截。
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSButton, context: Context) -> CGSize? {
+        nsView.fittingSize
     }
 
     func updateNSView(_ button: NSButton, context: Context) {

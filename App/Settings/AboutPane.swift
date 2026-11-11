@@ -1,18 +1,16 @@
+import AppKit
 import SwiftUI
 
 struct AboutPane: View {
     var body: some View {
         VStack(spacing: 0) {
-            Image(systemName: "hand.point.up.left")
-                .font(.system(size: 46, weight: .light))
-                .foregroundStyle(.white)
-                .frame(width: 96, height: 96)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: Color.accentColor.opacity(0.28), radius: 18, y: 10)
+            Image(nsImage: NSApplication.shared.applicationIconImage)
+                .resizable()
+                .frame(width: 128, height: 128)
                 .accessibilityHidden(true)
             Text("右手")
                 .font(.system(size: 28, weight: .semibold))
-                .padding(.top, 28)
+                .padding(.top, 12)
             HStack(spacing: 8) {
                 Text("RightHand")
                     .foregroundStyle(.secondary)
@@ -37,8 +35,8 @@ struct AboutPane: View {
 
     private var version: String {
         let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "未知"
-        let build = info["CFBundleVersion"] as? String ?? "未知"
-        return "\(version)（\(build)）"
+        let version = info["CFBundleShortVersionString"] as? String ?? localized("未知")
+        let build = info["CFBundleVersion"] as? String ?? localized("未知")
+        return localized("\(version)（\(build)）")
     }
 }

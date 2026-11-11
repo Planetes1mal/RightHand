@@ -14,6 +14,8 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var shortcuts: [FormatShortcut]
     /// 后台服务是否在菜单栏显示图标；隐藏后服务照常运行。
     public var showsMenuBarIcon: Bool
+    /// 界面语言；三个进程读到配置时各自套用。
+    public var language: AppLanguage
 
     public init(
         copyPath: CopyPathSettings = CopyPathSettings(),
@@ -23,7 +25,8 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         transfer: TransferSettings = TransferSettings(),
         settingsWindow: SettingsWindowSettings = SettingsWindowSettings(),
         shortcuts: [FormatShortcut] = [],
-        showsMenuBarIcon: Bool = true
+        showsMenuBarIcon: Bool = true,
+        language: AppLanguage = .system
     ) {
         self.copyPath = copyPath
         self.menu = menu
@@ -32,6 +35,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         self.transfer = transfer
         self.settingsWindow = settingsWindow
         self.showsMenuBarIcon = showsMenuBarIcon
+        self.language = language
         self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
     }
@@ -46,6 +50,8 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         transfer = try container.decodeIfPresent(TransferSettings.self, forKey: .transfer) ?? TransferSettings()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
         showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? true
+        // 不认识的语言按跟随系统处理，不让整份配置读取失败
+        language = (try container.decodeIfPresent(String.self, forKey: .language)).flatMap(AppLanguage.init(rawValue:)) ?? .system
         let shortcuts = try container.decodeIfPresent([DecodedShortcut].self, forKey: .shortcuts)?.compactMap(\.value) ?? []
         self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
@@ -89,6 +95,11 @@ public struct AppChoice: Codable, Sendable, Hashable {
     public init(bundleID: String, name: String) {
         self.bundleID = bundleID
         self.name = name
+    }
+
+    /// 内置的默认终端按界面语言显示；用户自己选的 App 名称是数据，原样显示。
+    public var displayName: String {
+        self == OpenWithSettings.defaultTerminal ? localized("终端") : name
     }
 }
 
@@ -140,7 +151,7 @@ public enum ConfigStoreError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .noContainer: "找不到 App Group 共享目录，检查签名和 App Group 权限"
+        case .noContainer: localized("找不到 App Group 共享目录，检查签名和 App Group 权限")
         }
     }
 }

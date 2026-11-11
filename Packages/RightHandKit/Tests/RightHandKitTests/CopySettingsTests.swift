@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct CopySettingsTests {
     @Test func missingAndUnknownFieldsUseDefaults() throws {
         for json in ["{}", #"{"defaultFormat":"future","notice":"future","relativePath":{"base":"future","fallback":"future"}}"#] {
@@ -48,6 +49,7 @@ struct CopySettingsTests {
     }
 }
 
+@Suite(.language(.simplifiedChinese))
 struct CustomCopyMenuTests {
     @Test(arguments: [
         ("中文链接", "中文链接", "复制中文链接"),

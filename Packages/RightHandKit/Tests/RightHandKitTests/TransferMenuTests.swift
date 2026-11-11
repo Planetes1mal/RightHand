@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct TransferMenuTests {
     @Test func destinationsShareListsAndKeepPinnedItemsOutOfRecentSection() throws {
         var config = RightHandConfig()

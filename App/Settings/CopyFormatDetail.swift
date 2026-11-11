@@ -21,7 +21,7 @@ struct CopyFormatDetail: View {
     private var name: String {
         switch format {
         case .builtIn(let builtIn): builtIn.title
-        case .custom: customFormat?.displayName ?? "未命名格式"
+        case .custom: customFormat?.displayName ?? localized("未命名格式")
         }
     }
 
@@ -56,7 +56,7 @@ struct CopyFormatDetail: View {
                     InlineNote(text: shortcutHint)
                 }
                 if customFormat?.template.isEmpty == true {
-                    InlineNote(text: "模板为空，这个格式不会出现在菜单里。")
+                    InlineNote(text: localized("模板为空，这个格式不会出现在菜单里。"))
                 }
             }
             .padding(1)
@@ -121,7 +121,7 @@ struct CopyFormatDetail: View {
     @ViewBuilder private var formatFields: some View {
         switch format {
         case .custom(let id):
-            CopySettingRow("名称") {
+            CopySettingRow(localized("名称")) {
                 TextField("名称", text: Binding(
                     get: { nameText },
                     set: { value in
@@ -133,7 +133,7 @@ struct CopyFormatDetail: View {
                 .focused($focusedField, equals: .name)
             }
             Divider()
-            CopySettingRow("模板") {
+            CopySettingRow(localized("模板")) {
                 TextField("模板", text: Binding(
                     get: { templateText },
                     set: { value in
@@ -158,7 +158,7 @@ struct CopyFormatDetail: View {
                             insert(variable.token, for: id)
                         } label: {
                             HStack {
-                                Text(variable.title)
+                                Text(localized(variable.title))
                                 Text(variable.token)
                                     .font(.system(.caption, design: .monospaced))
                                     .foregroundStyle(.secondary)
@@ -172,7 +172,7 @@ struct CopyFormatDetail: View {
             if builtIn == .relativePath {
                 relativeBaseRow
                 Divider()
-                CopySettingRow("找不到时") {
+                CopySettingRow(localized("找不到时")) {
                     Picker("找不到时", selection: Binding(
                         get: { model.config.copyPath.relativePath.fallback },
                         set: { model.setRelativePathFallback($0) }
@@ -191,7 +191,7 @@ struct CopyFormatDetail: View {
     }
 
     private var relativeBaseRow: some View {
-        CopySettingRow("起始位置", alignment: .top) {
+        CopySettingRow(localized("起始位置"), alignment: .top) {
             Picker("从哪里算起", selection: Binding(
                 get: { model.config.copyPath.relativePath.base },
                 set: { model.setRelativePathBase($0) }
@@ -210,7 +210,7 @@ struct CopyFormatDetail: View {
     }
 
     private var shortcutRow: some View {
-        CopySettingRow("快捷键") {
+        CopySettingRow(localized("快捷键")) {
             HotKeyRecorder(
                 hotKey: shortcut?.hotKey, action: format.action, config: model.config,
                 onChange: { model.setFormatShortcut($0, for: format.action) },
@@ -250,17 +250,17 @@ struct CopyFormatDetail: View {
     }
 
     private var folderLabel: String {
-        guard let folder = model.config.copyPath.relativePath.folder, !folder.isEmpty else { return "指定文件夹" }
+        guard let folder = model.config.copyPath.relativePath.folder, !folder.isEmpty else { return localized("指定文件夹") }
         let home = RealUser.homeDirectory
         let path = PathFormatter.path(of: URL(filePath: folder, directoryHint: .isDirectory))
         let abbreviated = path == home ? "~" : path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
-        return "指定文件夹 \(abbreviated)"
+        return localized("指定文件夹 \(abbreviated)")
     }
 
     private func chooseFolder() {
         model.setRelativePathBase(.folder)
         let panel = NSOpenPanel()
-        panel.title = "选择相对路径从哪个文件夹算起"
+        panel.title = localized("选择相对路径从哪个文件夹算起")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
@@ -307,7 +307,8 @@ struct CopyFormatDetail: View {
         model.updateCustomCopyFormat(id, template: result)
     }
 
-    private static let variables: [(title: String, token: String)] = [
+    // 标题留着键，显示时再取译文，换语言后不用重建这张表。
+    private static let variables: [(title: String.LocalizationValue, token: String)] = [
         ("完整路径", "{path}"), ("~ 开头的路径", "{tilde}"), ("名称", "{name}"),
         ("不含扩展名的名称", "{stem}"), ("扩展名", "{ext}"), ("所在文件夹", "{dir}"),
         ("文件 URL", "{url}"), ("相对路径", "{rel}"),

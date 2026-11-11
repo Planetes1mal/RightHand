@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
+@Suite(.language(.simplifiedChinese))
 struct FileNamingTests {
     @Test(arguments: [
         ("未命名.md", NewItemKind.file(.markdown), NSRange(location: 0, length: 3)),

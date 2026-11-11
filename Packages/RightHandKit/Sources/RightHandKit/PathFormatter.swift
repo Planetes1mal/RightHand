@@ -2,7 +2,7 @@ import Foundation
 
 /// 「复制路径」支持的格式。
 public enum PathFormat: String, CaseIterable, Codable, Sendable {
-    /// `/Users/roy-h/Codes/RightHand`
+    /// `/Users/me/Codes/RightHand`
     case fullPath
     /// `~/Codes/RightHand`
     case tildePath
@@ -12,9 +12,9 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
     case nameWithoutExtension
     /// 所在文件夹的完整路径
     case parentPath
-    /// `'/Users/roy-h/My Files/a.txt'`，可以直接粘贴到终端
+    /// `'/Users/me/My Files/a.txt'`，可以直接粘贴到终端
     case shellEscaped
-    /// `file:///Users/roy-h/Codes/RightHand/`
+    /// `file:///Users/me/Codes/RightHand/`
     case fileURL
     /// 从 Git 仓库根目录或指定文件夹算起。
     case relativePath

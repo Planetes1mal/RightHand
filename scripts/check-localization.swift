@@ -24,10 +24,11 @@ let catalogs: [(sources: String, catalog: String)] = [
     ("FinderExtension/", "FinderExtension/Localizable.xcstrings"),
     ("Packages/RightHandKit/Sources/", "Packages/RightHandKit/Sources/RightHandKit/Resources/Localizable.xcstrings"),
 ]
-/// 带用途说明的 Info.plist → 它的 InfoPlist.xcstrings。
+/// Info.plist → 它的 InfoPlist.xcstrings。用途说明和显示名称都要有两种语言。
 let infoPlists: [(plist: String, catalog: String)] = [
     ("App/Info.plist", "App/InfoPlist.xcstrings"),
     ("Agent/Info.plist", "Agent/InfoPlist.xcstrings"),
+    ("FinderExtension/Info.plist", "FinderExtension/InfoPlist.xcstrings"),
 ]
 
 var failed = false

@@ -8,21 +8,19 @@ struct CopyPathPane: View {
     @State private var formatToDelete: CustomCopyFormat?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             noticeRow
-            HStack(alignment: .top, spacing: 16) {
-                formatList.frame(width: 250)
+            HStack(alignment: .top, spacing: 20) {
+                formatList.frame(width: 264)
                 if let selectedFormat {
                     CopyFormatDetail(format: selectedFormat)
                         .id(selectedFormat.rawValue)
-                        .frame(width: 554, alignment: .topLeading)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
         }
-        .padding(.top, 14)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 16)
+        .padding(SettingsLayout.inset)
         .onAppear { selectedFormat = model.config.copyPath.defaultFormat }
         .onChange(of: model.config.copyPath.customFormats.map(\.id)) { _, ids in
             if let selectedFormat, case .custom(let id) = selectedFormat, !ids.contains(id) {
@@ -45,7 +43,7 @@ struct CopyPathPane: View {
     }
 
     private var noticeRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 12) {
             Text("复制后提示").fixedSize()
             Picker("复制后提示", selection: Binding(
                 get: { model.config.copyPath.notice },
@@ -57,22 +55,18 @@ struct CopyPathPane: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
-            .frame(width: 180)
+            .frame(width: 180, alignment: .leading)
+            Spacer(minLength: 20)
             if model.config.copyPath.notice != .off {
-                Text("预览")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 12)
-                    .fixedSize()
                 CopyNoticePreview(
                     style: model.config.copyPath.notice,
                     text: CopyPathExample.make(format: model.config.copyPath.defaultFormat, settings: model.config.copyPath).text
                 )
+                .frame(maxWidth: 480, alignment: .trailing)
             }
-            Spacer(minLength: 0)
         }
         .controlSize(.small)
-        .frame(height: 24)
+        .frame(height: 40)
     }
 
     private var formatList: some View {
@@ -83,60 +77,58 @@ struct CopyPathPane: View {
                         formatRow(.builtIn(format), title: format.title)
                     }
                 }
-                Section("自定义") {
-                    ForEach(model.config.copyPath.customFormats) { format in
-                        formatRow(.custom(format.id), title: format.displayName)
-                    }
-                    if model.config.copyPath.customFormats.isEmpty {
-                        Text("还没有自定义格式。点下面的 + 新建一个。")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .listRowSeparator(.hidden)
+                if !model.config.copyPath.customFormats.isEmpty {
+                    Section("自定义") {
+                        ForEach(model.config.copyPath.customFormats) { format in
+                            formatRow(.custom(format.id), title: format.displayName)
+                        }
                     }
                 }
             }
-            .listStyle(.plain)
+            .listStyle(.inset)
             .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, 26)
+            .environment(\.defaultMinListRowHeight, 30)
             Divider()
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
                 Button {
                     if let id = model.addCustomCopyFormat() { selectedFormat = .custom(id) }
                 } label: {
-                    Image(systemName: "plus").frame(width: 30, height: 24)
+                    Label("新建格式", systemImage: "plus")
                 }
                 .accessibilityLabel("新建格式")
-                Divider().frame(height: 24)
+                Spacer(minLength: 0)
                 Button {
                     if let selectedFormat, case .custom(let id) = selectedFormat {
                         formatToDelete = model.config.copyPath.customFormat(id: id)
                     }
                 } label: {
-                    Image(systemName: "minus").frame(width: 30, height: 24)
+                    Image(systemName: "minus").frame(width: 24, height: 24)
                 }
                 .accessibilityLabel("删除所选格式")
+                .help("删除所选格式")
                 .disabled(!canDeleteSelection)
-                Divider().frame(height: 24)
-                Spacer(minLength: 0)
             }
             .buttonStyle(.borderless)
-            .background(.quaternary.opacity(0.45))
+            .controlSize(.small)
+            .padding(.horizontal, 12)
+            .frame(height: 38)
         }
-        .background(Color(nsColor: .controlBackgroundColor))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(nsColor: .separatorColor), lineWidth: 0.5))
+        .settingsSurface()
     }
 
     private func formatRow(_ format: CopyFormat, title: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
                 .lineLimit(1)
-                .minimumScaleFactor(0.70)
                 .allowsTightening(true)
             Spacer(minLength: 0)
             HStack(spacing: 6) {
-                if model.config.copyPath.defaultFormat == format { Text("默认") }
+                if model.config.copyPath.defaultFormat == format {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 11))
+                        .accessibilityLabel("默认格式")
+                        .help("默认格式")
+                }
                 if let shortcut = model.config.shortcuts.first(where: { $0.action == format.action }) {
                     Text(shortcut.hotKey.displayString)
                 }
@@ -145,9 +137,9 @@ struct CopyPathPane: View {
             .foregroundStyle(.secondary)
             .fixedSize()
         }
-        .frame(height: 26)
+        .frame(height: 30)
         .tag(format)
-        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
+        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
         .listRowSeparator(.hidden)
     }
 
@@ -173,9 +165,10 @@ private struct CopyNoticePreview: View {
         }
         .font(.callout)
         .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .frame(height: 24)
-        .background(.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 12)
+        .frame(height: 30)
+        .background(.black.opacity(0.86), in: Capsule())
+        .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
         .accessibilityLabel("提示的样子")
     }
 }

@@ -45,7 +45,9 @@ extension AgentAppDelegate: AgentCommandHandling {
         case .status:
             break
         case .reloadConfig:
-            quickMenu.apply(ActionRunner.configCache.reload())
+            let config = ActionRunner.configCache.reload()
+            quickMenu.apply(config)
+            MenuBarIcon.shared.apply(config)
         case .requestAccessibility:
             quickMenu.requestAccessibility()
         case .requestFinderAutomation:

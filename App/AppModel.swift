@@ -26,6 +26,7 @@ final class AppModel {
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
     private(set) var config = ConfigStore.load()
+    private(set) var transferHistory = TransferHistoryStore.load()
     /// 后台服务报告的运行状态；后台服务没运行或连不上时为 nil
     private(set) var agentRuntime: AgentRuntimeStatus?
 
@@ -53,6 +54,8 @@ final class AppModel {
     }
 
     func refresh() {
+        // 后台服务也会改配置（图标被拖出菜单栏时），回到设置窗口时重新读取。
+        config = ConfigStore.load()
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
         agentStatus = AgentStatus(agentService.status)
         Task { await refreshAgentRuntime() }
@@ -201,6 +204,29 @@ final class AppModel {
         config = ConfigStore.load()
         config.openWith.editor = choice
         if saveConfig() { logger.notice("已选择编辑器：\(choice.bundleID, privacy: .public)，\(choice.name, privacy: .public)") }
+    }
+
+    func refreshTransferSettings() {
+        config = ConfigStore.load()
+        transferHistory = TransferHistoryStore.load()
+    }
+
+    func addTransferFavorites(_ paths: [String]) {
+        config = ConfigStore.load()
+        config.transfer = TransferSettings(favorites: config.transfer.favorites + paths)
+        saveConfig()
+    }
+
+    func removeTransferFavorite(_ path: String) {
+        config = ConfigStore.load()
+        config.transfer.favorites.removeAll { $0 == path }
+        saveConfig()
+    }
+
+    func setShowsMenuBarIcon(_ shows: Bool) {
+        config = ConfigStore.load()
+        config.showsMenuBarIcon = shows
+        if saveConfig() { logger.notice("菜单栏图标：\(shows ? "显示" : "隐藏", privacy: .public)") }
     }
 
     func clearLastError() { lastError = nil }

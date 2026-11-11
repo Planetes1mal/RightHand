@@ -13,6 +13,7 @@ final class FinderSync: FIFinderSync {
     private let agent = AgentClient()
     private let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
     private var actionsByTag: [Int: MenuAction] = [:]
+    private var destinationsByTag: [Int: String] = [:]
 
     /// 菜单生成时固定操作对象，点击时沿用同一份路径和场景。
     private var pendingRequest: AgentRequest?
@@ -26,8 +27,15 @@ final class FinderSync: FIFinderSync {
 
     // MARK: - 菜单
 
+    override var toolbarItemName: String { "右手" }
+    override var toolbarItemToolTip: String { "右手" }
+    override var toolbarItemImage: NSImage {
+        NSImage(systemSymbolName: "hand.point.up.left", accessibilityDescription: "右手") ?? NSImage()
+    }
+
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         actionsByTag.removeAll()
+        destinationsByTag.removeAll()
         let context = MenuContext(menuKind)
         let controller = FIFinderSyncController.default()
         let selectedURLs = controller.selectedItemURLs() ?? []
@@ -47,7 +55,7 @@ final class FinderSync: FIFinderSync {
         let selection = MenuSelection(context: context, itemKinds: kinds)
         let menu = NSMenu(title: "")
         let config = configCache.current()
-        for entry in MenuLayout.entries(for: selection, config: config) {
+        for entry in MenuLayout.entries(for: selection, config: config, history: TransferHistoryStore.load()) {
             menu.addItem(makeItem(entry))
         }
         return menu
@@ -70,6 +78,11 @@ final class FinderSync: FIFinderSync {
         switch entry {
         case .separator:
             return .separator()
+        case .destination(let operation, let path, let title, let symbol):
+            let item = makeItem(.action(.transfer(operation), title: title, symbol: symbol))
+            destinationsByTag[item.tag] = path
+            item.toolTip = path
+            return item
         case .action(let action, let title, let symbol):
             // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
             let item = NSMenuItem(title: title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
@@ -104,6 +117,7 @@ final class FinderSync: FIFinderSync {
         }
 
         request.action = action.id
+        request.destinationPath = destinationsByTag[sender.tag]
         logger.info("菜单执行 \(action.id, privacy: .public)：\(request.context.rawValue, privacy: .public)，目标 \(request.targetPath ?? "无")")
 
         forwardToAgent(request)

@@ -7,104 +7,138 @@ struct AdvancedPane: View {
     @State private var resetDone = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("运行状态").font(.headline)
-            PaneGroup {
-                stateRow("访达扩展", status: model.extensionEnabled ? .ok("已启用") : .attention("未启用，右键菜单不会出现")) {
-                    Button("扩展设置…") { model.openExtensionSettings() }
-                }
-                Divider()
-                stateRow("后台服务", status: model.agentRowStatus) { agentButton }
-            }
-            .padding(.bottom, 10)
-            Text("权限").font(.headline)
-            PaneGroup {
-                stateRow("辅助功能", subtitle: "用来监听快捷键", status: model.accessibilityRowStatus) {
-                    if model.agentRuntime?.accessibilityTrusted == false {
-                        Button("去授权…") { model.requestAccessibility() }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 10) {
+                    groupTitle("服务")
+                    PaneGroup {
+                        stateRow("访达扩展", status: model.extensionEnabled ? .ok("已启用") : .attention("未启用，右键菜单不会出现")) {
+                            Button("扩展设置…") { model.openExtensionSettings() }
+                        }
+                        Divider()
+                        stateRow("后台服务", status: model.agentRowStatus) { agentButton }
+                        Divider()
+                        maintenanceRow("菜单栏图标") {
+                            if !model.config.showsMenuBarIcon {
+                                Text("已隐藏，打开「右手」App 进入设置")
+                                    .foregroundStyle(.secondary)
+                            }
+                        } accessory: {
+                            Toggle("在菜单栏显示图标", isOn: Binding(
+                                get: { model.config.showsMenuBarIcon },
+                                set: { model.setShowsMenuBarIcon($0) }
+                            ))
+                            .toggleStyle(.switch)
+                            .controlSize(.mini)
+                            .labelsHidden()
+                        }
+                        .help("隐藏图标不影响后台服务运行")
                     }
                 }
-                Divider()
-                stateRow("控制访达", subtitle: "用来读取访达里选中的项目", status: model.finderAutomationRowStatus) {
-                    switch model.agentRuntime?.finderAutomation {
-                    case .notDetermined: Button("授权…") { model.requestFinderAutomation() }
-                    case .denied: Button("去系统设置…") { model.requestFinderAutomation() }
-                    default: EmptyView()
+                VStack(alignment: .leading, spacing: 10) {
+                    groupTitle("权限")
+                    PaneGroup {
+                        stateRow("辅助功能", status: model.accessibilityRowStatus) {
+                            if model.agentRuntime?.accessibilityTrusted == false {
+                                Button("去授权…") { model.requestAccessibility() }
+                            }
+                        }
+                        .help("用于监听访达中的快捷键")
+                        Divider()
+                        stateRow("控制访达", status: model.finderAutomationRowStatus) {
+                            switch model.agentRuntime?.finderAutomation {
+                            case .notDetermined: Button("授权…") { model.requestFinderAutomation() }
+                            case .denied: Button("系统设置…") { model.requestFinderAutomation() }
+                            default: EmptyView()
+                            }
+                        }
+                        .help("用于读取访达里选中的项目")
                     }
                 }
-            }
-            .padding(.bottom, 10)
-            Text("维护").font(.headline)
-            PaneGroup {
-                HStack(spacing: 10) {
-                    Text("和后台服务的连接")
-                    Spacer(minLength: 8)
-                    if model.isTestingConnection {
-                        Text("正在连接…").font(.callout).foregroundStyle(.secondary)
-                    } else if let result = model.connectionResult {
-                        switch result {
-                        case .connected: StatusValue(status: .ok("连接正常"))
-                        case .failed(let reason): StatusValue(status: .attention("连接失败：\(reason)"))
+                VStack(alignment: .leading, spacing: 10) {
+                    groupTitle("维护")
+                    PaneGroup {
+                        maintenanceRow("服务连接") {
+                            if model.isTestingConnection {
+                                Text("正在连接…").foregroundStyle(.secondary)
+                            } else if let result = model.connectionResult {
+                                switch result {
+                                case .connected: StatusValue(status: .ok("连接正常"))
+                                case .failed(let reason): StatusValue(status: .attention("连接失败：\(reason)"))
+                                }
+                            }
+                        } accessory: {
+                            Button(model.isTestingConnection ? "测试中…" : "测试连接") {
+                                Task { await model.testConnection() }
+                            }
+                            .disabled(model.isTestingConnection)
+                        }
+                        Divider()
+                        maintenanceRow("配置文件") {
+                            EmptyView()
+                        } accessory: {
+                            Button("在访达中显示") { model.revealConfig() }
+                        }
+                        Divider()
+                        maintenanceRow("所有设置") {
+                            if resetDone { StatusValue(status: .ok("已恢复默认设置")) }
+                        } accessory: {
+                            Button("恢复默认设置…", role: .destructive) { confirmingReset = true }
                         }
                     }
-                    Button(model.isTestingConnection ? "测试中…" : "测试") {
-                        Task { await model.testConnection() }
-                    }
-                    .disabled(model.isTestingConnection)
-                }.frame(minHeight: 40)
-                Divider()
-                HStack {
-                    Text("配置文件")
-                    Spacer()
-                    Text("config.json").font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
-                    Button("在访达中显示") { model.revealConfig() }
-                }.frame(height: 40)
-                Divider()
-                HStack {
-                    Text("所有设置")
-                    Spacer()
-                    if resetDone {
-                        StatusValue(status: .ok("已恢复默认设置"))
-                    }
-                    Button("恢复默认设置…") { confirmingReset = true }
-                        .foregroundStyle(.red)
-                }.frame(height: 40)
+                }
             }
-            Spacer(minLength: 0)
+            .frame(width: SettingsLayout.formWidth)
+            .padding(.vertical, 28)
+            .frame(maxWidth: .infinity)
         }
-        .controlSize(.small)
-        .frame(width: 516)
-        .padding(.top, 18)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onDisappear { resetDone = false }
         .alert("恢复默认设置？", isPresented: $confirmingReset) {
             Button("取消", role: .cancel) {}
             Button("恢复默认", role: .destructive) { resetDone = model.resetAllSettings() }
         } message: {
-            Text("菜单、复制格式、打开方式和快捷键都会回到默认。\n自建分组和自定义格式会被删掉。")
+            Text("菜单、复制格式、打开方式和快捷键都会回到默认。\n自建分组、自定义格式和常用归档目录会被删掉。")
         }
     }
 
-    private func stateRow<Accessory: View>(_ title: String, subtitle: String? = nil,
-                                          status: RowStatus, @ViewBuilder accessory: () -> Accessory) -> some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Text(title)
-                if let subtitle { Text(subtitle).font(.callout).foregroundStyle(.secondary) }
-            }
-            .fixedSize(horizontal: true, vertical: true)
-            Spacer(minLength: 8)
+    private func groupTitle(_ title: String) -> some View {
+        SectionTitle(title)
+    }
+
+    private func stateRow<Accessory: View>(_ title: String, status: RowStatus,
+                                          @ViewBuilder accessory: () -> Accessory) -> some View {
+        maintenanceRow(title) {
             StatusValue(status: status)
+        } accessory: {
             accessory()
         }
-        .frame(minHeight: 40)
+    }
+
+    private func maintenanceRow<Value: View, Accessory: View>(
+        _ title: String, @ViewBuilder value: () -> Value, @ViewBuilder accessory: () -> Accessory
+    ) -> some View {
+        HStack(spacing: 16) {
+            Text(title)
+                .frame(width: 88, alignment: .leading)
+            HStack(spacing: 0) {
+                value()
+                Spacer(minLength: 0)
+            }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            accessory()
+                .fixedSize()
+                .frame(width: 144, alignment: .trailing)
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: 48)
     }
 
     @ViewBuilder private var agentButton: some View {
         switch model.agentStatus {
         case .enabled: Button("停用") { model.disableAgent() }
-        case .requiresApproval: Button("去系统设置允许…") { model.openLoginItemsSettings() }
+        case .requiresApproval: Button("系统设置…") { model.openLoginItemsSettings() }
         case .notRegistered, .missingConfiguration: Button("启用") { model.enableAgent() }
         }
     }

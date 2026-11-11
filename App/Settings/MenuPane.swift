@@ -7,37 +7,46 @@ struct MenuPane: View {
     @State private var editor = MenuEditorState()
     @State private var pendingAlert: MenuPaneAlert?
     @State private var showingNewGroup = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isReadOnly: Bool { editor.isReadOnly(using: model.config) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            scenePicker.frame(height: 24)
-            sceneDescription.padding(.top, 8).frame(height: 27)
-            HStack(alignment: .top, spacing: 16) {
-                menuList.frame(width: 300, height: 449)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 16) {
+                scenePicker
+                Spacer(minLength: 0)
+                if let scene = editor.scene {
+                    Toggle("单独设置", isOn: Binding(
+                        get: { model.config.menu.scenes[scene] != nil },
+                        set: { setSceneEnabled($0, scene: scene) }
+                    ))
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .help("关闭时沿用通用菜单")
+                    .accessibilityLabel("为「\(scene.title)」单独设置菜单")
+                }
+            }
+            .frame(height: 32)
+            HStack(alignment: .top, spacing: 20) {
+                menuList.frame(width: 288)
                     .disabled(isReadOnly)
-                    .opacity(isReadOnly ? 0.55 : 1)
-                VStack(spacing: 10) {
-                    detail.frame(width: 504, height: 150)
-                        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+                VStack(spacing: 16) {
+                    detail.frame(maxWidth: .infinity)
+                        .frame(height: 168)
+                        .settingsSurface()
                     MenuPreview(
                         config: model.config,
                         scene: editor.scene,
                         selection: editor.selectedID.flatMap { editor.position(for: $0) },
                         items: editor.items
                     )
-                        .frame(width: 504, height: 289)
-                        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .settingsSurface()
                 }
             }
-            .padding(.top, 10)
-            Spacer(minLength: 0)
         }
-        .padding(.top, 14)
-        .padding(.bottom, 16)
-        .padding(.horizontal, 20)
-        .frame(width: 860, height: 540, alignment: .topLeading)
+        .padding(SettingsLayout.inset)
         .onAppear { editor.synchronize(using: model.config) }
         .onChange(of: model.config.menu) { _, _ in editor.synchronize(using: model.config) }
         .sheet(isPresented: $showingNewGroup) {
@@ -68,34 +77,8 @@ struct MenuPane: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .frame(width: 390)
-        .controlSize(.small)
-    }
-
-    @ViewBuilder private var sceneDescription: some View {
-        if let scene = editor.scene {
-            HStack(spacing: 8) {
-                Toggle("为「\(scene.title)」单独设置菜单", isOn: Binding(
-                    get: { model.config.menu.scenes[scene] != nil },
-                    set: { setSceneEnabled($0, scene: scene) }
-                ))
-                .toggleStyle(.checkbox)
-                .fixedSize()
-                Text(isReadOnly ? "现在沿用通用菜单。" : "这里的修改只影响「\(scene.title)」场景。")
-                    .foregroundStyle(.secondary)
-            }
-            .font(.system(size: 12))
-        } else {
-            Text(commonSceneDescription)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var commonSceneDescription: String {
-        let custom = MenuScene.allCases.filter { model.config.menu.scenes[$0] != nil }
-        let suffix = custom.isEmpty ? "" : custom.map { "「\($0.title)」" }.joined(separator: "、") + "已单独设置。"
-        return "其他场景没有单独设置时，都用这份菜单。" + suffix
+        .frame(width: 420, alignment: .leading)
+        .help("未单独设置的场景沿用通用菜单")
     }
 
     private var menuList: some View {
@@ -110,7 +93,7 @@ struct MenuPane: View {
                 ForEach(editor.visibleRows) { row in
                     listRow(row)
                         .tag(row.id)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                         .listRowSeparator(.hidden)
                         .moveDisabled(row.isEmptyHint)
                 }
@@ -120,45 +103,44 @@ struct MenuPane: View {
                     if editor.drag(rows[index].nodeID, destination: destination) { save() }
                 }
             }
-            .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 26)
+            .listStyle(.inset)
+            .environment(\.defaultMinListRowHeight, 30)
             .scrollContentBackground(.hidden)
-            .background(Color(nsColor: .controlBackgroundColor))
             .onDeleteCommand { removeSelected() }
             .accessibilityLabel("菜单项")
             Divider()
-            buttonBar.frame(height: 24)
-                .background(.quaternary.opacity(0.35))
+            buttonBar.frame(height: 34)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
+        .settingsSurface()
     }
 
     @ViewBuilder private func listRow(_ row: MenuEditorRow) -> some View {
         if row.isEmptyHint {
             HStack(spacing: 6) {
-                Text("空分组不会出现在菜单里。")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
                 Menu {
                     addMenuContent(after: row.nodeID)
                 } label: {
-                    Text("添加…")
+                    Label("添加菜单项", systemImage: "plus")
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 .simultaneousGesture(TapGesture().onEnded { editor.selectedID = row.nodeID })
             }
             .padding(.leading, 20)
-            .frame(height: 26)
+            .frame(height: 30)
         } else if let info = editor.info(for: row.nodeID, using: model.config) {
             HStack(spacing: 4) {
                 if row.position?.child != nil { Color.clear.frame(width: 14) }
                 if let groupID = row.item.groupID {
-                    Button { editor.toggleExpanded(row.nodeID) } label: {
-                        Image(systemName: editor.expandedGroupIDs.contains(groupID) ? "chevron.down" : "chevron.right")
+                    Button {
+                        withAnimation(reduceMotion ? nil : SettingsLayout.motion) { editor.toggleExpanded(row.nodeID) }
+                    } label: {
+                        Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(editor.expandedGroupIDs.contains(groupID) ? 90 : 0))
                             .frame(width: 12, height: 20)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(editor.expandedGroupIDs.contains(groupID) ? "收起" : "展开")「\(info.title)」")
@@ -167,7 +149,7 @@ struct MenuPane: View {
                 }
                 if row.item.kind == .separator {
                     Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
-                    Text("分隔线").font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text("分隔线").font(.caption).foregroundStyle(.tertiary)
                     Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
                 } else {
                     if let checkState = info.checkState {
@@ -179,23 +161,31 @@ struct MenuPane: View {
                     if !info.symbol.isEmpty {
                         Image(systemName: info.symbol)
                             .font(.system(size: 12))
-                            .frame(width: 16)
+                            .frame(width: 18)
                             .foregroundStyle(info.checkState == .off ? .secondary : .primary)
                     }
                     Text(info.title)
-                        .font(.system(size: 12, weight: row.item.isGroup ? .semibold : .regular))
+                        .font(.system(size: 13, weight: row.item.isGroup ? .medium : .regular))
                         .foregroundStyle(info.checkState == .off ? .secondary : .primary)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
                     if info.sceneWarning != nil {
-                        Text("这里不显示").font(.system(size: 10)).foregroundStyle(.orange)
+                        Image(systemName: "exclamationmark.circle")
+                            .foregroundStyle(.orange)
+                            .help(info.sceneWarning ?? "")
+                            .accessibilityLabel(info.sceneWarning ?? "")
                     } else if info.isEmptyGroup, let groupID = row.item.groupID, !editor.expandedGroupIDs.contains(groupID) {
-                        Text("空").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text("空")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(.quaternary, in: Capsule())
                     }
                 }
             }
-            .padding(.horizontal, 4)
-            .frame(height: 26)
+            .padding(.horizontal, 2)
+            .frame(height: 30)
             .contentShape(Rectangle())
             .contextMenu {
                 Button("上移") { if editor.move(row.nodeID, direction: .up) { save() } }
@@ -212,36 +202,39 @@ struct MenuPane: View {
             Menu {
                 addMenuContent(after: editor.selectedID)
             } label: {
-                Image(systemName: "plus").frame(width: 28, height: 22)
+                Image(systemName: "plus").frame(width: 32, height: 30)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("添加菜单项")
-            Divider().frame(height: 24)
+            Divider().frame(height: 16)
             Button { removeSelected() } label: {
-                Image(systemName: "minus").frame(width: 28, height: 22)
+                Image(systemName: "minus").frame(width: 32, height: 30)
             }
             .buttonStyle(.plain)
             .disabled(editor.selectedID == nil)
             .accessibilityLabel("移除所选菜单项")
-            Divider().frame(height: 24)
+            Divider().frame(height: 16)
             Menu {
                 Button("全部展开") { editor.expandAll() }
                 Button("全部收起") { editor.collapseAll() }
                 Divider()
                 Button("恢复默认菜单…") { pendingAlert = .reset(editor.scene) }
             } label: {
-                Image(systemName: "ellipsis").frame(width: 34, height: 22)
+                Image(systemName: "ellipsis").frame(width: 32, height: 30)
             }
             .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("更多操作")
             Spacer(minLength: 0)
-            Text("一级菜单 \(MenuEditing.topLevelCount(in: editor.items)) 项")
-                .font(.system(size: 11))
+            Text("\(MenuEditing.topLevelCount(in: editor.items)) 项")
+                .font(.caption)
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
-                .padding(.trailing, 8)
+                .padding(.trailing, 12)
+                .help("一级菜单项数量")
         }
     }
 
@@ -271,24 +264,24 @@ struct MenuPane: View {
     }
 
     @ViewBuilder private var detail: some View {
-        if isReadOnly, let scene = editor.scene {
-            Text("「\(scene.title)」现在沿用通用菜单，这里只能看。要单独调整，先勾选上方的复选框。")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 34)
+        if isReadOnly {
+            emptyDetail("沿用通用菜单", symbol: "link")
         } else if let selectedID = editor.selectedID {
             MenuItemDetail(editor: editor, config: model.config, onChange: save)
                 .id(selectedID)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
+                .padding(16)
         } else {
-            Text("在左边选中一个菜单项，可以改它的标题、图标和位置。")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 34)
+            emptyDetail("选择菜单项", symbol: "cursorarrow")
         }
+    }
+
+    private func emptyDetail(_ title: String, symbol: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .light))
+            Text(title).font(.callout)
+        }
+        .foregroundStyle(.tertiary)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func save() {

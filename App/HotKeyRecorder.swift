@@ -74,19 +74,53 @@ struct HotKeyRecorder: View {
     var onHint: (String?) -> Void = { _ in }
     @State private var id = UUID()
     @State private var recording = HotKeyRecording.shared
+    @State private var hovering = false
 
     private var isRecording: Bool { recording.activeID == id }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 9, style: .continuous) }
 
     var body: some View {
-        Button(isRecording ? "按下快捷键…" : hotKey?.displayString ?? "点按录制") {
+        Button {
             if isRecording { recording.stop(id: id, cancelled: true) }
             else { start() }
+        } label: {
+            label
+                .padding(3)
+                .background(hovering && !isRecording ? AnyShapeStyle(.quinary) : AnyShapeStyle(.clear), in: shape)
+                .contentShape(shape)
         }
-        .monospaced()
-        .frame(minWidth: 100)
-        .tint(isRecording ? .accentColor : nil)
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityValue(isRecording ? "按下快捷键…" : hotKey?.displayString ?? "点按录制")
         .onAppear { if startAutomatically { start() } }
         .onDisappear { recording.stop(id: id, cancelled: true) }
+    }
+
+    @ViewBuilder private var label: some View {
+        if isRecording {
+            placeholder("按下快捷键…", color: .accentColor, dashed: false)
+                .background(Color.accentColor.opacity(0.12), in: placeholderShape)
+        } else if let hotKey {
+            KeyCaps(hotKey: hotKey)
+        } else {
+            placeholder("点按录制", color: .secondary, dashed: true)
+        }
+    }
+
+    private var placeholderShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: SettingsLayout.controlRadius, style: .continuous)
+    }
+
+    private func placeholder(_ text: String, color: Color, dashed: Bool) -> some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .frame(height: 22)
+            .overlay {
+                placeholderShape.strokeBorder(color.opacity(dashed ? 0.5 : 1),
+                                              style: StrokeStyle(lineWidth: 1, dash: dashed ? [3, 3] : []))
+            }
     }
 
     private func start() {

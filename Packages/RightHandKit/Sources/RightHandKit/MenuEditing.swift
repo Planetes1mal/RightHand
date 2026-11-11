@@ -125,6 +125,7 @@ public enum MenuEditing {
             ("复制路径", copyActions),
             ("打开", [.openInTerminal, .openInEditor]),
             ("新建", [.newFolder] + FileTemplate.allCases.map(MenuAction.newFile)),
+            ("文件归档", TransferOperation.allCases.map(MenuAction.transfer)),
             ("其他", [.agentSelfTest]),
         ]
         var result: [MenuAddSection] = []
@@ -310,6 +311,9 @@ public enum MenuEditing {
         }
         let sceneWarning = scene.flatMap { scene -> String? in
             guard !actions.isEmpty, actions.allSatisfy({ !$0.isVisible(for: scene.selection) }) else { return nil }
+            if actions.allSatisfy({ if case .transfer = $0 { true } else { false } }) {
+                return "「\(scene.title)」场景下不会显示：移动和复制需要先选中文件或文件夹。"
+            }
             return "「\(scene.title)」场景下不会显示：新建只在文件夹和空白处出现。"
         }
         let index = position.child ?? position.topLevel

@@ -16,7 +16,7 @@ struct NewGroupSheet: View {
     private var canCreate: Bool { !trimmedName.isEmpty && !selected.isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("新建分组").font(.title3).fontWeight(.semibold)
             HStack(spacing: 10) {
                 Text("名称").foregroundStyle(.secondary).frame(width: 32, alignment: .leading)
@@ -46,7 +46,7 @@ struct NewGroupSheet: View {
                 .accessibilityLabel("分组图标")
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("放进这个分组的菜单项").font(.callout)
+                Text("菜单项").font(.callout)
                 ScrollView([.vertical, .horizontal]) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(candidates, id: \.position) { candidate in
@@ -66,23 +66,22 @@ struct NewGroupSheet: View {
                                     .foregroundStyle(.secondary)
                                     .fixedSize()
                             }
-                            .frame(minWidth: 378, minHeight: 26)
+                            .frame(minWidth: 378, minHeight: 32)
                             .padding(.horizontal, 10)
                         }
                     }
                     .padding(.vertical, 4)
                 }
                 .frame(height: 196)
-                .background(Color(nsColor: .controlBackgroundColor))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
+                .settingsSurface()
                 .accessibilityLabel("放进分组的菜单项")
             }
             HStack(alignment: .center, spacing: 8) {
-                Text(hint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !selected.isEmpty {
+                    Text("将移动 \(selected.count) 个菜单项")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer(minLength: 0)
                 Button("取消") { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -92,17 +91,9 @@ struct NewGroupSheet: View {
             }
         }
         .controlSize(.small)
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 16)
-        .frame(width: 440)
+        .padding(24)
+        .frame(width: 460)
         .onAppear { nameFocused = true }
-    }
-
-    private var hint: String {
-        if trimmedName.isEmpty { return "先给分组起个名字。" }
-        if selected.isEmpty { return "至少选一项。" }
-        return "已选 \(selected.count) 项，会从原来的位置移进这个分组。"
     }
 
     private func toggle(_ position: MenuPosition) {

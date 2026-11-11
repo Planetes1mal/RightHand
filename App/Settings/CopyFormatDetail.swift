@@ -34,49 +34,33 @@ struct CopyFormatDetail: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Text(name)
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(customFormat == nil ? "内置格式" : "自定义格式")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 16) {
+                    Text(name)
+                        .font(.system(size: 17, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    defaultControl
+                }
+                .frame(minHeight: 32)
+                resultPreview
+                PaneGroup {
+                    if customFormat != nil || format == .builtIn(.relativePath) {
+                        formatFields
+                        Divider()
+                    }
+                    shortcutRow
+                }
+                if let shortcutHint {
+                    InlineNote(text: shortcutHint)
+                }
+                if customFormat?.template.isEmpty == true {
+                    InlineNote(text: "模板为空，这个格式不会出现在菜单里。")
+                }
             }
-            .frame(minHeight: 26)
-            PaneGroup {
-                formatFields
-                Divider()
-                resultRow
-                Divider()
-                shortcutRow
-                Divider()
-                defaultRow
-            }
-            if let shortcutHint {
-                Text(shortcutHint)
-                    .font(.callout)
-                    .foregroundStyle(.orange)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
-            }
-            if customFormat?.template.isEmpty == true {
-                Text("模板是空的，这个格式不会出现在菜单里。")
-                    .font(.callout)
-                    .foregroundStyle(.orange)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(menuLocationText)
-                Text("示例文件是 ~/Projects/RightHand/docs/设计.md。选中多个项目时，每个项目复制成一行。")
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+            .padding(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onAppear {
             nameText = customFormat?.name ?? ""
@@ -93,6 +77,45 @@ struct CopyFormatDetail: View {
                 rememberEndOfTemplate()
             }
         }
+    }
+
+    private var resultPreview: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "doc")
+                    .frame(width: 16)
+                Text("~/Projects/RightHand/docs/设计.md")
+                    .font(.system(size: 12, design: .monospaced))
+                    .textSelection(.enabled)
+            }
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("示例文件：~/Projects/RightHand/docs/设计.md")
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "arrow.turn.down.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+                Text(example.text.isEmpty ? "—" : example.text)
+                    .font(.system(size: 14, weight: .medium, design: .monospaced))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("复制结果：\(example.text)")
+            }
+            if let note = example.note {
+                Text(note)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 24)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsSurface()
+        .help("多选项目时，每个项目复制成一行。")
     }
 
     @ViewBuilder private var formatFields: some View {
@@ -146,13 +169,7 @@ struct CopyFormatDetail: View {
                 .fixedSize()
             }
         case .builtIn(let builtIn):
-            CopySettingRow("说明") {
-                Text(Self.description(of: builtIn))
-                    .font(.callout)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             if builtIn == .relativePath {
-                Divider()
                 relativeBaseRow
                 Divider()
                 CopySettingRow("找不到时") {
@@ -166,7 +183,7 @@ struct CopyFormatDetail: View {
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
-                    .frame(width: 190)
+                    .frame(width: 190, alignment: .leading)
                     Spacer(minLength: 0)
                 }
             }
@@ -174,7 +191,7 @@ struct CopyFormatDetail: View {
     }
 
     private var relativeBaseRow: some View {
-        CopySettingRow("从哪里算起", alignment: .top) {
+        CopySettingRow("起始位置", alignment: .top) {
             Picker("从哪里算起", selection: Binding(
                 get: { model.config.copyPath.relativePath.base },
                 set: { model.setRelativePathBase($0) }
@@ -192,24 +209,6 @@ struct CopyFormatDetail: View {
         }
     }
 
-    private var resultRow: some View {
-        CopySettingRow("复制出来是", alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(example.text)
-                    .font(.system(.callout, design: .monospaced))
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let note = example.note {
-                    Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
     private var shortcutRow: some View {
         CopySettingRow("快捷键") {
             HotKeyRecorder(
@@ -217,41 +216,37 @@ struct CopyFormatDetail: View {
                 onChange: { model.setFormatShortcut($0, for: format.action) },
                 onHint: { shortcutHint = $0 }
             )
-            .frame(minWidth: 112)
+            .fixedSize()
             if shortcut != nil {
                 Button("清除") { model.setFormatShortcut(nil, for: format.action) }
                     .buttonStyle(.borderless)
             }
-            Text(shortcut?.enabled == false ? "已在「快捷键」窗格里停用" : "在访达里按下就复制，不弹菜单")
-                .font(.caption)
+            Spacer(minLength: 0)
+            if shortcut?.enabled == false {
+                Text("已停用")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .help("在「快捷键」中启用。")
+            }
+        }
+        .help("在访达中按下快捷键，直接复制这个格式。")
+    }
+
+    @ViewBuilder private var defaultControl: some View {
+        if model.config.copyPath.defaultFormat == format {
+            Label("默认格式", systemImage: "checkmark.circle.fill")
+                .font(.callout)
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8)
+                .frame(height: 22)
+                .background(.quinary, in: Capsule())
+                .fixedSize()
+        } else {
+            Button("设为默认") { model.setDefaultCopyPathFormat(format) }
+                .controlSize(.small)
+                .fixedSize()
+                .help("用于一级菜单中的「复制路径」。")
         }
-    }
-
-    private var defaultRow: some View {
-        CopySettingRow("") {
-            let isDefault = model.config.copyPath.defaultFormat == format
-            Toggle(isDefault ? "一级菜单里的「复制路径」正在用这个格式" : "让一级菜单里的「复制路径」用这个格式", isOn: Binding(
-                get: { isDefault },
-                set: { if $0 { model.setDefaultCopyPathFormat(format) } }
-            ))
-            .toggleStyle(.checkbox)
-            .disabled(isDefault)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var menuLocationText: String {
-        let items = model.config.menu.items
-        for position in MenuEditing.positions(in: items) {
-            guard let item = MenuEditing.item(at: position, in: items), item.kind == .action(format.action) else { continue }
-            let location = MenuEditing.locationTitle(at: position, in: items, using: model.config)
-                + (item.enabled ? "" : "（已关掉）")
-            return "在菜单里的位置：\(location)。位置和显示在「菜单」窗格里调整。"
-        }
-        return "在菜单里的位置：不在通用菜单里。位置和显示在「菜单」窗格里调整。"
     }
 
     private var folderLabel: String {
@@ -318,18 +313,6 @@ struct CopyFormatDetail: View {
         ("文件 URL", "{url}"), ("相对路径", "{rel}"),
     ]
 
-    private static func description(of format: PathFormat) -> String {
-        switch format {
-        case .fullPath: "文件的完整路径。"
-        case .tildePath: "把主目录换成 ~，更短。"
-        case .name: "只要名称，带扩展名。"
-        case .nameWithoutExtension: "只要名称，不带扩展名。"
-        case .parentPath: "所在文件夹的完整路径。"
-        case .shellEscaped: "用单引号括起来，能直接粘贴到终端里。"
-        case .fileURL: "file:// 开头的地址，中文会被编码。"
-        case .relativePath: "从 Git 仓库根目录或指定的文件夹算起。"
-        }
-    }
 }
 
 private struct CopySettingRow<Content: View>: View {
@@ -348,11 +331,11 @@ private struct CopySettingRow<Content: View>: View {
             Text(title)
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                .frame(width: 70, alignment: .leading)
+                .frame(width: 64, alignment: .leading)
             content
         }
         .controlSize(.small)
-        .padding(.vertical, 8)
-        .frame(minHeight: 40)
+        .padding(.vertical, 12)
+        .frame(minHeight: 48)
     }
 }

@@ -61,7 +61,7 @@ struct ConfigEditingTests {
         config.menu.items = [MenuItemConfig(kind: .action(.copyPath), title: "自定")]
         let reset = ConfigEditing.resettingMenu(for: .file, in: config)
         #expect(reset.menu.items == config.menu.items)
-        #expect(reset.menu.scenes[.file]?.count == 6)
+        #expect(reset.menu.scenes[.file]?.count == 8)
         #expect(reset.menu.scenes[.file]?[1].children.map(\.kind) == PathFormat.allCases.map { .action(.copyPathAs($0)) } + [.action(.copyCustom(custom.id))])
         let common = ConfigEditing.resettingMenu(for: nil, in: reset)
         #expect(common.menu.items == reset.menu.scenes[.file])

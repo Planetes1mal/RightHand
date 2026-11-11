@@ -19,7 +19,7 @@ RH_AGENT_MACH_SERVICE = $(RH_APP_GROUP_ID).agent
 
 // MARK: - 版本（三个 target 共用，扩展版本必须和主 App 一致）
 
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 
 // MARK: - 平台与语言

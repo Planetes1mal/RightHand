@@ -70,12 +70,15 @@ public struct AgentRequest: Codable, Sendable, Equatable {
     public var paths: [String]
     /// 右键所在的文件夹，或者被右键的那个项目
     public var targetPath: String?
+    /// 文件归档的目标目录；nil 时由后台服务弹出目录选择窗口。
+    public var destinationPath: String?
 
-    public init(action: String, context: MenuContext, paths: [String], targetPath: String?) {
+    public init(action: String, context: MenuContext, paths: [String], targetPath: String?, destinationPath: String? = nil) {
         self.action = action
         self.context = context
         self.paths = paths
         self.targetPath = targetPath
+        self.destinationPath = destinationPath
     }
 
     /// 控制命令的请求，不涉及任何文件。

@@ -65,6 +65,8 @@ struct MenuConfigTests {
         #expect(config.menu.items == [
             MenuItemConfig(kind: .action(.openInEditor), enabled: false),
             MenuItemConfig(kind: .separator),
+            MenuItemConfig(kind: .action(.transfer(.move))),
+            MenuItemConfig(kind: .action(.transfer(.copy))),
             MenuItemConfig(kind: .group(.more)),
             MenuItemConfig(kind: .action(.copyPathAs(.name))),
         ])
@@ -87,7 +89,7 @@ struct MenuConfigTests {
     @Test func secondRoundMenuMigratesToDefaults() throws {
         let json = #"{"items":[{"action":"copy.path"},{"group":"copyPathAs"},{"action":"open.terminal"},{"action":"open.editor"},{"group":"new"},{"group":"more"}]}"#
         let menu = try JSONDecoder().decode(MenuConfig.self, from: Data(json.utf8))
-        #expect(menu == .default)
+        #expect(menu.addingFileTransfers() == .default)
     }
 
     @Test func disabledLegacyGroupMigratesToDisabledChildren() throws {
@@ -261,5 +263,24 @@ struct SettingsWindowTests {
         #expect(reloaded.settingsWindow.lastPage == "openWith")
         #expect(reloaded.openWith == config.openWith)
         #expect(reloaded.menu == config.menu)
+    }
+}
+
+struct MenuBarIconTests {
+    @Test func legacyConfigShowsMenuBarIcon() throws {
+        let config = try JSONDecoder().decode(RightHandConfig.self, from: Data("{}".utf8))
+        #expect(config.showsMenuBarIcon)
+    }
+
+    @Test func hiddenIconSurvivesSaveLoadAndIsRestoredByReset() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "config.json")
+        var config = RightHandConfig()
+        config.showsMenuBarIcon = false
+        try ConfigStore.save(config, to: url)
+        let loaded = ConfigStore.load(from: url)
+        #expect(!loaded.showsMenuBarIcon)
+        #expect(ConfigEditing.resettingSettings(in: loaded).showsMenuBarIcon)
     }
 }

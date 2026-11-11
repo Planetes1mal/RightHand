@@ -7,6 +7,7 @@ public enum MenuAction: Hashable, Sendable {
     case copyCustom(String)
     case openInTerminal
     case openInEditor
+    case transfer(TransferOperation)
     case newFolder
     case newFile(FileTemplate)
     case agentSelfTest
@@ -18,6 +19,7 @@ public enum MenuAction: Hashable, Sendable {
         case .copyCustom(let id): "copy.custom.\(id)"
         case .openInTerminal: "open.terminal"
         case .openInEditor: "open.editor"
+        case .transfer(let operation): "transfer.\(operation.rawValue)"
         case .newFolder: "new.folder"
         case .newFile(let template): "new.file.\(template.rawValue)"
         case .agentSelfTest: "debug.selftest"
@@ -40,6 +42,7 @@ public enum MenuAction: Hashable, Sendable {
         case .copyCustom: "未命名格式"
         case .openInTerminal: "在终端打开"
         case .openInEditor: "用编辑器打开"
+        case .transfer(let operation): operation.title
         case .newFolder: "文件夹"
         case .newFile(let template): template.title
         case .agentSelfTest: "测试后台服务"
@@ -66,7 +69,7 @@ public enum MenuAction: Hashable, Sendable {
         case .copyPathAs, .copyCustom: .copyPathAs
         case .newFolder, .newFile: .new
         case .agentSelfTest: .more
-        case .copyPath, .openInTerminal, .openInEditor: nil
+        case .copyPath, .openInTerminal, .openInEditor, .transfer: nil
         }
     }
 
@@ -88,7 +91,7 @@ public enum MenuAction: Hashable, Sendable {
         case .newFolder: "新建文件夹"
         case .newFile(let template): "新建 \(template.title)"
         case .agentSelfTest: "测试右手后台服务"
-        case .copyPath, .openInTerminal, .openInEditor: title(using: config)
+        case .copyPath, .openInTerminal, .openInEditor, .transfer: title(using: config)
         }
     }
 
@@ -98,6 +101,8 @@ public enum MenuAction: Hashable, Sendable {
         case .copyPathAs, .copyCustom: ""
         case .openInTerminal: "apple.terminal"
         case .openInEditor: "chevron.left.forwardslash.chevron.right"
+        case .transfer(.move): "folder.badge.arrowshape.right"
+        case .transfer(.copy): "doc.on.doc"
         case .newFolder: "folder.badge.plus"
         case .newFile(let template): template.symbol
         case .agentSelfTest: "stethoscope"
@@ -107,7 +112,7 @@ public enum MenuAction: Hashable, Sendable {
     public static var all: [MenuAction] {
         [.copyPath] + PathFormat.allCases.map(Self.copyPathAs)
             + [.openInTerminal, .openInEditor, .newFolder]
-            + FileTemplate.allCases.map(Self.newFile) + [.agentSelfTest]
+            + FileTemplate.allCases.map(Self.newFile) + TransferOperation.allCases.map(Self.transfer) + [.agentSelfTest]
     }
 
     private static func customFullTitle(name: String) -> String {

@@ -41,7 +41,7 @@ struct MenuEditingTests {
     @Test func addCandidatesHaveRequiredOrderFullTitlesAndNoExistingActions() {
         let items = [group(.copyPathAs, [action(.copyPathAs(.name), enabled: false)]), action(.openInEditor)]
         let sections = MenuEditing.addCandidates(in: items, using: config)
-        #expect(sections.map(\.title) == ["分组", "复制路径", "打开", "新建", "其他"])
+        #expect(sections.map(\.title) == ["分组", "复制路径", "打开", "新建", "文件归档", "其他"])
         let candidates = sections.flatMap(\.candidates)
         #expect(!candidates.contains { $0.kind == .group(.copyPathAs) })
         #expect(!candidates.contains { $0.kind == .action(.copyPathAs(.name)) })

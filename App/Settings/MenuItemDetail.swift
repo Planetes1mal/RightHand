@@ -35,22 +35,13 @@ struct MenuItemDetail: View {
     private func heading(id: UUID, info: MenuItemInfo) -> some View {
         HStack(spacing: 10) {
             if !info.symbol.isEmpty {
-                Image(systemName: info.symbol)
-                    .font(.system(size: 18))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 28, height: 28)
-                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+                IconTile(symbol: info.symbol)
             }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(info.title)
-                    .font(.headline)
-                    .lineLimit(1)
-                Text(info.detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(info.title)
+                .font(.system(size: 15, weight: .semibold))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(info.detail)
             HStack(spacing: 2) {
                 Button {
                     if editor.move(id, direction: .up) { onChange() }
@@ -98,7 +89,7 @@ struct MenuItemDetail: View {
             }
         }
         .controlSize(.small)
-        .frame(height: 24)
+        .frame(height: 28)
     }
 
     private func controls(id: UUID, item: MenuItemConfig, info: MenuItemInfo) -> some View {
@@ -132,31 +123,17 @@ struct MenuItemDetail: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .frame(width: 160)
+                .frame(width: 160, alignment: .leading)
             }
             Spacer(minLength: 0)
         }
         .controlSize(.small)
-        .frame(height: 24)
+        .frame(height: 28)
     }
 
     @ViewBuilder private func note(item: MenuItemConfig, info: MenuItemInfo) -> some View {
         if let warning = info.sceneWarning {
-            Text(warning)
-                .font(.caption)
-                .foregroundStyle(.orange)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
-        } else if info.isCopyFormat {
-            Text("复制出来的内容和快捷键，在「复制路径」窗格里设置。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } else if item.isGroup {
-            Text("分组的复选框会一次打开或关掉里面所有的菜单项。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            InlineNote(text: warning, compact: true)
         }
     }
 

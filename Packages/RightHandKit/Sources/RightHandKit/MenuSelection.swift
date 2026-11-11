@@ -20,6 +20,8 @@ extension MenuAction {
         switch self {
         case .newFolder, .newFile:
             MenuScene(selection: selection) == .folder || MenuScene(selection: selection) == .container
+        case .transfer:
+            (selection.context == .items || selection.context == .toolbar) && !selection.itemKinds.isEmpty
         default:
             true
         }

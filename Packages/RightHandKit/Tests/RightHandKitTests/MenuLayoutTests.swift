@@ -6,6 +6,7 @@ struct MenuLayoutTests {
         entries.flatMap { entry -> [MenuAction] in
             switch entry {
             case .action(let action, _, _): [action]
+            case .destination(let operation, _, _, _): [.transfer(operation)]
             case .submenu(_, _, _, let children): actions(in: children)
             case .separator: []
             }
@@ -35,7 +36,11 @@ struct MenuLayoutTests {
         let found = actions(in: entries)
         let newActions = [MenuAction.newFolder] + FileTemplate.allCases.map(MenuAction.newFile)
         #expect(newActions.allSatisfy { found.contains($0) == showsNew })
-        #expect(Set(found) == Set(MenuAction.all.filter { !newActions.contains($0) || showsNew }))
+        let showsTransfers = (context == .items || context == .toolbar) && !kinds.isEmpty
+        #expect(Set(found) == Set(MenuAction.all.filter {
+            if case .transfer = $0 { return showsTransfers }
+            return !newActions.contains($0) || showsNew
+        }))
         #expect(entries.contains { if case .submenu("new", _, _, _) = $0 { true } else { false } } == showsNew)
     }
 

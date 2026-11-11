@@ -41,7 +41,7 @@ struct CopySettingsTests {
     @Test func missingCustomReferencesAreRemovedFromCommonAndSceneMenus() throws {
         let json = #"{"copyPath":{"customFormats":[{"id":"kept","name":"名称","template":"{name}"}]},"menu":{"items":[{"action":"copy.custom.missing"},{"group":"copyPathAs","items":[{"action":"copy.custom.kept"},{"action":"copy.custom.missing"}]}],"scenes":{"file":[{"customGroup":"custom","items":[{"action":"copy.custom.missing"},{"action":"copy.custom.kept"}]}],"multiple":[{"action":"copy.custom.missing"}]}}}"#
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(json.utf8))
-        #expect(config.menu.items.count == 1)
+        #expect(config.menu.items.count == 3)
         #expect(config.menu.items[0].children == [MenuItemConfig(kind: .action(.copyCustom("kept")))])
         #expect(config.menu.items(for: .file)[0].children == [MenuItemConfig(kind: .action(.copyCustom("kept")))])
         #expect(config.menu.items(for: .multiple).isEmpty)

@@ -8,41 +8,27 @@ struct OpenWithPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PaneGroup {
-                AppChoiceRow(
-                    title: "在终端打开", symbol: "apple.terminal", appKind: "终端",
-                    menuTitle: MenuAction.openInTerminal.title(using: model.config), catalog: AppCatalog.terminals,
-                    selection: model.config.openWith.terminal, choose: model.setTerminal,
-                    invalidApp: model.reportUnusableApp
-                )
-                Divider()
-                AppChoiceRow(
-                    title: "用编辑器打开", symbol: "chevron.left.forwardslash.chevron.right", appKind: "编辑器",
-                    menuTitle: MenuAction.openInEditor.title(using: model.config), catalog: AppCatalog.editors,
-                    selection: model.config.openWith.editor, choose: model.setEditor,
-                    invalidApp: model.reportUnusableApp
-                )
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("列表里是这台 Mac 上装了的 App，选「其他…」可以挑任意 App。")
-                Text("有些终端打不开指定的文件夹，换了之后右键试一下。")
-            }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+        PaneGroup {
+            AppChoiceRow(
+                title: "终端", catalog: AppCatalog.terminals,
+                selection: model.config.openWith.terminal, choose: model.setTerminal,
+                invalidApp: model.reportUnusableApp
+            )
+            Divider()
+            AppChoiceRow(
+                title: "编辑器", catalog: AppCatalog.editors,
+                selection: model.config.openWith.editor, choose: model.setEditor,
+                invalidApp: model.reportUnusableApp
+            )
         }
-        .frame(width: 516)
+        .frame(width: SettingsLayout.formWidth)
+        .padding(.top, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 20)
     }
 }
 
 private struct AppChoiceRow: View {
     let title: String
-    let symbol: String
-    let appKind: String
-    let menuTitle: String
     let catalog: [AppChoice]
     let selection: AppChoice
     let choose: (AppChoice) -> Void
@@ -51,26 +37,28 @@ private struct AppChoiceRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 17))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 28, height: 28)
-                .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text("菜单里显示为「\(menuTitle)」")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+            Group {
+                if let url = installedURLs[selection.bundleID] {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                        .resizable()
+                        .renderingMode(.original)
+                } else {
+                    Image(systemName: "app.dashed")
+                        .resizable()
+                        .foregroundStyle(.secondary)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(width: 32, height: 32)
+            .accessibilityHidden(true)
+            Text(title)
+            Spacer(minLength: 24)
             AppChoicePopup(
-                title: "选择\(appKind) App", choices: choices, installedURLs: installedURLs,
+                title: "选择\(title) App", choices: choices, installedURLs: installedURLs,
                 selection: selection, choose: choose, chooseOther: chooseOtherApp
             )
-            .frame(width: 180, height: 26)
+            .frame(width: 280, alignment: .trailing)
         }
-        .frame(height: 60)
+        .frame(minHeight: 60)
         .onAppear(perform: refreshInstalledApps)
         .onChange(of: selection) { _, _ in refreshInstalledApps() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -98,7 +86,7 @@ private struct AppChoiceRow: View {
 
     private func chooseOtherApp() {
         let panel = NSOpenPanel()
-        panel.title = "选择\(appKind) App"
+        panel.title = "选择\(title) App"
         panel.allowedContentTypes = [.applicationBundle]
         panel.directoryURL = URL(filePath: "/Applications", directoryHint: .isDirectory)
         panel.allowsMultipleSelection = false
@@ -143,21 +131,21 @@ private struct AppChoicePopup: View {
             Divider()
             Button("其他…", action: chooseOther)
         } label: {
-            appLabel(selection)
+            appLabel(selection, showsIcon: false)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .menuStyle(.borderedButton)
         .accessibilityLabel(title)
     }
 
-    private func appLabel(_ choice: AppChoice) -> some View {
+    private func appLabel(_ choice: AppChoice, showsIcon: Bool = true) -> some View {
         HStack(spacing: 8) {
-            if let url = installedURLs[choice.bundleID] {
+            if showsIcon, let url = installedURLs[choice.bundleID] {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                     .resizable()
                     .renderingMode(.original)
                     .frame(width: 18, height: 18)
-            } else {
+            } else if showsIcon {
                 Image(systemName: "app.dashed")
                     .frame(width: 18, height: 18)
             }

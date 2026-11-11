@@ -23,8 +23,33 @@ public struct MenuConfig: Codable, Sendable, Equatable {
         MenuItemConfig(kind: .action(.openInTerminal)),
         MenuItemConfig(kind: .action(.openInEditor)),
         MenuItemConfig(kind: .group(.new)),
+        MenuItemConfig(kind: .action(.transfer(.move))),
+        MenuItemConfig(kind: .action(.transfer(.copy))),
         MenuItemConfig(kind: .group(.more)),
     ])
+
+    /// 旧配置首次升级时只补入归档动作，保留用户的分组、顺序和开关。
+    public func addingFileTransfers() -> MenuConfig {
+        func adding(to original: [MenuItemConfig]) -> [MenuItemConfig] {
+            guard !original.isEmpty else { return original }
+            let existing = Set(original.flatMap { item -> [MenuAction] in
+                if case .action(let action) = item.kind { return [action] }
+                return item.children.compactMap { if case .action(let action) = $0.kind { action } else { nil } }
+            })
+            let additions = TransferOperation.allCases.map(MenuAction.transfer)
+                .filter { !existing.contains($0) }.map { MenuItemConfig(kind: .action($0)) }
+            var items = original
+            let insertion = items.firstIndex { $0.kind == .group(.more) } ?? items.endIndex
+            items.insert(contentsOf: additions, at: insertion)
+            return items
+        }
+        var updated = self
+        updated.items = adding(to: items)
+        for (scene, items) in scenes where scene != .container {
+            updated.scenes[scene] = adding(to: items)
+        }
+        return updated
+    }
 
     private enum CodingKeys: String, CodingKey { case items, scenes }
 

@@ -2,22 +2,36 @@ import SwiftUI
 
 struct AboutPane: View {
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             Image(systemName: "hand.point.up.left")
-                .font(.system(size: 48, weight: .light))
+                .font(.system(size: 46, weight: .light))
                 .foregroundStyle(.white)
-                .frame(width: 88, height: 88)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 20))
-                .padding(.bottom, 4)
-            Text("右手 · RightHand").font(.system(size: 17, weight: .bold))
-            Text("版本 \(version)").foregroundStyle(.secondary)
-            VStack(spacing: 5) {
-                Text("给访达右键加上复制路径、新建文件、在终端和编辑器里打开这些常用操作。")
-                Text("为 macOS 27 写的原生 App。")
+                .frame(width: 96, height: 96)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: Color.accentColor.opacity(0.28), radius: 18, y: 10)
+                .accessibilityHidden(true)
+            Text("右手")
+                .font(.system(size: 28, weight: .semibold))
+                .padding(.top, 28)
+            HStack(spacing: 8) {
+                Text("RightHand")
+                    .foregroundStyle(.secondary)
+                Text(version)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .frame(height: 20)
+                    .background(.quinary, in: Capsule())
+                    .textSelection(.enabled)
             }
-            .foregroundStyle(.secondary)
+            .font(.callout)
             .padding(.top, 8)
+            .accessibilityElement(children: .combine)
+            Text("在访达右键菜单中复制路径、新建文件、打开终端与编辑器。")
+                .foregroundStyle(.secondary)
+                .padding(.top, 24)
         }
+        .offset(y: -12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

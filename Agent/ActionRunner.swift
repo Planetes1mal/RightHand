@@ -24,6 +24,17 @@ nonisolated enum ActionRunner {
         }
 
         switch action {
+        case .transfer(let operation):
+            guard (request.context == .items || request.context == .toolbar), !request.paths.isEmpty else {
+                completion(.failure("请先在访达中选择要\(operation.verb)的文件或文件夹"))
+                return
+            }
+            DispatchQueue.main.async {
+                TransferController.shared.start(request, operation: operation)
+            }
+            // 接收任务即回复；目录选择、重名处理及完成结果由归档界面负责。
+            completion(.success)
+
         case .openInTerminal:
             guard let directory = workingDirectory(for: request) else {
                 completion(.failure("没有可以在终端里打开的文件夹"))

@@ -40,29 +40,24 @@ struct ShortcutsPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(spacing: 0) {
-                tableHeader
-                Divider()
                 shortcutList
                 Divider()
                 buttonBar
             }
-            .background(Color(nsColor: .controlBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
+            .settingsSurface()
             .accessibilityElement(children: .contain)
             .accessibilityLabel("快捷键")
 
             if let recordingHint {
                 hint(recordingHint, warning: true)
             } else if let pendingAction {
-                hint("已加上「\(pendingAction.fullTitle(using: model.config))」，现在按下想用的快捷键。", warning: false)
+                hint("按下「\(pendingAction.fullTitle(using: model.config))」的快捷键。", warning: false)
             }
             permissions
             Spacer(minLength: 0)
         }
-        .controlSize(.small)
-        .frame(width: 548)
-        .padding(.vertical, 20)
+        .frame(width: SettingsLayout.formWidth)
+        .padding(.vertical, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: model.config.shortcuts) { _, _ in
             if let selectedID, !rows.contains(where: { $0.id == selectedID }) {
@@ -75,31 +70,20 @@ struct ShortcutsPane: View {
         }
     }
 
-    private var tableHeader: some View {
-        HStack(spacing: 8) {
-            Text("启用").frame(width: 30, alignment: .leading)
-            Text("动作").frame(maxWidth: .infinity, alignment: .leading)
-            Text("快捷键").frame(width: 150, alignment: .leading)
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        .frame(height: 26)
-        .background(.quaternary.opacity(0.45))
-    }
-
     private var shortcutList: some View {
         ScrollViewReader { proxy in
             List(selection: $selectedID) {
                 ForEach(rows) { row in
                     shortcutRow(row)
                         .tag(row.id)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 6))
+                        .listRowSeparator(.hidden)
                 }
             }
-            .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 32)
-            .frame(height: 232)
+            .listStyle(.inset)
+            .environment(\.defaultMinListRowHeight, 40)
+            .scrollContentBackground(.hidden)
+            .frame(height: min(CGFloat(rows.count) * 40 + 20, 352))
             .onChange(of: pendingAction) { _, action in
                 if let action { proxy.scrollTo(action.id, anchor: .bottom) }
             }
@@ -118,7 +102,7 @@ struct ShortcutsPane: View {
                     model.setQuickMenuEnabled(!row.enabled)
                 }
             }
-            .frame(width: 30, height: 14, alignment: .leading)
+            .frame(width: 24, height: 18, alignment: .leading)
             Text(row.title)
                 .foregroundStyle(row.enabled ? Color.primary : Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -130,19 +114,18 @@ struct ShortcutsPane: View {
                 onCancel: { if row.isPending && pendingAction == row.action { cancelPending() } },
                 onHint: { recordingHint = $0 }
             )
-            .frame(width: 150, alignment: .leading)
+            .fixedSize()
             .accessibilityLabel("录制「\(row.title)」的快捷键")
             .simultaneousGesture(TapGesture().onEnded { selectedID = row.id })
         }
-        .frame(minHeight: 32)
+        .frame(minHeight: 40)
     }
 
     private var buttonBar: some View {
         HStack(spacing: 0) {
             Menu {
-                Text("给这个复制格式加快捷键")
                 if availableActions.isEmpty {
-                    Text("每个复制格式都有快捷键了。")
+                    Text("所有格式已添加")
                 } else {
                     ForEach(availableActions, id: \.id) { action in
                         Button(action.fullTitle(using: model.config)) {
@@ -153,41 +136,39 @@ struct ShortcutsPane: View {
                     }
                 }
             } label: {
-                Image(systemName: "plus").frame(width: 30, height: 24)
+                Label("添加快捷键", systemImage: "plus")
+                    .padding(.horizontal, 8)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
+            .controlSize(.small)
             .fixedSize()
             .accessibilityLabel("给复制格式加快捷键")
-            Divider().frame(height: 24)
+            Spacer(minLength: 16)
             Button(action: removeSelected) {
-                Image(systemName: "minus").frame(width: 30, height: 24)
+                Image(systemName: "minus").frame(width: 28, height: 28)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .disabled(selectedID == nil || selectedID == ShortcutRow.quickMenuID)
-            .accessibilityLabel("删掉所选的快捷键")
-            Divider().frame(height: 24)
-            Spacer(minLength: 8)
-            Text("点快捷键那一格就能重新录制")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.trailing, 10)
+            .accessibilityLabel("移除所选快捷键")
+            .help("移除所选快捷键")
         }
-        .frame(height: 24)
-        .background(.quaternary.opacity(0.45))
+        .padding(.horizontal, 8)
+        .frame(height: 40)
     }
 
     private var permissions: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("快捷键只在访达位于前台时有效，在别的 App 里按同样的键不受影响。")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("仅在访达位于前台时生效。")
                 .foregroundStyle(.secondary)
-            if hasPermissions {
-                Text("快捷键要用到辅助功能和控制访达两项权限，现在都已授权，可以在「高级」里查看。")
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("快捷键要用到辅助功能和控制访达两项权限，现在还没有全部授权。")
-                    .foregroundStyle(.orange)
-                Button("去「高级」授权…", action: showPermissions)
+            if !hasPermissions {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    Text("请检查辅助功能与控制访达权限。")
+                    Spacer(minLength: 8)
+                    Button("设置权限…", action: showPermissions)
+                }
             }
         }
         .font(.callout)
@@ -196,14 +177,7 @@ struct ShortcutsPane: View {
     }
 
     private func hint(_ message: String, warning: Bool) -> some View {
-        Text(message)
-            .font(.callout)
-            .fixedSize(horizontal: false, vertical: true)
-            .foregroundStyle(warning ? Color.orange : Color.accentColor)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background((warning ? Color.orange : Color.accentColor).opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
+        InlineNote(text: message, tone: warning ? .warning : .prompt)
     }
 
     private func save(_ hotKey: HotKey, for row: ShortcutRow) {

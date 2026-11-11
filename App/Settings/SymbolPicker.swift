@@ -10,12 +10,13 @@ struct SymbolPicker: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 10)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
-                TextField("搜索，例如：链接、星标", text: $query)
+                TextField("搜索图标", text: $query)
                     .textFieldStyle(.roundedBorder)
                     .focused($searchFocused)
                     .accessibilityLabel("搜索图标")
+                    .help("支持中文关键词和 SF Symbols 名称")
                 Button("不用图标") { choose("") }
                     .fixedSize()
                 Button { dismiss() } label: {
@@ -38,7 +39,7 @@ struct SymbolPicker: View {
                             Image(systemName: symbol.name)
                                 .font(.system(size: 17))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 30)
+                                .frame(height: 32)
                                 .foregroundStyle(currentSymbol == symbol.name ? Color.white : Color.primary)
                                 .background(currentSymbol == symbol.name ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 6))
                         }
@@ -49,13 +50,10 @@ struct SymbolPicker: View {
                     }
                 }
             }
-            Text("也可以直接输入 SF Symbols 的英文名。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .controlSize(.small)
-        .padding(10)
-        .frame(width: 350)
+        .padding(16)
+        .frame(width: 380)
         .onAppear { searchFocused = true }
         .onExitCommand { dismiss() }
     }

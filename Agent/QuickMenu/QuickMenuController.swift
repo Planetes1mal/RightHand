@@ -16,6 +16,7 @@ final class QuickMenuController: NSObject {
     /// 当前弹出的菜单针对的项目；点菜单项时补上动作 ID
     private var pendingRequest: AgentRequest?
     private var actionsByTag: [Int: MenuAction] = [:]
+    private var destinationsByTag: [Int: String] = [:]
     private var isHandlingShortcut = false
 
     init(config: RightHandConfig) {
@@ -148,11 +149,12 @@ final class QuickMenuController: NSObject {
     private func presentMenu(for request: AgentRequest, snapshot: FinderBridge.Snapshot) {
         let selection = MenuSelection(context: request.context, itemKinds: snapshot.selectedPaths.map { classify(URL(filePath: $0)) })
         actionsByTag.removeAll()
+        destinationsByTag.removeAll()
         let menu = NSMenu(title: "右手")
         menu.addItem(headerItem(for: request))
         menu.addItem(.separator())
         let config = ActionRunner.configCache.current()
-        for entry in MenuLayout.entries(for: selection, config: config) {
+        for entry in MenuLayout.entries(for: selection, config: config, history: TransferHistoryStore.load()) {
             menu.addItem(makeItem(entry))
         }
 
@@ -189,6 +191,11 @@ final class QuickMenuController: NSObject {
         switch entry {
         case .separator:
             return .separator()
+        case .destination(let operation, let path, let title, let symbol):
+            let item = makeItem(.action(.transfer(operation), title: title, symbol: symbol))
+            destinationsByTag[item.tag] = path
+            item.toolTip = path
+            return item
         case .action(let action, let title, let symbol):
             let item = NSMenuItem(title: title, action: #selector(performMenuItem(_:)), keyEquivalent: "")
             item.target = self
@@ -217,6 +224,7 @@ final class QuickMenuController: NSObject {
     @objc private func performMenuItem(_ sender: NSMenuItem) {
         guard let action = actionsByTag[sender.tag], var request = pendingRequest else { return }
         request.action = action.id
+        request.destinationPath = destinationsByTag[sender.tag]
         logger.info("快捷键菜单执行 \(action.id, privacy: .public)，共 \(request.subjectPaths.count) 个对象")
         ActionRunner.runReportingFailures(request) { _ in }
     }

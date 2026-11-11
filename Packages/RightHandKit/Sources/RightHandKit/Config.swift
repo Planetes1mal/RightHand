@@ -9,22 +9,29 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var menu: MenuConfig
     public var quickMenu: QuickMenuSettings
     public var openWith: OpenWithSettings
+    public var transfer: TransferSettings
     public var settingsWindow: SettingsWindowSettings
     public var shortcuts: [FormatShortcut]
+    /// 后台服务是否在菜单栏显示图标；隐藏后服务照常运行。
+    public var showsMenuBarIcon: Bool
 
     public init(
         copyPath: CopyPathSettings = CopyPathSettings(),
         menu: MenuConfig = .default,
         quickMenu: QuickMenuSettings = QuickMenuSettings(),
         openWith: OpenWithSettings = OpenWithSettings(),
+        transfer: TransferSettings = TransferSettings(),
         settingsWindow: SettingsWindowSettings = SettingsWindowSettings(),
-        shortcuts: [FormatShortcut] = []
+        shortcuts: [FormatShortcut] = [],
+        showsMenuBarIcon: Bool = true
     ) {
         self.copyPath = copyPath
         self.menu = menu
         self.quickMenu = quickMenu
         self.openWith = openWith
+        self.transfer = transfer
         self.settingsWindow = settingsWindow
+        self.showsMenuBarIcon = showsMenuBarIcon
         self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
     }
@@ -36,10 +43,13 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         menu = try container.decodeIfPresent(MenuConfig.self, forKey: .menu) ?? .default
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
         openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
+        transfer = try container.decodeIfPresent(TransferSettings.self, forKey: .transfer) ?? TransferSettings()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
+        showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? true
         let shortcuts = try container.decodeIfPresent([DecodedShortcut].self, forKey: .shortcuts)?.compactMap(\.value) ?? []
         self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
         removeMissingCustomFormats()
+        if !container.contains(.transfer) { menu = menu.addingFileTransfers() }
     }
 
     private mutating func removeMissingCustomFormats() {

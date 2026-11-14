@@ -6,7 +6,7 @@
 
 // MARK: - 标识符
 
-RH_BUNDLE_ID_PREFIX = com.royh
+RH_BUNDLE_ID_PREFIX = io.github.planetes1mal
 RH_APP_BUNDLE_ID = $(RH_BUNDLE_ID_PREFIX).RightHand
 RH_EXTENSION_BUNDLE_ID = $(RH_APP_BUNDLE_ID).FinderExtension
 RH_AGENT_BUNDLE_ID = $(RH_APP_BUNDLE_ID).Agent

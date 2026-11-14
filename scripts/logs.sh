@@ -5,7 +5,7 @@
 set -euo pipefail
 
 installed_app="$HOME/Applications/RightHand.app"
-subsystem=$(/usr/libexec/PlistBuddy -c "Print :RHAppBundleID" "$installed_app/Contents/Info.plist" 2>/dev/null || echo "com.royh.RightHand")
+subsystem=$(/usr/libexec/PlistBuddy -c "Print :RHAppBundleID" "$installed_app/Contents/Info.plist" 2>/dev/null || echo "io.github.planetes1mal.RightHand")
 
 # 用完整路径：zsh 有个内置命令也叫 log，会把系统的日志工具挡住
 exec /usr/bin/log stream --level debug --style compact --predicate "subsystem == \"$subsystem\""

@@ -14,7 +14,7 @@ public enum SharedConstants {
     /// 后台服务的 Bundle ID，同时也是它的 launchd 标签。
     public static var agentBundleID: String { infoValue("RHAgentBundleID") }
 
-    /// App Group ID，形如 `TEAMID.com.royh.RightHand`。
+    /// App Group ID，形如 `TEAMID.io.github.planetes1mal.RightHand`。
     public static var appGroupID: String { infoValue("RHAppGroupID") }
 
     /// 后台服务的 XPC 服务名。以 App Group ID 开头，沙盒里的访达扩展才能连接。

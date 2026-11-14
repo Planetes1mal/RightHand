@@ -6,6 +6,13 @@
 
 右手不联网，不收集任何数据。所有设置保存在本机。
 
+<p align="center">
+  <img src="screenshots/settings.png" width="820" alt="设置窗口的「菜单」窗格">
+</p>
+<p align="center">
+  <img src="screenshots/finder-menu.png" width="250" alt="访达右键菜单里的右手菜单项">
+</p>
+
 ## 功能
 
 - **复制路径**：完整路径、以 `~` 开头的路径、名称、不含扩展名的名称、所在文件夹的路径、终端里可用的路径（带引号）、文件 URL、相对路径（从 Git 仓库根目录或指定文件夹算起）。还可以用模板自定义格式，比如 Markdown 链接。

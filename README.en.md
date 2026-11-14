@@ -6,6 +6,13 @@ RightHand is a native macOS utility that adds actions to the Finder right-click 
 
 RightHand does not use the network and collects no data. All settings stay on your Mac.
 
+<p align="center">
+  <img src="screenshots/settings.en.png" width="820" alt="The Menu pane of the settings window">
+</p>
+<p align="center">
+  <img src="screenshots/finder-menu.en.png" width="250" alt="RightHand items in the Finder right-click menu">
+</p>
+
 ## Features
 
 - **Copy Path**: full path, path starting with `~`, name, name without extension, path of the enclosing folder, shell-quoted path, file URL, and relative path (from the Git repository root or from a folder you choose). You can also define your own formats with a template, for example a Markdown link.

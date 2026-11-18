@@ -5,11 +5,6 @@ import OSLog
 import ServiceManagement
 import RightHandKit
 
-/// 命令行模式，给脚本和自动化检查用：
-///
-///     RightHand --status            打印访达扩展和后台服务的状态
-///     RightHand --selftest          打印状态，并测试与后台服务的连接
-///     RightHand --unregister-agent  注销后台服务（卸载前用）
 enum CommandLineTool {
     enum Command: String {
         case status = "--status"
@@ -17,13 +12,11 @@ enum CommandLineTool {
         case unregisterAgent = "--unregister-agent"
     }
 
-    /// 只认识上面几个参数。其他参数（比如 Xcode 运行时加的）一律当作普通启动。
     static func command(from arguments: [String]) -> Command? {
         arguments.dropFirst().lazy.compactMap(Command.init(rawValue:)).first
     }
 
     static func run(_ command: Command) -> Int32 {
-        // 命令行模式不经过 AppModel，输出的语言在这里按配置套用。
         Localization.language = ConfigStore.load().language
         let agent = SMAppService.agent(plistName: SharedConstants.agentPlistName)
         switch command {
@@ -74,7 +67,6 @@ enum CommandLineTool {
         }
     }
 
-    /// 同时打到标准输出和系统日志：通过 `open` 启动时看不到标准输出，只能看日志。
     private static func report(_ message: String, ok: Bool) {
         print(message)
         let logger = Logger(subsystem: SharedConstants.appBundleID, category: "SelfTest")

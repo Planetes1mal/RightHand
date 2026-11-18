@@ -3,11 +3,6 @@ import FinderSync
 import OSLog
 import RightHandKit
 
-/// 访达扩展入口：生成右键菜单，把点击转交给后台服务。
-///
-/// 扩展运行在系统强制的沙盒里，不能写文件也不能执行脚本，
-/// 所以这里只负责「出菜单」和「转发」，实际操作都在 RightHandAgent 里完成。
-/// 唯一的例外是复制路径：沙盒允许写剪贴板，直接在这里做，省一次进程间通信。
 final class FinderSync: FIFinderSync {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "FinderExtension")
     private let agent = AgentClient()
@@ -15,19 +10,15 @@ final class FinderSync: FIFinderSync {
     private var actionsByTag: [Int: MenuAction] = [:]
     private var destinationsByTag: [Int: String] = [:]
 
-    /// 菜单生成时固定操作对象，点击时沿用同一份路径和场景。
     private var pendingRequest: AgentRequest?
 
     override init() {
         super.init()
-        // 监控根目录，让菜单在所有位置都出现（外接磁盘挂在 /Volumes 下，也包括在内）
         FIFinderSyncController.default().directoryURLs = [URL(filePath: "/", directoryHint: .isDirectory)]
         logger.info("访达扩展已启动")
     }
 
-    // MARK: - 菜单
 
-    /// 工具栏按钮的名字。访达可能在生成菜单之前就来问，先读一次配置，把语言套用上。
     private var toolbarName: String {
         _ = configCache.current()
         return Localization.string("右手", bundle: .main)
@@ -90,7 +81,6 @@ final class FinderSync: FIFinderSync {
             item.toolTip = path
             return item
         case .action(let action, let title, let symbol):
-            // 不设 target：Finder 会把点击转发给扩展的主对象（也就是 self）
             let item = NSMenuItem(title: title, action: #selector(performMenuAction(_:)), keyEquivalent: "")
             item.tag = actionsByTag.count + 1
             actionsByTag[item.tag] = action
@@ -114,7 +104,6 @@ final class FinderSync: FIFinderSync {
         }
     }
 
-    // MARK: - 动作
 
     @objc private func performMenuAction(_ sender: NSMenuItem) {
         guard let action = actionsByTag[sender.tag], var request = pendingRequest else {
@@ -134,7 +123,6 @@ final class FinderSync: FIFinderSync {
         agent.perform(request) { result in
             switch result {
             case .success(let response) where !response.ok:
-                // 后台服务失败时会自己发通知，这里只记日志
                 logger.error("\(request.action, privacy: .public) 失败：\(response.message ?? "")")
             case .success:
                 break

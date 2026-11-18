@@ -3,7 +3,6 @@ import Observation
 import RightHandKit
 import SwiftUI
 
-/// 所有录制按钮共用一个监听器，换按钮、换窗格或点别处时结束上一次录制。
 @Observable
 private final class HotKeyRecording {
     static let shared = HotKeyRecording()
@@ -23,7 +22,6 @@ private final class HotKeyRecording {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseUp, .rightMouseUp]) { [weak self] event in
             guard let self else { return event }
             if event.type != .keyDown {
-                // 等本次点击的按钮动作先完成；点击另一个录制按钮时不取消新按钮。
                 let previous = self.activeID
                 Task { @MainActor [weak self] in
                     guard let self, self.activeID == previous else { return }

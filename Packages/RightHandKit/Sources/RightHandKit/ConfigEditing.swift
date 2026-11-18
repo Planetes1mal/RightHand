@@ -1,6 +1,5 @@
 import Foundation
 
-/// 跨菜单、复制格式和快捷键的关联修改。界面只负责保存返回的配置。
 public enum ConfigEditing {
     public static func addingCustomFormat(to config: RightHandConfig, id: String) -> RightHandConfig {
         var result = config
@@ -66,7 +65,6 @@ public enum ConfigEditing {
 }
 
 public extension MenuConfig {
-    /// 恢复菜单时保留已有的自定义格式，并放在「复制路径为」末尾。
     static func defaultItems(copyPath: CopyPathSettings) -> [MenuItemConfig] {
         Self.default.items.map { original in
             var item = original

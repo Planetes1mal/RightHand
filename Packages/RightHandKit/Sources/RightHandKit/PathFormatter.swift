@@ -1,22 +1,13 @@
 import Foundation
 
-/// 「复制路径」支持的格式。
 public enum PathFormat: String, CaseIterable, Codable, Sendable {
-    /// `/Users/me/Codes/RightHand`
     case fullPath
-    /// `~/Codes/RightHand`
     case tildePath
-    /// `notes.md`
     case name
-    /// `notes`
     case nameWithoutExtension
-    /// 所在文件夹的完整路径
     case parentPath
-    /// `'/Users/me/My Files/a.txt'`，可以直接粘贴到终端
     case shellEscaped
-    /// `file:///Users/me/Codes/RightHand/`
     case fileURL
-    /// 从 Git 仓库根目录或指定文件夹算起。
     case relativePath
 
     public var title: String {
@@ -35,7 +26,6 @@ public enum PathFormat: String, CaseIterable, Codable, Sendable {
 }
 
 public enum PathFormatter {
-    /// 按指定格式把多个路径拼成一段文本，多选时默认每行一个。
     public static func string(
         for urls: [URL],
         format: PathFormat,
@@ -47,9 +37,6 @@ public enum PathFormatter {
             .joined(separator: separator)
     }
 
-    /// 文件 URL 对应的路径，去掉文件夹末尾的 `/`（根目录除外）。
-    ///
-    /// 访达返回的文件夹 URL 末尾带 `/`，直接取路径会得到 `/Users/a/`，复制给用户时不好看。
     public static func path(of url: URL) -> String {
         var path = url.standardizedFileURL.path(percentEncoded: false)
         while path.count > 1, path.hasSuffix("/") {
@@ -85,9 +72,6 @@ public enum PathFormatter {
 }
 
 public enum RealUser {
-    /// 当前用户真正的主目录。
-    ///
-    /// 沙盒里的 `NSHomeDirectory()` 返回的是容器目录（`~/Library/Containers/…`），不能用来缩写路径。
     public static var homeDirectory: String {
         if let entry = getpwuid(getuid()), let directory = entry.pointee.pw_dir {
             return String(cString: directory)

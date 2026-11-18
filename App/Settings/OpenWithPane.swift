@@ -29,7 +29,6 @@ struct OpenWithPane: View {
 
 private struct AppChoiceRow: View {
     let title: String
-    /// 弹出按钮的辅助功能标题，也是「其他…」面板的标题。
     let chooserTitle: String
     let catalog: [AppChoice]
     let selection: AppChoice
@@ -107,7 +106,6 @@ private struct AppChoiceRow: View {
     }
 }
 
-/// 菜单中的内联 Picker 保留系统的选中标记，外层按钮显示当前 App。
 private struct AppChoicePopup: View {
     let title: String
     let choices: [AppChoice]

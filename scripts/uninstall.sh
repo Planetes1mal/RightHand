@@ -1,5 +1,4 @@
 #!/bin/zsh
-# 卸载开发版：注销后台服务、取消登记访达扩展、删除 ~/Applications/RightHand.app。
 set -euo pipefail
 
 installed_app="$HOME/Applications/RightHand.app"

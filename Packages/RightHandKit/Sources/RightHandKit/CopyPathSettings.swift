@@ -1,6 +1,5 @@
 import Foundation
 
-/// 内置和自定义复制格式共用的标识。JSON 沿用内置格式的 rawValue。
 public enum CopyFormat: RawRepresentable, Codable, Hashable, Sendable {
     case builtIn(PathFormat)
     case custom(String)

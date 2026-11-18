@@ -1,5 +1,4 @@
 public extension MenuEditing {
-    /// 单行拖动。落点是可见列表中的插入位置，和 List.onMove 的 destination 一致。
     static func dragging(
         _ items: [MenuItemConfig],
         visibleRows: [MenuPosition],
@@ -17,7 +16,6 @@ public extension MenuEditing {
         var result = items
 
         if let child = source.child {
-            // 只数本组的子项；落点在组外时，自然落在本组开头或结尾。
             let precedingCount = precedingRows.filter { $0.topLevel == source.topLevel && $0.child != nil }.count
             var children = result[source.topLevel].children
             let moved = children.remove(at: child)
@@ -31,7 +29,6 @@ public extension MenuEditing {
             )
         }
 
-        // 一级项整体移动；展开的子项不占一级位置，也不会接收被拖入的项。
         let precedingCount = precedingRows.filter { $0.child == nil }.count
         let moved = result.remove(at: source.topLevel)
         let insertion = min(result.count, precedingCount - (source.topLevel < precedingCount ? 1 : 0))

@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import RightHandKit
 
-/// UUID 属于界面节点，移动和保存时随节点保留；配置不保存这些 UUID。
 struct MenuEditorNode: Identifiable {
     let id: UUID
     let emptyRowID: UUID
@@ -75,7 +74,6 @@ final class MenuEditorState {
 
     func synchronize(using config: RightHandConfig) {
         let saved = scene.map { config.menu.items(for: $0) } ?? config.menu.items
-        // 自己刚保存的内容完全相同时，不重建节点或输入框。
         guard items != saved else { return }
         nodes = saved.map { MenuEditorNode(item: $0) }
         cachedTrees[cacheKey] = nodes
@@ -100,7 +98,6 @@ final class MenuEditorState {
         position(for: id).flatMap { MenuEditing.itemInfo(at: $0, in: items, using: config, scene: scene) }
     }
 
-    /// 选中预览里点到的菜单项；它在分组里时先展开分组。找不到时不改选中。
     @discardableResult func select(_ target: MenuPreviewTarget) -> UUID? {
         func matches(_ item: MenuItemConfig) -> Bool {
             switch target {
@@ -177,8 +174,6 @@ final class MenuEditorState {
         }
         guard movingNodes.count == group.children.count else { return false }
 
-        // 先按 UUID 从原位置取走动作，再按纯函数给出的最终位置放入新组。
-        // 原分组与分隔线保持原节点，空分组也保留。
         for node in movingNodes {
             if let source = position(for: node.id) { _ = takeNode(at: source) }
         }
@@ -224,7 +219,6 @@ final class MenuEditorState {
         let rows = visibleRows
         let positions = rows.compactMap(\.position)
         guard let sourceIndex = positions.firstIndex(of: source) else { return false }
-        // 空组提示行不是菜单项，不参与 T4 的可见行落点计数。
         let itemDestination = rows.prefix(max(0, min(destination, rows.count))).filter { !$0.isEmptyHint }.count
         let original = items
         let result = MenuEditing.dragging(original, visibleRows: positions, sourceIndex: sourceIndex, destination: itemDestination)
@@ -262,7 +256,6 @@ final class MenuEditorState {
     }
 
     private func finish(_ result: MenuEditResult, original: [MenuItemConfig]) -> Bool {
-        // 结构已按纯函数给出的最终位置调整；这里只更新值，原节点 UUID 不变。
         for index in nodes.indices {
             nodes[index].value = result.items[index]
             for child in nodes[index].children.indices {

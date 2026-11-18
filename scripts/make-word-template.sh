@@ -1,5 +1,4 @@
 #!/bin/zsh
-# 从内置 XML 生成空白 Word 文档，避免旧压缩包里残留文件。
 set -euo pipefail
 cd "${0:A:h}/templates/word"
 mkdir -p ../../../Agent/Templates

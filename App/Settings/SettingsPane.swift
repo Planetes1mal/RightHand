@@ -39,7 +39,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
 }
 
-/// 侧边栏当前选中的窗格。窗口控制器改它，侧边栏跟着变。
 @Observable
 final class SettingsNavigation {
     var pane: SettingsPane
@@ -48,7 +47,6 @@ final class SettingsNavigation {
 }
 
 extension AppModel {
-    /// 右键菜单出不来，或者已经启用的快捷键用不了。侧边栏据此在「高级」上给出提醒。
     var needsAttention: Bool {
         if !extensionEnabled || agentStatus != .enabled { return true }
         guard let agentRuntime else { return false }
@@ -95,7 +93,6 @@ struct SettingsSidebar: View {
     }
 }
 
-/// 每个窗格只在创建时建立一次宿主，保存配置不会重建输入框。
 struct SettingsPaneContent: View {
     let pane: SettingsPane
     let showAdvanced: () -> Void

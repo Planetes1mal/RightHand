@@ -1,6 +1,5 @@
 import Foundation
 
-/// 文件系统查询集中注入，示例和测试无需访问真实目录。
 public struct CopyFileSystem: Sendable {
     public var exists: @Sendable (URL) -> Bool
     public var isDirectory: @Sendable (URL) -> Bool
@@ -57,7 +56,6 @@ public enum CopyFormattingError: Error, LocalizedError, Equatable {
     }
 }
 
-/// 所有复制和设置示例共用的入口；整体成功后调用端才可以改剪贴板。
 public enum CopyFormatter {
     public static func format(
         for urls: [URL],
@@ -149,7 +147,6 @@ public enum CopyFormatter {
         var cursor = template.startIndex
         var relative: CopyFormattingResult?
 
-        // 只扫描模板本身，插入的文件名或路径不再作为模板展开。
         while let opening = template[cursor...].firstIndex(of: "{"),
               let closing = template[template.index(after: opening)...].firstIndex(of: "}") {
             text.append(contentsOf: template[cursor..<opening])

@@ -1,4 +1,3 @@
-/// 菜单配置使用的四个场景。侧边栏和工具栏复用相应场景。
 public enum MenuScene: String, CaseIterable, Sendable {
     case file, folder, multiple, container
 
@@ -17,7 +16,6 @@ public enum MenuScene: String, CaseIterable, Sendable {
         }
     }
 
-    /// 预览使用的代表性选择。
     public var selection: MenuSelection {
         switch self {
         case .file: MenuSelection(context: .items, itemKinds: [.file])

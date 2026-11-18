@@ -13,10 +13,8 @@ final class SettingsWindowController: NSWindowController {
     init(model: AppModel) {
         self.model = model
         let split = SettingsSplitViewController(model: model)
-        // 便利初始化会把窗口标题绑定到内容控制器，随选中的窗格标题变化。
         let window = NSWindow(contentViewController: split)
         window.styleMask = [.titled, .closable, .fullSizeContentView]
-        // 侧边栏通到窗口顶部；工具栏只用来放标题，标题跟在侧边栏右边。
         let toolbarDelegate = SettingsToolbarDelegate()
         let toolbar = NSToolbar(identifier: "RightHandSettings")
         toolbar.delegate = toolbarDelegate
@@ -27,7 +25,6 @@ final class SettingsWindowController: NSWindowController {
         window.titleVisibility = .visible
         window.isReleasedWhenClosed = false
         window.setContentSize(SettingsSplitViewController.contentSize)
-        // 记住上次的位置；第一次打开时居中。
         let restoredPosition = window.setFrameUsingName(Self.frameName)
         if restoredPosition {
             let topLeft = NSPoint(x: window.frame.minX, y: window.frame.maxY)
@@ -40,11 +37,8 @@ final class SettingsWindowController: NSWindowController {
         self.toolbarDelegate = toolbarDelegate
         self.restoredPosition = restoredPosition
         super.init(window: window)
-        // 内容延伸到标题栏下面，窗口要加上标题栏的高度，窗格才是完整的大小。
-        // 标题栏高度要等工具栏装好才知道，所以跟着 contentLayoutRect 调整。
         let keepsPosition = restoredPosition
         layoutObservation = window.observe(\.contentLayoutRect, options: [.initial]) { window, _ in
-            // 通知可能在布局过程中发出，等这一轮布局结束再改窗口大小。
             Task { @MainActor in Self.fitToPane(window, keepsPosition: keepsPosition) }
         }
         NotificationCenter.default.addObserver(
@@ -68,7 +62,6 @@ final class SettingsWindowController: NSWindowController {
         let height = size.height + titlebarHeight
         guard abs(window.frame.height - height) > 0.5 else { return }
         let topLeft = NSPoint(x: window.frame.minX, y: window.frame.maxY)
-        // 窗口大小跟随内容控制器的 preferredContentSize，改这里两边才一致。
         window.contentViewController?.preferredContentSize = NSSize(width: size.width, height: height)
         window.setContentSize(NSSize(width: size.width, height: height))
         if window.isVisible || keepsPosition { window.setFrameTopLeftPoint(topLeft) } else { window.center() }
@@ -86,7 +79,6 @@ final class SettingsWindowController: NSWindowController {
     }
 
     @objc private func sheetDidEnd(_ notification: Notification) {
-        // 保存失败可能发生在确认提醒框关闭前，等原来的 sheet 结束后再显示错误。
         Task { @MainActor [weak self] in
             self?.presentErrorIfNeeded()
         }
@@ -116,7 +108,6 @@ private final class SettingsToolbarDelegate: NSObject, NSToolbarDelegate {
     }
 }
 
-/// 左边是窗格列表，右边是当前窗格。
 private final class SettingsSplitViewController: NSSplitViewController {
     static let contentSize = NSSize(width: SettingsLayout.sidebarWidth + SettingsLayout.width,
                                     height: SettingsLayout.height)
@@ -154,7 +145,6 @@ private final class SettingsSplitViewController: NSSplitViewController {
         observeLanguage()
     }
 
-    /// 窗口标题取的是当时那门语言的窗格标题；语言变了要重新取一次。
     private func observeLanguage() {
         withObservationTracking {
             _ = model.config.language
@@ -180,8 +170,6 @@ private final class SettingsSplitViewController: NSSplitViewController {
     }
 }
 
-/// 每个窗格只建立一次宿主，切换时只换视图：窗格里的选中和展开状态都留着，保存配置也不会重建输入框。
-/// 只有换语言时例外：`LanguageRoot` 会把整棵树重建一遍。
 private final class SettingsContentViewController: NSViewController {
     var showAdvanced: () -> Void = {}
     private let model: AppModel

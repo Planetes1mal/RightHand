@@ -1,12 +1,7 @@
 import Foundation
 
-/// 通过 AppleScript 问访达：当前选中了哪些项目、当前在哪个文件夹。
-///
-/// 第一次调用时，系统会询问是否允许右手控制访达。
-/// NSAppleScript 只能在主线程上用。
 enum FinderBridge {
     struct Snapshot {
-        /// 当前文件夹：最前面的访达窗口所在的位置，没有窗口时是桌面
         var targetPath: String?
         var selectedPaths: [String]
     }
@@ -39,7 +34,6 @@ enum FinderBridge {
         end timeout
         """
 
-    /// 没有权限时 AppleScript 返回的错误码（errAEEventNotPermitted）
     private static let notPermittedError = -1743
 
     static func snapshot() throws(BridgeError) -> Snapshot {
@@ -56,7 +50,6 @@ enum FinderBridge {
             throw .scriptFailed(message)
         }
 
-        // 返回值是 {当前文件夹, {选中项目…}}，AppleScript 列表下标从 1 开始
         let targetPath = result.atIndex(1)?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         var selectedPaths: [String] = []
         if let list = result.atIndex(2), list.numberOfItems > 0 {

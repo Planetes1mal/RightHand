@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import RightHandKit
 
-/// 把语言固定在测试自己的任务里。这台机器的首选语言不一定是中文，
-/// 而大部分测试断言的是中文标题，所以每个测试套件都挂上 `.language(.simplifiedChinese)`。
 struct LanguageTrait: SuiteTrait, TestTrait, TestScoping {
     let language: AppLanguage
     var isRecursive: Bool { true }

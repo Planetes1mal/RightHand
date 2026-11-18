@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// 用原生输入框取得实际的编辑时机，保留中文输入法和系统文本编辑行为。
 struct NewItemNameField: NSViewRepresentable {
     @Binding var text: String
     let initialSelection: NSRange
@@ -21,7 +20,6 @@ struct NewItemNameField: NSViewRepresentable {
 
     func updateNSView(_ field: FilenameTextField, context: Context) {
         context.coordinator.parent = self
-        // 输入法组合文字期间，不能用绑定值覆盖正在编辑的内容。
         if field.currentEditor() == nil, field.stringValue != text {
             field.stringValue = text
         }
@@ -38,7 +36,6 @@ struct NewItemNameField: NSViewRepresentable {
 
         func controlTextDidBeginEditing(_ notification: Notification) {
             guard let field = notification.object as? FilenameTextField else { return }
-            // selectText 会在开始编辑后全选文字，等这次事件完成再设置基本名选区。
             DispatchQueue.main.async { [weak field] in
                 field?.selectInitialNameIfNeeded()
             }
@@ -51,7 +48,6 @@ struct NewItemNameField: NSViewRepresentable {
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
             guard commandSelector == #selector(NSResponder.insertNewline(_:)) else { return false }
-            // 有组合文字时，回车先交给输入法确认候选。
             guard !textView.hasMarkedText() else { return false }
             parent.onSubmit()
             return true
@@ -78,7 +74,6 @@ final class FilenameTextField: NSTextField {
     }
 
     private func focusWhenMounted() {
-        // 等窗口的 key 事件和视图挂载完成；不依赖固定延时或 SwiftUI 的 task 顺序。
         DispatchQueue.main.async { [weak self] in
             guard let self, !hasSelectedInitialName, let window, window.isKeyWindow else { return }
             selectText(nil)

@@ -28,7 +28,6 @@ public struct MenuConfig: Codable, Sendable, Equatable {
         MenuItemConfig(kind: .group(.more)),
     ])
 
-    /// 旧配置首次升级时只补入归档动作，保留用户的分组、顺序和开关。
     public func addingFileTransfers() -> MenuConfig {
         func adding(to original: [MenuItemConfig]) -> [MenuItemConfig] {
             guard !original.isEmpty else { return original }
@@ -78,7 +77,6 @@ public struct MenuConfig: Codable, Sendable, Equatable {
         }
     }
 
-    /// 每份菜单独立整理，动作按一级项及其子项的出现顺序保留第一次。
     private static func normalized(_ items: [MenuItemConfig]) -> [MenuItemConfig] {
         var actions: Set<MenuAction> = []
         var groups: Set<MenuGroup> = []
@@ -145,7 +143,6 @@ public struct MenuItemConfig: Codable, Sendable, Equatable {
             self.children = []
         case .group(let group):
             self.enabled = true
-            // 第二轮的分组没有 items；停用的分组迁移成所有默认动作停用。
             self.children = children ?? group.actions.map { MenuItemConfig(kind: .action($0), enabled: enabled) }
             self.children.removeAll { $0.isGroup }
         case .customGroup:
@@ -244,7 +241,6 @@ public struct MenuItemConfig: Codable, Sendable, Equatable {
     }
 }
 
-/// 不认识的项只影响该项，不影响其余菜单内容。
 private struct FailableDecodable<Value: Decodable>: Decodable {
     let value: Value?
 

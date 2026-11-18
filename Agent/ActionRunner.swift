@@ -2,11 +2,9 @@ import AppKit
 import OSLog
 import RightHandKit
 
-/// 执行菜单动作，供访达扩展的 XPC 请求和快捷键菜单共用。
 nonisolated enum ActionRunner {
     private static let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")
     static let configCache = ConfigCache(logger: Logger(subsystem: SharedConstants.appBundleID, category: "Config"))
-    /// 执行动作，失败时发通知告诉用户。访达扩展和快捷键菜单都走这里。
     static func runReportingFailures(_ request: AgentRequest, completion: @escaping @Sendable (AgentResponse) -> Void) {
         run(request) { response in
             if !response.ok {
@@ -33,7 +31,6 @@ nonisolated enum ActionRunner {
             DispatchQueue.main.async {
                 TransferController.shared.start(request, operation: operation)
             }
-            // 接收任务即回复；目录选择、重名处理及完成结果由归档界面负责。
             completion(.success)
 
         case .openInTerminal:
@@ -87,7 +84,6 @@ nonisolated enum ActionRunner {
         DispatchQueue.main.async {
             NewItemController.shared.present(in: directory, kind: kind)
         }
-        // 立即回复，不等待用户完成命名或授权。
         completion(.success)
     }
 
@@ -120,7 +116,6 @@ nonisolated enum ActionRunner {
         }
     }
 
-    /// 在终端里打开的文件夹：选中的是文件夹就用它本身，是文件就用它所在的文件夹。
     private static func workingDirectory(for request: AgentRequest) -> URL? {
         guard let path = request.subjectPaths.first else { return nil }
         var isDirectory: ObjCBool = false

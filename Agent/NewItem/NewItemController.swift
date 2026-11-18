@@ -4,7 +4,6 @@ import OSLog
 import RightHandKit
 import SwiftUI
 
-/// 主线程上的新建流程。用户输入名称期间不占用 XPC 回复。
 @Observable
 final class NewItemController: NSObject {
     static let shared = NewItemController()
@@ -48,7 +47,6 @@ final class NewItemController: NSObject {
         panel.onCancel = { [weak self] in self?.cancel() }
         panel.contentView = NSHostingView(rootView: NewItemView(controller: self, kind: kind).pinnedLanguage())
         self.panel = panel
-        // 鼠标所在屏幕可能不是主屏幕，按该屏幕的可见区域居中。
         let mouse = NSEvent.mouseLocation
         if let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main {
             let frame = screen.visibleFrame
@@ -64,7 +62,6 @@ final class NewItemController: NSObject {
     }
 
     func create() {
-        // 再读一次目录，避免命名窗口打开后其他进程创建了同名项目。
         validate()
         guard validationMessage == nil, let finalName, let directory else { return }
         let destination = directory.appending(path: finalName)
@@ -136,7 +133,6 @@ final class NewItemController: NSObject {
     }
 
     private static func isPermissionError(_ error: NSError) -> Bool {
-        // 列举已有名称可能先于创建失败，也需要给出文件夹授权指引。
         if error.domain == NSCocoaErrorDomain && (error.code == NSFileWriteNoPermissionError || error.code == NSFileReadNoPermissionError) {
             return true
         }

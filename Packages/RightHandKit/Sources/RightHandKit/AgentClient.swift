@@ -10,14 +10,9 @@ public enum AgentClientError: LocalizedError {
     }
 }
 
-/// 连接后台服务的 XPC 客户端，访达扩展和设置 App 共用。
-///
-/// 连接按需建立，失效后下次调用时自动重建。后台服务由 launchd 托管，
-/// 没在运行时，第一次连接会让 launchd 把它拉起来。
 public final class AgentClient: @unchecked Sendable {
     private let serviceName: String
     private let lock = NSLock()
-    // 受 lock 保护
     private var connection: NSXPCConnection?
 
     public init(serviceName: String = SharedConstants.agentMachServiceName) {
@@ -28,7 +23,6 @@ public final class AgentClient: @unchecked Sendable {
         connection?.invalidate()
     }
 
-    // MARK: - 回调接口
 
     public func ping(completion: @escaping @Sendable (Result<String, any Error>) -> Void) {
         guard let proxy = proxy(onError: { completion(.failure($0)) }) else { return }
@@ -52,7 +46,6 @@ public final class AgentClient: @unchecked Sendable {
         }
     }
 
-    // MARK: - async 接口
 
     public func ping() async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
@@ -70,7 +63,6 @@ public final class AgentClient: @unchecked Sendable {
         try await perform(AgentRequest(command: command))
     }
 
-    // MARK: - 连接管理
 
     private func proxy(onError: @escaping @Sendable (any Error) -> Void) -> AgentXPCProtocol? {
         let proxy = currentConnection().remoteObjectProxyWithErrorHandler(onError)

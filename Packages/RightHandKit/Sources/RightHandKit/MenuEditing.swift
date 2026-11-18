@@ -1,6 +1,5 @@
 import Foundation
 
-/// 菜单只支持一级项和一层子项，位置随一次编辑的结果一起返回。
 public struct MenuPosition: Hashable, Sendable {
     public var topLevel: Int
     public var child: Int?
@@ -67,7 +66,6 @@ public struct MenuItemInfo: Sendable, Equatable {
     public var sceneWarning: String?
 }
 
-/// 设置界面只保存这些纯函数的结果，不另写菜单编辑规则。
 public enum MenuEditing {
     public static func item(at position: MenuPosition, in items: [MenuItemConfig]) -> MenuItemConfig? {
         guard items.indices.contains(position.topLevel) else { return nil }
@@ -161,7 +159,6 @@ public enum MenuEditing {
         case .separator:
             added = MenuItemConfig(kind: .separator)
         case .customGroup:
-            // 新建分组需要名称及要移入的动作，由专门的操作处理。
             return unchanged(items, selection: selection)
         }
 
@@ -289,7 +286,6 @@ public enum MenuEditing {
         let locationTitle = locationTitle(at: position, in: items, using: config)
         let location: MenuLocation = position.child.flatMap { _ in items[position.topLevel].groupID }.map { .group(id: $0) } ?? .topLevel
         let place = position.child == nil ? localized("在一级菜单里") : localized("在「\(locationTitle)」里")
-        // 说明由几段并列的短语组成，段与段之间的标点也跟着语言走。
         let comma = localized("，")
         let copyFormat: Bool
         let detail: String

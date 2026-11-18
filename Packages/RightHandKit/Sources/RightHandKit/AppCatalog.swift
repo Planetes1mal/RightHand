@@ -1,7 +1,4 @@
-/// 候选 App 的纯数据；是否安装由设置 App 通过 NSWorkspace 判断。
 public enum AppCatalog {
-    // 终端、VS Code、Xcode、Typora 的 Bundle ID 已在本机核对。
-    // 其余来自公开资料，本机未安装，尚未实机验证。
     public static let terminals: [AppChoice] = [
         OpenWithSettings.defaultTerminal,
         AppChoice(bundleID: "com.googlecode.iterm2", name: "iTerm2"),

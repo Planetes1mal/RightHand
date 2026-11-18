@@ -1,12 +1,8 @@
 import Foundation
 
-/// 右键、工具栏和快捷键菜单共用的内容。
 public indirect enum MenuEntry: Sendable, Equatable {
-    /// symbol 为空字符串表示没有图标。
     case action(MenuAction, title: String, symbol: String)
-    /// nil 路径表示选择新的目标文件夹，选中对象仍来自菜单打开时的快照。
     case destination(TransferOperation, path: String?, title: String, symbol: String)
-    /// 内置分组的 id 为 rawValue，自建分组的 id 为配置里的标识。
     case submenu(id: String, title: String, symbol: String, entries: [MenuEntry])
     case separator
 }
@@ -49,7 +45,6 @@ public enum MenuLayout {
                     entries.append(.submenu(id: id, title: item.title(using: config), symbol: item.resolvedSymbol, entries: children))
                 }
             case .separator:
-                // 同时清掉开头和连续的分隔线。
                 if let last = entries.last, last != .separator { entries.append(.separator) }
             }
         }
@@ -64,7 +59,6 @@ public enum MenuLayout {
         let names = paths.map { URL(filePath: $0).lastPathComponent }
         func entry(_ path: String, symbol: String) -> MenuEntry {
             let name = URL(filePath: path).lastPathComponent
-            // 同名目标必须在点击前能区分，不仅依靠悬停提示。
             let title = names.filter { $0 == name }.count > 1 || name.isEmpty
                 ? (path as NSString).abbreviatingWithTildeInPath : name
             return .destination(operation, path: path, title: title, symbol: symbol)

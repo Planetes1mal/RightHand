@@ -2,20 +2,16 @@ import AppKit
 import RightHandKit
 import SwiftUI
 
-/// 预览里被点到的菜单项。
 enum MenuPreviewTarget {
     case action(MenuAction)
-    /// 内置分组、自建分组，或带子菜单的动作（移动到、复制到）的 ID。
     case group(String)
 }
 
-/// 只绘制 MenuLayout 的结果，不在预览里另写可见性规则。
 struct MenuPreview: View {
     let config: RightHandConfig
     let scene: MenuScene?
     let selection: MenuPosition?
     let items: [MenuItemConfig]
-    /// 点预览里的一项，在左边列表里选中它。
     var onSelect: (MenuPreviewTarget) -> Void = { _ in }
     @State private var commonPreviewScene = MenuScene.file
     @Environment(\.colorScheme) private var colorScheme
@@ -41,7 +37,6 @@ struct MenuPreview: View {
                     let mainWidth = menuWidth(entries, minimum: 188)
                     let childWidth = group.map { menuWidth($0.children, minimum: 168) } ?? 0
                     let childHeight = group.map { menuHeight($0.children) } ?? 0
-                    // 访达自带的两行加一条分隔线之后，才是右手的菜单项。
                     let headerHeight = Self.rowHeight * 2 + Self.separatorHeight
                     let groupY = group.map { headerHeight + offset(of: $0.index, in: entries) } ?? 0
                     let childY = max(0, min(groupY, geometry.size.height - childHeight - 40))
@@ -86,7 +81,6 @@ struct MenuPreview: View {
                 }
                 .labelsHidden()
                 .controlSize(.small)
-                // 场景名在别的语言里更长：分段放不下时改用下拉。
                 ViewThatFits(in: .horizontal) {
                     picker.pickerStyle(.segmented).fixedSize()
                     picker.pickerStyle(.menu).fixedSize()
@@ -102,7 +96,6 @@ struct MenuPreview: View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             if finderHeader {
-                // 访达自己的菜单项，只为交代右手的菜单项出现在哪里。
                 Group {
                     Text(effectiveScene == .container ? "新建文件夹" : "打开")
                     Text(effectiveScene == .container ? "显示查看选项" : "显示简介")
@@ -187,7 +180,6 @@ struct MenuPreview: View {
         guard let groupID else { return nil }
         for (index, entry) in entries.enumerated() {
             if case .submenu(let id, _, _, let children) = entry, id == groupID {
-                // 子项在该场景下消失时，父组也不因这次选择而高亮。
                 if selection.child != nil {
                     guard let action = selectedAction, children.contains(where: {
                         if case .action(let candidate, _, _) = $0 { return candidate == action }
@@ -212,7 +204,6 @@ struct MenuPreview: View {
             case .submenu(_, let value, let icon, _): (title, symbol, extra) = (value, icon, 18)
             case .separator: return 0
             }
-            // 左右留白、行内边距，加上图标列和分组箭头的宽度。
             return (title as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13)]).width
                 + (symbol.isEmpty ? 0 : 22) + 2 * (Self.menuPadding + 9) + 8 + extra
         }

@@ -323,7 +323,6 @@ struct FileTransferTests {
         #expect(result.moved.map(\.source) == [first, second, third])
         #expect(result.moved.map(\.target.lastPathComponent) == ["a.txt", "b.txt", "c.txt"])
 
-        // 原位置又出现了同名文件、原文件夹被删掉：这两项不能动。
         try fixture.file("source/b.txt", text: "newer")
         try FileManager.default.removeItem(at: fixture.url("gone"))
         let undone = FileTransferEngine.undoMove(result.moved)

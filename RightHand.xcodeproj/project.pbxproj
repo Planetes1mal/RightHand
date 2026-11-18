@@ -6,254 +6,235 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		7A0000000000000000000050 /* RightHandKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000071 /* RightHandKit */; };
-		7A0000000000000000000051 /* RightHandKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000072 /* RightHandKit */; };
-		7A0000000000000000000052 /* RightHandKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7A0000000000000000000073 /* RightHandKit */; };
-		7A0000000000000000000053 /* RightHandFinder.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A0000000000000000000011 /* RightHandFinder.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		7A0000000000000000000054 /* RightHandAgent.app in Embed Agent */ = {isa = PBXBuildFile; fileRef = 7A0000000000000000000012 /* RightHandAgent.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-/* End PBXBuildFile section */
+		7A0000000000000000000050 = {isa = PBXBuildFile; productRef = 7A0000000000000000000071; };
+		7A0000000000000000000051 = {isa = PBXBuildFile; productRef = 7A0000000000000000000072; };
+		7A0000000000000000000052 = {isa = PBXBuildFile; productRef = 7A0000000000000000000073; };
+		7A0000000000000000000053 = {isa = PBXBuildFile; fileRef = 7A0000000000000000000011; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7A0000000000000000000054 = {isa = PBXBuildFile; fileRef = 7A0000000000000000000012; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 
-/* Begin PBXContainerItemProxy section */
-		7A0000000000000000000060 /* PBXContainerItemProxy */ = {
+		7A0000000000000000000060 = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7A0000000000000000000001 /* Project object */;
+			containerPortal = 7A0000000000000000000001;
 			proxyType = 1;
 			remoteGlobalIDString = 7A0000000000000000000031;
 			remoteInfo = RightHandFinder;
 		};
-		7A0000000000000000000061 /* PBXContainerItemProxy */ = {
+		7A0000000000000000000061 = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7A0000000000000000000001 /* Project object */;
+			containerPortal = 7A0000000000000000000001;
 			proxyType = 1;
 			remoteGlobalIDString = 7A0000000000000000000032;
 			remoteInfo = RightHandAgent;
 		};
-/* End PBXContainerItemProxy section */
 
-/* Begin PBXCopyFilesBuildPhase section */
-		7A0000000000000000000043 /* Embed Foundation Extensions */ = {
+		7A0000000000000000000043 = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				7A0000000000000000000053 /* RightHandFinder.appex in Embed Foundation Extensions */,
+				7A0000000000000000000053,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A0000000000000000000044 /* Embed Agent */ = {
+		7A0000000000000000000044 = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = Contents/Library/LoginItems;
 			dstSubfolderSpec = 1;
 			files = (
-				7A0000000000000000000054 /* RightHandAgent.app in Embed Agent */,
+				7A0000000000000000000054,
 			);
 			name = "Embed Agent";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXCopyFilesBuildPhase section */
 
-/* Begin PBXFileReference section */
-		7A0000000000000000000006 /* RightHandKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = RightHandKit; path = Packages/RightHandKit; sourceTree = "<group>"; };
-		7A0000000000000000000005 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
-		7A0000000000000000000010 /* RightHand.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightHand.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A0000000000000000000011 /* RightHandFinder.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RightHandFinder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A0000000000000000000012 /* RightHandAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightHandAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
-/* End PBXFileReference section */
+		7A0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = wrapper; name = RightHandKit; path = Packages/RightHandKit; sourceTree = "<group>"; };
+		7A0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		7A0000000000000000000010 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightHand.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000011 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RightHandFinder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000012 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightHandAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		7A0000000000000000000023 /* Exceptions for "App" folder in "RightHand" target */ = {
+		7A0000000000000000000023 = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 7A0000000000000000000030 /* RightHand */;
+			target = 7A0000000000000000000030;
 		};
-		7A0000000000000000000024 /* Exceptions for "FinderExtension" folder in "RightHandFinder" target */ = {
+		7A0000000000000000000024 = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 7A0000000000000000000031 /* RightHandFinder */;
+			target = 7A0000000000000000000031;
 		};
-		7A0000000000000000000025 /* Exceptions for "Agent" folder in "RightHandAgent" target */ = {
+		7A0000000000000000000025 = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 7A0000000000000000000032 /* RightHandAgent */;
+			target = 7A0000000000000000000032;
 		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		7A0000000000000000000020 /* App */ = {
+		7A0000000000000000000020 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				7A0000000000000000000023 /* Exceptions for "App" folder in "RightHand" target */,
+				7A0000000000000000000023,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
-		7A0000000000000000000021 /* FinderExtension */ = {
+		7A0000000000000000000021 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				7A0000000000000000000024 /* Exceptions for "FinderExtension" folder in "RightHandFinder" target */,
+				7A0000000000000000000024,
 			);
 			path = FinderExtension;
 			sourceTree = "<group>";
 		};
-		7A0000000000000000000022 /* Agent */ = {
+		7A0000000000000000000022 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				7A0000000000000000000025 /* Exceptions for "Agent" folder in "RightHandAgent" target */,
+				7A0000000000000000000025,
 			);
 			path = Agent;
 			sourceTree = "<group>";
 		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
-/* Begin PBXFrameworksBuildPhase section */
-		7A0000000000000000000041 /* Frameworks */ = {
+		7A0000000000000000000041 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7A0000000000000000000050 /* RightHandKit in Frameworks */,
+				7A0000000000000000000050,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A0000000000000000000047 /* Frameworks */ = {
+		7A0000000000000000000047 = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7A0000000000000000000051 /* RightHandKit in Frameworks */,
+				7A0000000000000000000051,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A000000000000000000004A /* Frameworks */ = {
+		7A000000000000000000004A = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7A0000000000000000000052 /* RightHandKit in Frameworks */,
+				7A0000000000000000000052,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXFrameworksBuildPhase section */
 
-/* Begin PBXGroup section */
 		7A0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000020 /* App */,
-				7A0000000000000000000021 /* FinderExtension */,
-				7A0000000000000000000022 /* Agent */,
-				7A0000000000000000000006 /* RightHandKit */,
-				7A0000000000000000000004 /* Config */,
-				7A0000000000000000000003 /* Products */,
+				7A0000000000000000000020,
+				7A0000000000000000000021,
+				7A0000000000000000000022,
+				7A0000000000000000000006,
+				7A0000000000000000000004,
+				7A0000000000000000000003,
 			);
 			sourceTree = "<group>";
 		};
-		7A0000000000000000000003 /* Products */ = {
+		7A0000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000010 /* RightHand.app */,
-				7A0000000000000000000011 /* RightHandFinder.appex */,
-				7A0000000000000000000012 /* RightHandAgent.app */,
+				7A0000000000000000000010,
+				7A0000000000000000000011,
+				7A0000000000000000000012,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		7A0000000000000000000004 /* Config */ = {
+		7A0000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000005 /* Base.xcconfig */,
+				7A0000000000000000000005,
 			);
 			path = Config;
 			sourceTree = "<group>";
 		};
-/* End PBXGroup section */
 
-/* Begin PBXNativeTarget section */
-		7A0000000000000000000030 /* RightHand */ = {
+		7A0000000000000000000030 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A0000000000000000000081 /* Build configuration list for PBXNativeTarget "RightHand" */;
+			buildConfigurationList = 7A0000000000000000000081;
 			buildPhases = (
-				7A0000000000000000000040 /* Sources */,
-				7A0000000000000000000041 /* Frameworks */,
-				7A0000000000000000000042 /* Resources */,
-				7A0000000000000000000043 /* Embed Foundation Extensions */,
-				7A0000000000000000000044 /* Embed Agent */,
-				7A0000000000000000000045 /* Generate LaunchAgent plist */,
+				7A0000000000000000000040,
+				7A0000000000000000000041,
+				7A0000000000000000000042,
+				7A0000000000000000000043,
+				7A0000000000000000000044,
+				7A0000000000000000000045,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				7A0000000000000000000062 /* PBXTargetDependency */,
-				7A0000000000000000000063 /* PBXTargetDependency */,
+				7A0000000000000000000062,
+				7A0000000000000000000063,
 			);
 			fileSystemSynchronizedGroups = (
-				7A0000000000000000000020 /* App */,
+				7A0000000000000000000020,
 			);
 			name = RightHand;
 			packageProductDependencies = (
-				7A0000000000000000000071 /* RightHandKit */,
+				7A0000000000000000000071,
 			);
 			productName = RightHand;
-			productReference = 7A0000000000000000000010 /* RightHand.app */;
+			productReference = 7A0000000000000000000010;
 			productType = "com.apple.product-type.application";
 		};
-		7A0000000000000000000031 /* RightHandFinder */ = {
+		7A0000000000000000000031 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A0000000000000000000082 /* Build configuration list for PBXNativeTarget "RightHandFinder" */;
+			buildConfigurationList = 7A0000000000000000000082;
 			buildPhases = (
-				7A0000000000000000000046 /* Sources */,
-				7A0000000000000000000047 /* Frameworks */,
-				7A0000000000000000000048 /* Resources */,
+				7A0000000000000000000046,
+				7A0000000000000000000047,
+				7A0000000000000000000048,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				7A0000000000000000000021 /* FinderExtension */,
+				7A0000000000000000000021,
 			);
 			name = RightHandFinder;
 			packageProductDependencies = (
-				7A0000000000000000000072 /* RightHandKit */,
+				7A0000000000000000000072,
 			);
 			productName = RightHandFinder;
-			productReference = 7A0000000000000000000011 /* RightHandFinder.appex */;
+			productReference = 7A0000000000000000000011;
 			productType = "com.apple.product-type.app-extension";
 		};
-		7A0000000000000000000032 /* RightHandAgent */ = {
+		7A0000000000000000000032 = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A0000000000000000000083 /* Build configuration list for PBXNativeTarget "RightHandAgent" */;
+			buildConfigurationList = 7A0000000000000000000083;
 			buildPhases = (
-				7A0000000000000000000049 /* Sources */,
-				7A000000000000000000004A /* Frameworks */,
-				7A000000000000000000004B /* Resources */,
+				7A0000000000000000000049,
+				7A000000000000000000004A,
+				7A000000000000000000004B,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				7A0000000000000000000022 /* Agent */,
+				7A0000000000000000000022,
 			);
 			name = RightHandAgent;
 			packageProductDependencies = (
-				7A0000000000000000000073 /* RightHandKit */,
+				7A0000000000000000000073,
 			);
 			productName = RightHandAgent;
-			productReference = 7A0000000000000000000012 /* RightHandAgent.app */;
+			productReference = 7A0000000000000000000012;
 			productType = "com.apple.product-type.application";
 		};
-/* End PBXNativeTarget section */
 
-/* Begin PBXProject section */
-		7A0000000000000000000001 /* Project object */ = {
+		7A0000000000000000000001 = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
@@ -271,7 +252,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 7A0000000000000000000080 /* Build configuration list for PBXProject "RightHand" */;
+			buildConfigurationList = 7A0000000000000000000080;
 			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -282,46 +263,42 @@
 			mainGroup = 7A0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				7A0000000000000000000070 /* XCLocalSwiftPackageReference "Packages/RightHandKit" */,
+				7A0000000000000000000070,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 7A0000000000000000000003 /* Products */;
+			productRefGroup = 7A0000000000000000000003;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				7A0000000000000000000030 /* RightHand */,
-				7A0000000000000000000031 /* RightHandFinder */,
-				7A0000000000000000000032 /* RightHandAgent */,
+				7A0000000000000000000030,
+				7A0000000000000000000031,
+				7A0000000000000000000032,
 			);
 		};
-/* End PBXProject section */
 
-/* Begin PBXResourcesBuildPhase section */
-		7A0000000000000000000042 /* Resources */ = {
+		7A0000000000000000000042 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A0000000000000000000048 /* Resources */ = {
+		7A0000000000000000000048 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A000000000000000000004B /* Resources */ = {
+		7A000000000000000000004B = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		7A0000000000000000000045 /* Generate LaunchAgent plist */ = {
+		7A0000000000000000000045 = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -340,49 +317,43 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/scripts/xcode/generate-launch-agent-plist.sh\"\n";
 		};
-/* End PBXShellScriptBuildPhase section */
 
-/* Begin PBXSourcesBuildPhase section */
-		7A0000000000000000000040 /* Sources */ = {
+		7A0000000000000000000040 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A0000000000000000000046 /* Sources */ = {
+		7A0000000000000000000046 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7A0000000000000000000049 /* Sources */ = {
+		7A0000000000000000000049 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		7A0000000000000000000062 /* PBXTargetDependency */ = {
+		7A0000000000000000000062 = {
 			isa = PBXTargetDependency;
-			target = 7A0000000000000000000031 /* RightHandFinder */;
-			targetProxy = 7A0000000000000000000060 /* PBXContainerItemProxy */;
+			target = 7A0000000000000000000031;
+			targetProxy = 7A0000000000000000000060;
 		};
-		7A0000000000000000000063 /* PBXTargetDependency */ = {
+		7A0000000000000000000063 = {
 			isa = PBXTargetDependency;
-			target = 7A0000000000000000000032 /* RightHandAgent */;
-			targetProxy = 7A0000000000000000000061 /* PBXContainerItemProxy */;
+			target = 7A0000000000000000000032;
+			targetProxy = 7A0000000000000000000061;
 		};
-/* End PBXTargetDependency section */
 
-/* Begin XCBuildConfiguration section */
-		7A0000000000000000000090 /* Debug */ = {
+		7A0000000000000000000090 = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7A0000000000000000000005 /* Base.xcconfig */;
+			baseConfigurationReference = 7A0000000000000000000005;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -441,9 +412,9 @@
 			};
 			name = Debug;
 		};
-		7A0000000000000000000091 /* Release */ = {
+		7A0000000000000000000091 = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7A0000000000000000000005 /* Base.xcconfig */;
+			baseConfigurationReference = 7A0000000000000000000005;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -494,7 +465,7 @@
 			};
 			name = Release;
 		};
-		7A0000000000000000000092 /* Debug */ = {
+		7A0000000000000000000092 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = App/RightHand.entitlements;
@@ -518,7 +489,7 @@
 			};
 			name = Debug;
 		};
-		7A0000000000000000000093 /* Release */ = {
+		7A0000000000000000000093 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = App/RightHand.entitlements;
@@ -542,7 +513,7 @@
 			};
 			name = Release;
 		};
-		7A0000000000000000000094 /* Debug */ = {
+		7A0000000000000000000094 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FinderExtension/RightHandFinder.entitlements;
@@ -562,7 +533,7 @@
 			};
 			name = Debug;
 		};
-		7A0000000000000000000095 /* Release */ = {
+		7A0000000000000000000095 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FinderExtension/RightHandFinder.entitlements;
@@ -582,7 +553,7 @@
 			};
 			name = Release;
 		};
-		7A0000000000000000000096 /* Debug */ = {
+		7A0000000000000000000096 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Agent/RightHandAgent.entitlements;
@@ -605,7 +576,7 @@
 			};
 			name = Debug;
 		};
-		7A0000000000000000000097 /* Release */ = {
+		7A0000000000000000000097 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Agent/RightHandAgent.entitlements;
@@ -628,68 +599,62 @@
 			};
 			name = Release;
 		};
-/* End XCBuildConfiguration section */
 
-/* Begin XCConfigurationList section */
-		7A0000000000000000000080 /* Build configuration list for PBXProject "RightHand" */ = {
+		7A0000000000000000000080 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7A0000000000000000000090 /* Debug */,
-				7A0000000000000000000091 /* Release */,
+				7A0000000000000000000090,
+				7A0000000000000000000091,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		7A0000000000000000000081 /* Build configuration list for PBXNativeTarget "RightHand" */ = {
+		7A0000000000000000000081 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7A0000000000000000000092 /* Debug */,
-				7A0000000000000000000093 /* Release */,
+				7A0000000000000000000092,
+				7A0000000000000000000093,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		7A0000000000000000000082 /* Build configuration list for PBXNativeTarget "RightHandFinder" */ = {
+		7A0000000000000000000082 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7A0000000000000000000094 /* Debug */,
-				7A0000000000000000000095 /* Release */,
+				7A0000000000000000000094,
+				7A0000000000000000000095,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		7A0000000000000000000083 /* Build configuration list for PBXNativeTarget "RightHandAgent" */ = {
+		7A0000000000000000000083 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7A0000000000000000000096 /* Debug */,
-				7A0000000000000000000097 /* Release */,
+				7A0000000000000000000096,
+				7A0000000000000000000097,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-/* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		7A0000000000000000000070 /* XCLocalSwiftPackageReference "Packages/RightHandKit" */ = {
+		7A0000000000000000000070 = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/RightHandKit;
 		};
-/* End XCLocalSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		7A0000000000000000000071 /* RightHandKit */ = {
+		7A0000000000000000000071 = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RightHandKit;
 		};
-		7A0000000000000000000072 /* RightHandKit */ = {
+		7A0000000000000000000072 = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RightHandKit;
 		};
-		7A0000000000000000000073 /* RightHandKit */ = {
+		7A0000000000000000000073 = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RightHandKit;
 		};
-/* End XCSwiftPackageProductDependency section */
+
 	};
-	rootObject = 7A0000000000000000000001 /* Project object */;
+	rootObject = 7A0000000000000000000001;
 }

@@ -1,7 +1,6 @@
 import Foundation
 import RightHandKit
 
-/// 设置里的固定示例也走实际复制入口，只把 Git 目录查询替换成假数据。
 struct CopyPathExample {
     let text: String
     let note: String?
@@ -18,7 +17,6 @@ struct CopyPathExample {
         )
         var exampleSettings = settings
         if settings.relativePath.base == .folder, settings.relativePath.folder?.isEmpty != false {
-            // 未选文件夹的示例需要提示先选择；不含 {rel} 的格式照常显示。
             exampleSettings.relativePath.fallback = .skip
         }
         let fallbackNote = localized("示例文件不在所选文件夹里，按「找不到时」处理。")

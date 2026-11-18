@@ -2,18 +2,11 @@ import Foundation
 import OSLog
 import RightHandKit
 
-/// 处理设置 App 发来的控制命令（查询状态、重新读配置等）。
 @MainActor
 protocol AgentCommandHandling: AnyObject, Sendable {
-    /// 请求权限这类命令要等用户在系统窗口里做出选择，所以是 async
     func handle(_ command: AgentCommand) async -> AgentResponse
 }
 
-/// XPC 服务端：接受设置 App 和访达扩展的连接。
-/// 控制命令交给 `AgentCommandHandling`，菜单动作交给 `ActionRunner`。
-///
-/// XPC 在自己的队列上调用这里的方法，所以这个类不隔离到主线程。
-/// 调用方的代码签名已经由 listener 校验过（见 `AgentAppDelegate`）。
 nonisolated final class AgentService: NSObject, NSXPCListenerDelegate, AgentXPCProtocol, Sendable {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "AgentService")
     private let commands: any AgentCommandHandling

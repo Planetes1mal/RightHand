@@ -54,7 +54,6 @@ struct TransferPane: View {
                                 .strokeBorder(Color.accentColor, lineWidth: 2)
                         }
                     }
-                    // 从访达拖文件夹进来；落在列表的行之间时由列表自己按位置插入。
                     .dropDestination(for: URL.self) { urls, _ in
                         addDropped(urls, at: favorites.count)
                     } isTargeted: { dropTargeted = $0 }
@@ -99,7 +98,6 @@ struct TransferPane: View {
         .onChange(of: favorites + recentDestinations) { _, _ in refreshMissing() }
     }
 
-    /// 文件夹被删或磁盘没连接时，「移动到」「复制到」会失败，先在这里标出来。
     private func refreshMissing() {
         missing = Set((favorites + recentDestinations).filter { path in
             var isDirectory: ObjCBool = false
@@ -117,7 +115,6 @@ struct TransferPane: View {
         return true
     }
 
-    /// 顺序就是「移动到」「复制到」子菜单里的顺序：拖动整行，或选中后用标题旁的箭头调整。
     private var favoriteList: some View {
         List(selection: $selectedFavorite) {
             ForEach(favorites, id: \.self) { path in
@@ -149,7 +146,6 @@ struct TransferPane: View {
             }
             .onMove { source, destination in
                 guard let from = source.first, favorites.indices.contains(from) else { return }
-                // 落点按移动前的列表给出，往下拖时要减去被移走的那一行。
                 model.moveTransferFavorite(favorites[from], to: destination > from ? destination - 1 : destination)
             }
             .dropDestination(for: URL.self) { urls, index in
@@ -248,7 +244,6 @@ struct TransferPane: View {
     }
 }
 
-/// 橙色只落在图标上，文字保持次要文字颜色。
 private struct MissingTagStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) {

@@ -3,7 +3,6 @@ import RightHandKit
 import SwiftUI
 
 enum SettingsLayout {
-    /// 侧边栏右边内容区的大小，所有窗格一样大。
     static let width: CGFloat = 790
     static let height: CGFloat = 600
     static let sidebarWidth: CGFloat = 190
@@ -11,11 +10,9 @@ enum SettingsLayout {
     static let formWidth: CGFloat = 640
     static let groupRadius: CGFloat = 12
     static let controlRadius: CGFloat = 6
-    /// 展开、出现这类由操作引起的变化共用一个时长。
     static let motion = Animation.smooth(duration: 0.2)
 }
 
-/// 窗口底色和控件底色在系统里是同一个颜色，分组靠一层很浅的底色和细边区分。
 private struct SettingsSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: SettingsLayout.groupRadius, style: .continuous)
@@ -45,7 +42,6 @@ enum RowStatus {
     }
 }
 
-/// 一行状态：左边是名称和当前状态，右边是操作按钮。
 struct StatusRow<Accessory: View>: View {
     let title: String
     let symbol: String
@@ -70,7 +66,6 @@ struct StatusRow<Accessory: View>: View {
     }
 }
 
-/// 固定窗格中的分组底色；分隔线由内容决定。
 struct PaneGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -81,7 +76,6 @@ struct PaneGroup<Content: View>: View {
     }
 }
 
-/// 分组上方的标题。
 struct SectionTitle: View {
     let title: String
     init(_ title: String) { self.title = title }
@@ -94,7 +88,6 @@ struct SectionTitle: View {
     }
 }
 
-/// 强调色浅底上的图标，用在详情标题和「关于」。
 struct IconTile: View {
     let symbol: String
     var size: CGFloat = 28
@@ -110,7 +103,6 @@ struct IconTile: View {
     }
 }
 
-/// 行内提醒。颜色只落在图标和底色上，文字保持正文颜色，深浅模式下都读得清。
 struct InlineNote: View {
     enum Tone { case warning, prompt }
     let text: String
@@ -135,7 +127,6 @@ struct InlineNote: View {
     }
 }
 
-/// 快捷键按键帽：每个键一格。
 struct KeyCaps: View {
     let hotKey: HotKey
 
@@ -177,7 +168,6 @@ struct StatusValue: View {
     }
 }
 
-/// 一次点击只调用一次编辑操作，三态完全由菜单数据决定。
 struct MenuCheckbox: NSViewRepresentable {
     let state: MenuCheckState
     let label: String
@@ -192,7 +182,6 @@ struct MenuCheckbox: NSViewRepresentable {
         return button
     }
 
-    /// 按钮按自己的大小排版。给它比方框还窄的宽度时，方框左边会被裁掉一截。
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSButton, context: Context) -> CGSize? {
         nsView.fittingSize
     }

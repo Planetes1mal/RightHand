@@ -45,13 +45,11 @@ struct AgentRequestTests {
     }
 
     @Test func containerUsesCurrentFolder() {
-        // 右键空白处时就算还有选中项，操作对象也应该是当前文件夹
         let request = AgentRequest(action: "x", context: .container, paths: ["/dir/a"], targetPath: "/dir")
         #expect(request.subjectPaths == ["/dir"])
     }
 
     @Test func sidebarUsesClickedFolderInsteadOfCurrentDirectory() throws {
-        // macOS 27 的侧边栏回调：paths 是被右键的位置，targetPath 是窗口当前目录。
         let request = AgentRequest(
             action: MenuAction.copyPath.id, context: .sidebar,
             paths: ["/Users/tester/MyData"], targetPath: "/Users/tester/Desktop"

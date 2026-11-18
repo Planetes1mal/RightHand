@@ -1,9 +1,4 @@
 #!/bin/sh
-# Xcode 构建阶段脚本（RightHand target）：生成后台服务的 LaunchAgent 配置，
-# 放到 RightHand.app/Contents/Library/LaunchAgents/ 下。
-#
-# 配置里的 XPC 服务名带 Team ID，没法写成静态文件，所以每次构建时按构建设置生成。
-# 设置 App 里的 SMAppService.agent(plistName:) 会在这个目录里找它。
 set -eu
 
 dir="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Library/LaunchAgents"

@@ -18,8 +18,6 @@ struct RightHandApp: App {
     }
 }
 
-/// 菜单栏里的命令没有窗格那样的环境，标题都经过 `localized`；
-/// 写成视图并读取配置里的语言，语言一变菜单标题就跟着重算。
 private struct SettingsCommand: View {
     let appDelegate: AppDelegate
 
@@ -63,7 +61,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindowController == nil {
             model.refresh()
             let controller = SettingsWindowController(model: model)
-            // 扩展或后台服务没启用时右键菜单不会出现，直接带到能处理的地方。
             if pane == nil, !model.extensionEnabled || model.agentStatus != .enabled {
                 controller.select(.advanced)
             }
@@ -77,7 +74,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await model.testConnection() }
     }
 
-    // 设置 App 只是个配置界面，关掉窗口就退出；右键菜单靠扩展和后台服务，不受影响。
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }

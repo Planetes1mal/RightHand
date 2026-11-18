@@ -320,7 +320,6 @@ struct LanguageSettingTests {
     }
 }
 
-/// 进程级的语言只有这一组测试会改；串行执行，结束时放回跟随系统。
 @Suite(.serialized, .language(.simplifiedChinese))
 struct ConfigCacheLanguageTests {
     @Test func cacheAppliesTheLanguageItReads() throws {

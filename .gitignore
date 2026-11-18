@@ -78,3 +78,5 @@ AGENTS.md
 CLAUDE.md
 CLAUDE-*.md
 docs/
+.agents/
+.codex/

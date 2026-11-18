@@ -4,7 +4,6 @@ import Testing
 
 @Suite(.language(.simplifiedChinese))
 struct HotKeyTests {
-    // 和 CGEventFlags / NSEvent.ModifierFlags 的原始位一致
     let capsLock: UInt64 = 1 << 16
     let shift: UInt64 = 1 << 17
     let control: UInt64 = 1 << 18

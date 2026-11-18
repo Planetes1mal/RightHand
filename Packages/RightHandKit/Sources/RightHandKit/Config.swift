@@ -1,9 +1,5 @@
 import Foundation
 
-/// 右手的全部配置。存成 JSON 放在 App Group 共享目录里，三个进程都能读。
-///
-/// 不用 `UserDefaults(suiteName:)`：沙盒里的访达扩展和不在沙盒里的设置 App
-/// 读写的是两个不同位置的 plist，数据对不上。
 public struct RightHandConfig: Codable, Sendable, Equatable {
     public var copyPath: CopyPathSettings
     public var menu: MenuConfig
@@ -12,9 +8,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var transfer: TransferSettings
     public var settingsWindow: SettingsWindowSettings
     public var shortcuts: [FormatShortcut]
-    /// 后台服务是否在菜单栏显示图标；隐藏后服务照常运行。
     public var showsMenuBarIcon: Bool
-    /// 界面语言；三个进程读到配置时各自套用。
     public var language: AppLanguage
 
     public init(
@@ -40,7 +34,6 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         removeMissingCustomFormats()
     }
 
-    // 字段缺失时用默认值，这样旧版本写的配置文件也能读
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         copyPath = try container.decodeIfPresent(CopyPathSettings.self, forKey: .copyPath) ?? CopyPathSettings()
@@ -50,7 +43,6 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         transfer = try container.decodeIfPresent(TransferSettings.self, forKey: .transfer) ?? TransferSettings()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
         showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? true
-        // 不认识的语言按跟随系统处理，不让整份配置读取失败
         language = (try container.decodeIfPresent(String.self, forKey: .language)).flatMap(AppLanguage.init(rawValue:)) ?? .system
         let shortcuts = try container.decodeIfPresent([DecodedShortcut].self, forKey: .shortcuts)?.compactMap(\.value) ?? []
         self.shortcuts = FormatShortcut.normalized(shortcuts, copyPath: copyPath, quickMenu: quickMenu)
@@ -73,7 +65,6 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     }
 }
 
-/// 设置窗口退出后仍需保留的页面标识；页面的界面定义留在设置 App 中。
 public struct SettingsWindowSettings: Codable, Sendable, Equatable {
     public var lastPage: String
 
@@ -87,7 +78,6 @@ public struct SettingsWindowSettings: Codable, Sendable, Equatable {
     }
 }
 
-/// 用哪个 App 打开。名称保存在配置里，扩展无需查找 App 就能生成标题。
 public struct AppChoice: Codable, Sendable, Hashable {
     public var bundleID: String
     public var name: String
@@ -97,7 +87,6 @@ public struct AppChoice: Codable, Sendable, Hashable {
         self.name = name
     }
 
-    /// 内置的默认终端按界面语言显示；用户自己选的 App 名称是数据，原样显示。
     public var displayName: String {
         self == OpenWithSettings.defaultTerminal ? localized("终端") : name
     }
@@ -129,7 +118,6 @@ public struct OpenWithSettings: Codable, Sendable, Equatable {
     }
 }
 
-/// 快捷键菜单的设置。
 public struct QuickMenuSettings: Codable, Sendable, Equatable {
     public var enabled: Bool
     public var hotKey: HotKey
@@ -156,7 +144,6 @@ public enum ConfigStoreError: LocalizedError {
     }
 }
 
-/// 读写配置文件：`~/Library/Group Containers/<App Group>/config.json`。
 public enum ConfigStore {
     public static var fileURL: URL? {
         FileManager.default
@@ -164,7 +151,6 @@ public enum ConfigStore {
             .appending(path: "config.json")
     }
 
-    /// 读取配置。文件不存在或格式不对时返回默认配置。
     public static func load() -> RightHandConfig {
         guard let fileURL else { return RightHandConfig() }
         return load(from: fileURL)

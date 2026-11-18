@@ -1,6 +1,5 @@
 import Foundation
 
-/// 新建分组对话框中的动作及其原位置。
 public struct MenuGroupCandidate: Sendable, Equatable {
     public let position: MenuPosition
     public let action: MenuAction
@@ -27,7 +26,6 @@ public extension MenuEditing {
         }
     }
 
-    /// 按菜单原顺序移动勾选的动作，保留原分组和分隔线。
     static func creatingGroup(
         in items: [MenuItemConfig],
         selected: [MenuPosition],
@@ -35,7 +33,6 @@ public extension MenuEditing {
         symbol: String,
         id: String = UUID().uuidString
     ) -> MenuEditResult {
-        // 原型的新建分组对话框去掉名称首尾空白后再检查和保存。
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let selected = Set(selected)
         let ordered = positions(in: items).filter { position in

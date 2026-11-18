@@ -1,9 +1,1 @@
-// 复制为 Config/Local.xcconfig 后填写。这个文件不进 git。
-
-// 你的 Team ID（10 位字母数字）。免费 Apple ID 也有，即 Personal Team 的 ID。
-// 不知道的话：在 Xcode 里打开工程，给任意 target 的 Signing & Capabilities 选上团队，
-// 再到 Build Settings 里搜 DEVELOPMENT_TEAM 就能看到。
 DEVELOPMENT_TEAM = XXXXXXXXXX
-
-// fork 这个项目时改成你自己的前缀，避免和原版的 Bundle ID 冲突。
-// RH_BUNDLE_ID_PREFIX = com.example

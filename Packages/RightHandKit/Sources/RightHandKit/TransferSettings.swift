@@ -1,6 +1,5 @@
 import Foundation
 
-/// 用户固定的归档目标；最近使用记录独立存储，避免后台操作覆盖设置。
 public struct TransferSettings: Codable, Sendable, Equatable {
     public var favorites: [String]
 
@@ -15,7 +14,6 @@ public struct TransferSettings: Codable, Sendable, Equatable {
 }
 
 public extension TransferSettings {
-    /// 把一个常用目录移到新位置。位置按移走它之后的列表计算，超出范围时放到两端。
     mutating func moveFavorite(_ path: String, to index: Int) {
         guard let current = favorites.firstIndex(of: path) else { return }
         favorites.remove(at: current)
@@ -42,7 +40,6 @@ public struct TransferHistory: Codable, Sendable, Equatable {
     }
 }
 
-/// 只做路径的词法标准化，保留用户选择的符号链接和暂时离线的卷宗。
 private enum TransferPath {
     static func normalized(_ paths: [String]) -> [String] {
         var seen: Set<String> = []

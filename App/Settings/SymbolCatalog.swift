@@ -2,11 +2,9 @@ import AppKit
 import OSLog
 import RightHandKit
 
-/// 附录 A 的图标候选；首次使用时按本机 SF Symbols 可用性筛选。
 enum SymbolCatalog {
     struct Entry: Identifiable {
         let name: String
-        /// 关键词留着键，显示和搜索时再取译文，换语言后不用重建这张表。
         let keywords: [String.LocalizationValue]
         var id: String { name }
         var label: String { keywords.map { localized($0) }.joined(separator: localized("、")) }

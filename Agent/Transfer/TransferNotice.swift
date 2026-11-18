@@ -2,7 +2,6 @@ import AppKit
 import RightHandKit
 import SwiftUI
 
-/// 不激活后台 App；完成提示可以点击打开目标文件夹。
 @MainActor
 final class TransferNotice {
     static let shared = TransferNotice()

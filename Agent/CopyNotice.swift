@@ -3,7 +3,6 @@ import OSLog
 import RightHandKit
 import SwiftUI
 
-/// 复制后的短暂提示，不激活 App，也不拦截鼠标。
 final class CopyNotice {
     static let shared = CopyNotice()
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Agent")

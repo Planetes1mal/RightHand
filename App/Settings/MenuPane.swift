@@ -116,7 +116,6 @@ struct MenuPane: View {
             .onDeleteCommand { removeSelected() }
             .accessibilityLabel("菜单项")
             .onChange(of: revealID) { _, id in
-                // 从预览点过来的项可能在列表可见范围之外。
                 if let id { proxy.scrollTo(id, anchor: .center) }
                 revealID = nil
             }
@@ -298,7 +297,6 @@ struct MenuPane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// 结构上的改动（移除、移动、开关、添加、换图标）可以用 ⌘Z 撤销；标题的输入由输入框自己撤销。
     private func save(undoable: Bool = true) {
         let scene = editor.scene
         let before = scene.map { model.config.menu.items(for: $0) } ?? model.config.menu.items
@@ -314,7 +312,6 @@ struct MenuPane: View {
                                      scene: MenuScene?) {
         guard let undoManager else { return }
         undoManager.registerUndo(withTarget: model) { model in
-            // 这个场景已经改回沿用通用菜单时，没有可以恢复的菜单。
             if let scene, model.config.menu.scenes[scene] == nil { return }
             model.setMenuItems(items, scene: scene)
             registerUndo(undoManager, model: model, restoring: current, replacing: items, scene: scene)

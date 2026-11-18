@@ -42,7 +42,6 @@ struct AdvancedPane: View {
                                 set: { model.setLanguage($0) }
                             )) {
                                 Text("跟随系统").tag(AppLanguage.system)
-                                // 语言的名字用它自己的写法，不翻译。
                                 Text(verbatim: "简体中文").tag(AppLanguage.simplifiedChinese)
                                 Text(verbatim: "English").tag(AppLanguage.english)
                             }

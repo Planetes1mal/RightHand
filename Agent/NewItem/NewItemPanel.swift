@@ -2,7 +2,6 @@ import AppKit
 import RightHandKit
 import SwiftUI
 
-/// 不激活后台 App 的窗口也要能接收输入。
 final class NewItemPanel: NSPanel {
     var onCancel: (() -> Void)?
     override var canBecomeKey: Bool { true }

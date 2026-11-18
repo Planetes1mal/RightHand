@@ -5,7 +5,6 @@ struct MenuItemDetail: View {
     let editor: MenuEditorState
     let config: RightHandConfig
     let onChange: () -> Void
-    /// 标题边输入边保存，不进撤销记录。
     let onTextChange: () -> Void
     @State private var titleText = ""
     @State private var showingSymbolPicker = false
@@ -73,7 +72,6 @@ struct MenuItemDetail: View {
             TextField(info.defaultTitle, text: Binding(
                 get: { titleText },
                 set: { value in
-                    // 先更新输入状态；保存后的模型刷新不重建文本框或改动光标。
                     titleText = value
                     if editor.changeTitle(value, for: id, using: config) { onTextChange() }
                 }

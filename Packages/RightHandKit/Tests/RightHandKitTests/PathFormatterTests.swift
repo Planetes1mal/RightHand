@@ -6,7 +6,6 @@ import Testing
 struct PathFormatterTests {
     let home = "/Users/tester"
     let file = URL(filePath: "/Users/tester/Codes/My App/notes.final.md")
-    // 访达返回的文件夹 URL 末尾带 /
     let folder = URL(filePath: "/Users/tester/Codes/RightHand/", directoryHint: .isDirectory)
 
     func format(_ urls: [URL], _ format: PathFormat) throws -> String {
@@ -28,7 +27,6 @@ struct PathFormatterTests {
     }
 
     @Test func tildeOnlyReplacesWholeDirectory() throws {
-        // /Users/tester2 不是 /Users/tester 的子目录
         let other = URL(filePath: "/Users/tester2/a.txt")
         #expect(try format([other], .tildePath) == "/Users/tester2/a.txt")
     }

@@ -40,7 +40,6 @@ public enum NamingError: Error, LocalizedError, Sendable, Equatable {
 }
 
 public enum FileNaming {
-    /// AppKit 的文字选区使用 UTF-16 下标；文件只选基本名，文件夹选整个名称。
     public static func initialSelectionRange(for name: String, kind: NewItemKind) -> NSRange {
         let end = kind.fileExtension.flatMap {
             name.range(of: ".\($0)", options: [.caseInsensitive, .anchored, .backwards])?.lowerBound
@@ -59,7 +58,6 @@ public enum FileNaming {
         }
     }
 
-    /// 校验最终的文件名；重名需要后台服务读取目标文件夹后检查。
     public static func resolve(_ input: String, for kind: NewItemKind) -> Result<String, NamingError> {
         var name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .failure(.empty) }

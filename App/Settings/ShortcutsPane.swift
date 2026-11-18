@@ -182,7 +182,6 @@ struct ShortcutsPane: View {
     }
 
     private func save(_ hotKey: HotKey, for row: ShortcutRow) {
-        // 录制成功后才把临时行写进共享配置，两个窗格随同一份配置刷新。
         pendingAction = nil
         if let action = row.action { model.setFormatShortcut(hotKey, for: action) }
         else { model.setQuickMenuHotKey(hotKey) }

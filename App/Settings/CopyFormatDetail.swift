@@ -144,7 +144,6 @@ struct CopyFormatDetail: View {
                     get: { templateSelection },
                     set: { selection in
                         templateSelection = selection
-                        // 弹出插入菜单可能让选区暂时变成 nil，仍保留最后的光标位置。
                         if let selection { lastTemplateSelection = selection }
                     }
                 ))
@@ -307,7 +306,6 @@ struct CopyFormatDetail: View {
         model.updateCustomCopyFormat(id, template: result)
     }
 
-    // 标题留着键，显示时再取译文，换语言后不用重建这张表。
     private static let variables: [(title: String.LocalizationValue, token: String)] = [
         ("完整路径", "{path}"), ("~ 开头的路径", "{tilde}"), ("名称", "{name}"),
         ("不含扩展名的名称", "{stem}"), ("扩展名", "{ext}"), ("所在文件夹", "{dir}"),

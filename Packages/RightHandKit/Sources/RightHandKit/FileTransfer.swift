@@ -3,7 +3,6 @@ import Foundation
 public enum TransferOperation: String, Codable, Sendable, CaseIterable {
     case move, copy
 
-    /// 只用在日志里；界面上的句子按操作各写一条，不拿动词去拼。
     public var verb: String { self == .move ? "移动" : "复制" }
     public var title: String { self == .move ? localized("移动到…") : localized("复制到…") }
 }
@@ -32,7 +31,6 @@ public struct TransferFailure: Sendable, Equatable {
     }
 }
 
-/// 一次移动的来去位置，用来撤销。
 public struct TransferredItem: Sendable, Equatable {
     public let source: URL
     public let target: URL
@@ -46,15 +44,11 @@ public struct TransferredItem: Sendable, Equatable {
 public struct TransferResult: Sendable {
     public let operation: TransferOperation
     public let destination: URL
-    /// 实际完成的目标项目；保留两份时包含生成的新名称。
     public var completed: [URL]
-    /// 跳过的源项目，包括已经随选中的父文件夹一起处理的子项目。
     public var skipped: [URL]
     public var failures: [TransferFailure]
-    /// 传输已完成，但仍需处理的事项，例如清理不了的旧目标备份。
     public var warnings: [String]
     public var cancelled: Bool
-    /// 移动成功的项目和它们原来的位置；复制不记录。
     public var moved: [TransferredItem] = []
 
     public init(
@@ -72,7 +66,6 @@ public struct TransferResult: Sendable {
     }
 }
 
-/// 文件操作在调用方的后台任务中执行；遇到同名项目时才异步请求用户选择。
 public enum FileTransferEngine {
     public static func run(
         sources: [URL], to destination: URL, operation: TransferOperation,
@@ -93,7 +86,6 @@ public enum FileTransferEngine {
             return result
         }
 
-        // Finder 的搜索结果可同时选中父文件夹和其中的项目，父文件夹已经包含这些子项目。
         let selectedDirectories = sources.filter {
             (try? manager.attributesOfItem(atPath: $0.path)[.type] as? FileAttributeType) == .typeDirectory
         }.map(entryLocation)
@@ -136,7 +128,6 @@ public enum FileTransferEngine {
                         let isPackage = try isDirectory && (source.resourceValues(forKeys: [.isPackageKey]).isPackage == true)
                         target = try availableName(for: target, preservesExtension: !isDirectory || isPackage, manager: manager)
                     case .replace:
-                        // 替换祖先目录会连源项目一起移走，必须在任何文件变更之前拦截。
                         if isDescendant(sourceLocation, of: entryLocation(target)) {
                             throw TransferError(localized("目标文件夹包含源项目，不能替换它"))
                         }
@@ -161,7 +152,6 @@ public enum FileTransferEngine {
         return result
     }
 
-    /// 把移动过的项目放回原处。原位置已被占用、原文件夹不在了或项目已不在目标处时，这一项保持不动并报告原因。
     public static func undoMove(_ items: [TransferredItem]) -> (restored: [URL], failures: [TransferFailure]) {
         let manager = FileManager()
         var restored: [URL] = []
@@ -186,8 +176,6 @@ public enum FileTransferEngine {
         return (restored, failures)
     }
 
-    /// 先准备新项目，再备份旧目标，最后发布新项目。失败时恢复源及旧目标。
-    /// 同盘移动只重命名目录项；跨盘移动由 FileManager 执行复制后移除源项目。
     private static func transfer(
         _ source: URL, to target: URL, operation: TransferOperation, replace: Bool, manager: FileManager
     ) throws -> String? {
@@ -204,7 +192,6 @@ public enum FileTransferEngine {
             if replace, try itemExists(target, manager: manager) {
                 try manager.moveItem(at: target, to: previous)
             }
-            // moveItem 不覆盖已存在的目标，包括在用户确认后由其他进程新建的项目。
             try manager.moveItem(at: incoming, to: target)
         } catch {
             var recoveryProblems: [String] = []
@@ -219,7 +206,6 @@ public enum FileTransferEngine {
             if operation == .move {
                 do {
                     if try itemExists(incoming, manager: manager) {
-                        // 如果源位置已被其他程序占用，moveItem 会拒绝覆盖，保留恢复文件。
                         try manager.moveItem(at: incoming, to: source)
                     }
                 } catch {
@@ -249,7 +235,6 @@ public enum FileTransferEngine {
         return sources.map(\.standardizedFileURL).filter { seen.insert(entryLocation($0)).inserted }
     }
 
-    /// 解析父目录的符号链接，但保留最后一级：复制或移动的是符号链接本身。
     private static func entryLocation(_ url: URL) -> URL {
         url.deletingLastPathComponent().resolvingSymlinksInPath()
             .appendingPathComponent(url.lastPathComponent).standardizedFileURL

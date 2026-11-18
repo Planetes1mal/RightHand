@@ -1,6 +1,5 @@
 import Foundation
 
-/// 复制格式的快捷键；停用时仍保留组合并参与冲突检查。
 public struct FormatShortcut: Codable, Sendable, Equatable {
     public var action: MenuAction
     public var hotKey: HotKey
@@ -32,7 +31,6 @@ public struct FormatShortcut: Codable, Sendable, Equatable {
         if !enabled { try container.encode(false, forKey: .enabled) }
     }
 
-    /// 读取时保留第一次出现的有效动作和组合，顺序就是添加顺序。
     static func normalized(_ shortcuts: [Self], copyPath: CopyPathSettings, quickMenu: QuickMenuSettings) -> [Self] {
         var actions: Set<MenuAction> = []
         var combinations = [quickMenu.hotKey]
@@ -49,7 +47,6 @@ public struct FormatShortcut: Codable, Sendable, Equatable {
 }
 
 public extension MenuAction {
-    /// 一级「复制路径」不算可独立绑定快捷键的格式。
     var copyFormat: CopyFormat? {
         switch self {
         case .copyPathAs(let format): .builtIn(format)
@@ -69,14 +66,12 @@ public extension CopyFormat {
 }
 
 public extension HotKey {
-    /// 标签只用于显示，不能让同一键码因为标签不同而重复登记。
     func hasSameCombination(as other: HotKey) -> Bool {
         keyCode == other.keyCode && modifiers == other.modifiers
     }
 }
 
 public enum ShortcutValidation {
-    /// recording 为 nil 时正在录制「呼出右手菜单」。
     public static func message(for candidate: HotKey, recording: MenuAction?, config: RightHandConfig) -> String? {
         guard !candidate.modifiers.isDisjoint(with: [.control, .option]) else {
             return localized("需要包含 ⌃ 或 ⌥。")
@@ -93,7 +88,6 @@ public enum ShortcutValidation {
     }
 }
 
-/// 未知或不完整的快捷键只丢掉这一项，不影响其他设置。
 struct DecodedShortcut: Decodable {
     let value: FormatShortcut?
     init(from decoder: any Decoder) throws { value = try? FormatShortcut(from: decoder) }

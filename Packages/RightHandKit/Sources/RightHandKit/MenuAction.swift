@@ -1,6 +1,5 @@
 import Foundation
 
-/// 菜单里能执行的动作。XPC 请求和配置文件都使用稳定的字符串 ID。
 public enum MenuAction: Hashable, Sendable {
     case copyPath
     case copyPathAs(PathFormat)
@@ -63,7 +62,6 @@ public enum MenuAction: Hashable, Sendable {
         }
     }
 
-    /// 只有动作位于原本的内置分组时才使用短标题。
     public var defaultGroup: MenuGroup? {
         switch self {
         case .copyPathAs, .copyCustom: .copyPathAs
@@ -116,14 +114,12 @@ public enum MenuAction: Hashable, Sendable {
     }
 
     private static func customFullTitle(name: String) -> String {
-        // 中文名称紧跟在「复制」后面，其他名称前面留一个空格；两种写法各有一条译文。
         name.range(of: #"^\p{Han}"#, options: .regularExpression) == nil
             ? localized("复制 \(name)") : localized("复制\(name)")
     }
 
 }
 
-/// 内置文件类型。无模板资源的类型创建为空文件。
 public enum FileTemplate: String, CaseIterable, Codable, Sendable {
     case markdown
     case word

@@ -3,17 +3,11 @@ import ApplicationServices
 import OSLog
 import RightHandKit
 
-/// 访达里的快捷键：呼出右手菜单，或直接用指定格式复制。
-/// 作用于当前选中的项目；没有选中时作用于当前文件夹。
-///
-/// 访达扩展的菜单项只能排在右键菜单底部，这是给常用操作的快速入口。
 final class QuickMenuController: NSObject {
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "QuickMenu")
     private var config: RightHandConfig
     private var monitor: HotKeyMonitor!
-    /// 开启了但还没有辅助功能权限时，定时检查，用户授权后自动开始监听
     private var permissionTimer: Timer?
-    /// 当前弹出的菜单针对的项目；点菜单项时补上动作 ID
     private var pendingRequest: AgentRequest?
     private var actionsByTag: [Int: MenuAction] = [:]
     private var destinationsByTag: [Int: String] = [:]
@@ -30,7 +24,6 @@ final class QuickMenuController: NSObject {
     var isActive: Bool { monitor.isRunning }
     var accessibilityTrusted: Bool { AXIsProcessTrusted() }
 
-    /// 按设置开启或关闭快捷键监听。
     func apply(_ config: RightHandConfig) {
         self.config = config
         let bindings = Self.bindings(for: config)
@@ -44,7 +37,6 @@ final class QuickMenuController: NSObject {
         if monitor.start() {
             stopWaitingForPermission()
         } else if AXIsProcessTrusted() {
-            // 有权限还失败，重试也没用，记一次错误就停
             logger.error("快捷键监听没能启用：有辅助功能权限，但创建事件监听失败")
             stopWaitingForPermission()
         } else {
@@ -64,7 +56,6 @@ final class QuickMenuController: NSObject {
         return bindings
     }
 
-    /// 让系统弹出辅助功能授权提示。授权后由定时检查自动开始监听。
     func requestAccessibility() {
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
@@ -86,7 +77,6 @@ final class QuickMenuController: NSObject {
         permissionTimer = nil
     }
 
-    // MARK: - 执行快捷键
 
     private func perform(_ target: HotKeyMonitor.Target) {
         guard !isHandlingShortcut else { return }
@@ -96,7 +86,6 @@ final class QuickMenuController: NSObject {
         }
         Task {
             defer { isHandlingShortcut = false }
-            // 还没问过时先弹系统授权窗口，等用户选完再继续。不在主线程上等
             let permission = await FinderAutomation.checkInBackground(ask: true)
             switch permission {
             case .granted:
@@ -144,7 +133,6 @@ final class QuickMenuController: NSObject {
         }
     }
 
-    // MARK: - 弹出菜单
 
     private func presentMenu(for request: AgentRequest, snapshot: FinderBridge.Snapshot) {
         let selection = MenuSelection(context: request.context, itemKinds: snapshot.selectedPaths.map { classify(URL(filePath: $0)) })
@@ -175,7 +163,6 @@ final class QuickMenuController: NSObject {
         return kind
     }
 
-    /// 菜单顶部一行灰色说明：这次操作的是哪些项目
     private func headerItem(for request: AgentRequest) -> NSMenuItem {
         let names = request.subjectPaths.map { URL(filePath: $0).lastPathComponent }
         let title = switch request.context {

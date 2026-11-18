@@ -5,7 +5,6 @@ import OSLog
 import ServiceManagement
 import RightHandKit
 
-/// 设置窗口的状态：访达扩展是否启用、后台服务是否注册、连接测试结果。
 @Observable
 final class AppModel {
     enum ConnectionResult {
@@ -25,12 +24,10 @@ final class AppModel {
     private(set) var isTestingConnection = false
     private(set) var connectionResult: ConnectionResult?
     private(set) var lastError: String?
-    /// 每次读到或改动配置，都把里面的语言套用到这个进程。
     private(set) var config = ConfigStore.load() {
         didSet { Localization.language = config.language }
     }
     private(set) var transferHistory = TransferHistoryStore.load()
-    /// 后台服务报告的运行状态；后台服务没运行或连不上时为 nil
     private(set) var agentRuntime: AgentRuntimeStatus?
 
     @ObservationIgnored private let agentService = SMAppService.agent(plistName: SharedConstants.agentPlistName)
@@ -38,7 +35,6 @@ final class AppModel {
     @ObservationIgnored private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "Settings")
 
     init() {
-        // 属性的初始值不经过 didSet
         Localization.language = config.language
     }
 
@@ -62,7 +58,6 @@ final class AppModel {
     }
 
     func refresh() {
-        // 后台服务也会改配置（图标被拖出菜单栏时），回到设置窗口时重新读取。
         config = ConfigStore.load()
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
         agentStatus = AgentStatus(agentService.status)
@@ -77,7 +72,6 @@ final class AppModel {
         agentRuntime = try? await client.send(.status).status
     }
 
-    // MARK: - 设置
 
     func setDefaultCopyPathFormat(_ format: CopyFormat) {
         config = ConfigStore.load()
@@ -165,7 +159,6 @@ final class AppModel {
     }
 
     func setQuickMenuEnabled(_ enabled: Bool) {
-        // 保留用户在设置窗口打开后手动修改的其他配置字段。
         config = ConfigStore.load()
         config.quickMenu.enabled = enabled
         saveConfig()
@@ -225,7 +218,6 @@ final class AppModel {
         saveConfig()
     }
 
-    /// 从访达拖进来的文件夹插到落下的位置；已经在列表里的保持原位。
     func insertTransferFavorites(_ paths: [String], at index: Int) {
         config = ConfigStore.load()
         var favorites = config.transfer.favorites
@@ -293,8 +285,6 @@ final class AppModel {
         saveConfig()
     }
 
-    /// 权限要授给后台服务（监听快捷键的是它），所以让它来请求；
-    /// 同时打开系统设置的辅助功能页面，之前拒绝过的话系统不会再弹提示。
     func requestAccessibility() {
         Task {
             _ = try? await client.send(.requestAccessibility)
@@ -305,7 +295,6 @@ final class AppModel {
         }
     }
 
-    /// 还没问过时让后台服务弹出系统授权窗口；被拒绝过的话系统不会再问，只能打开系统设置让用户手动打开。
     func requestFinderAutomation() {
         Task {
             if agentRuntime?.finderAutomation == .denied {
@@ -328,7 +317,6 @@ final class AppModel {
             lastError = localized("保存设置失败：\(error.localizedDescription)")
             return false
         }
-        // 通知后台服务重新读配置；后台服务没运行也没关系，它启动时会读
         Task {
             if let status = try? await client.send(.reloadConfig).status {
                 agentRuntime = status

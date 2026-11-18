@@ -3,12 +3,6 @@ import ApplicationServices
 import OSLog
 import RightHandKit
 
-/// 用事件监听（CGEventTap）捕获快捷键。
-///
-/// macOS 27 SDK 已经去掉了 `RegisterEventHotKey` 的声明，事件监听是剩下唯一公开的做法，
-/// 代价是需要辅助功能权限：没有权限时创建监听会失败。
-/// 只在访达位于前台时拦截快捷键，其他 App 里按同样的键不受影响。
-/// 只读取键码和修饰键，不记录任何按键内容。
 final class HotKeyMonitor {
     enum Target: Sendable {
         case quickMenu
@@ -46,7 +40,6 @@ final class HotKeyMonitor {
         logger.info("更新快捷键监听：\(bindings.count) 项，\(summary, privacy: .public)")
     }
 
-    /// 开始监听。没有辅助功能权限时返回 false。
     @discardableResult
     func start() -> Bool {
         if tap != nil { return true }
@@ -86,11 +79,9 @@ final class HotKeyMonitor {
         runLoopSource = nil
     }
 
-    /// 处理一个事件（在主线程上调用）。返回 true 表示这个按键被我们用掉了，不再传给访达。
     fileprivate func handle(type: CGEventType, keyCode: UInt16, flags: UInt64, isRepeat: Bool) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            // 系统嫌回调太慢时会暂停监听，重新打开
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return false
         case .keyDown:
@@ -98,7 +89,6 @@ final class HotKeyMonitor {
                   let binding = bindings.first(where: { $0.hotKey.matches(keyCode: keyCode, eventFlags: flags) })
             else { return false }
             if !isRepeat {
-                // 回调里要尽快返回，弹菜单或复制都放到下一轮。
                 Task { @MainActor [onTrigger, target = binding.target] in onTrigger(target) }
             }
             return true
@@ -108,8 +98,6 @@ final class HotKeyMonitor {
     }
 }
 
-/// CGEventTap 的 C 回调。不能捕获上下文，通过 userInfo 找回 HotKeyMonitor。
-/// 监听挂在主线程的 RunLoop 上，所以回调一定在主线程。
 nonisolated private func hotKeyTapCallback(
     proxy: CGEventTapProxy,
     type: CGEventType,

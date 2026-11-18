@@ -2,7 +2,6 @@ import AppKit
 import OSLog
 import RightHandKit
 
-/// 每次处理一个请求。菜单点击后立即交还 XPC，文件操作在后台任务中执行。
 @MainActor
 final class TransferController {
     static let shared = TransferController()
@@ -90,7 +89,6 @@ final class TransferController {
                                          undo: moved.isEmpty ? nil : { [weak self] in self?.undo(moved) })
     }
 
-    /// 把刚移动的项目放回原处。放不回去的留在目标文件夹里，并说明原因。
     private func undo(_ moved: [TransferredItem]) {
         Task { [weak self] in
             let outcome = await Task.detached(priority: .userInitiated) { FileTransferEngine.undoMove(moved) }.value

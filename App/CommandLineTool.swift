@@ -48,12 +48,14 @@ enum CommandLineTool {
     private static func testConnection() -> Bool {
         let semaphore = DispatchSemaphore(value: 0)
         let outcome = OSAllocatedUnfairLock<Result<String, any Error>?>(initialState: nil)
-        AgentClient().ping { result in
+        let client = AgentClient()
+        client.ping { result in
             outcome.withLock { $0 = result }
             semaphore.signal()
         }
 
-        guard semaphore.wait(timeout: .now() + 5) == .success, let result = outcome.withLock({ $0 }) else {
+        let finished = withExtendedLifetime(client) { semaphore.wait(timeout: .now() + 5) }
+        guard finished == .success, let result = outcome.withLock({ $0 }) else {
             report(localized("连接后台服务：超时"), ok: false)
             return false
         }

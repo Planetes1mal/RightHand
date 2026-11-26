@@ -70,8 +70,10 @@ while let file = enumerator?.nextObject() as? URL {
     guard FileManager.default.fileExists(atPath: source),
           let catalog = catalogs.first(where: { relative.hasPrefix($0.sources) })?.catalog else { continue }
     builtSources[catalog, default: 0] += 1
-    let object = file.deletingPathExtension().appendingPathExtension("o")
-    if let built = modificationDate(object), let edited = modificationDate(URL(filePath: source)), edited > built {
+    let compiledAt = ["o", "swiftdeps"].compactMap { suffix in
+        modificationDate(file.deletingPathExtension().appendingPathExtension(suffix))
+    }.max()
+    if let compiledAt, let edited = modificationDate(URL(filePath: source)), edited > compiledAt {
         print("✘ \(relative) 在上次构建之后改过，先重新运行 scripts/build.sh")
         failed = true
     }

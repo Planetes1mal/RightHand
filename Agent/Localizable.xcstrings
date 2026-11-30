@@ -161,6 +161,22 @@
         }
       }
     },
+    "前往" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往"
+          }
+        }
+      }
+    },
     "取消" : {
       "localizations" : {
         "en" : {
@@ -337,6 +353,22 @@
         }
       }
     },
+    "在新标签页中打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in New Tab"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在新标签页中打开"
+          }
+        }
+      }
+    },
     "复制到这里" : {
       "localizations" : {
         "en" : {
@@ -417,6 +449,22 @@
         }
       }
     },
+    "已打开的位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open locations"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已打开的位置"
+          }
+        }
+      }
+    },
     "已放回 %lld 项" : {
       "localizations" : {
         "en" : {
@@ -489,6 +537,22 @@
         }
       }
     },
+    "常用目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite folders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常用目录"
+          }
+        }
+      }
+    },
     "当前文件夹：%@" : {
       "localizations" : {
         "en" : {
@@ -501,6 +565,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前文件夹：%@"
+          }
+        }
+      }
+    },
+    "快速前往" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Folder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速前往"
+          }
+        }
+      }
+    },
+    "快速前往…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Folder…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速前往…"
           }
         }
       }
@@ -549,6 +645,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找不到「%@」的内置模板，请重新安装右手"
+          }
+        }
+      }
+    },
+    "搜索文件夹名称或路径" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search folder names or paths"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索文件夹名称或路径"
           }
         }
       }
@@ -625,6 +737,22 @@
         }
       }
     },
+    "文件夹不可用：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder unavailable: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹不可用：%@"
+          }
+        }
+      }
+    },
     "文件操作结果已保留，但最近目录没有保存：\n%@" : {
       "localizations" : {
         "en" : {
@@ -657,6 +785,22 @@
         }
       }
     },
+    "无法使用访达的导航菜单。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Finder navigation menu is unavailable."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用访达的导航菜单。"
+          }
+        }
+      }
+    },
     "无法创建 AppleScript" : {
       "localizations" : {
         "en" : {
@@ -673,6 +817,22 @@
         }
       }
     },
+    "无法在访达中输入目标路径。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not enter the destination path in Finder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在访达中输入目标路径。"
+          }
+        }
+      }
+    },
     "无法打开目标文件夹" : {
       "localizations" : {
         "en" : {
@@ -685,6 +845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开目标文件夹"
+          }
+        }
+      }
+    },
+    "无法读取访达窗口。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the Finder windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取访达窗口。"
           }
         }
       }
@@ -721,6 +897,22 @@
         }
       }
     },
+    "最近访问" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recently visited"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近访问"
+          }
+        }
+      }
+    },
     "有 %lld 项没有放回原处" : {
       "localizations" : {
         "en" : {
@@ -745,6 +937,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有 %lld 项没有放回原处"
+          }
+        }
+      }
+    },
+    "未能切换到选定的访达位置。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not switch to the selected Finder location."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能切换到选定的访达位置。"
           }
         }
       }
@@ -801,6 +1009,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在移动 %lld 项"
+          }
+        }
+      }
+    },
+    "没有匹配的文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching folders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的文件夹"
           }
         }
       }
@@ -865,6 +1089,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可以新建项目的目标文件夹"
+          }
+        }
+      }
+    },
+    "没有可重新打开的文件夹。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no closed folders to reopen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可重新打开的文件夹。"
           }
         }
       }
@@ -1077,6 +1317,54 @@
         }
       }
     },
+    "访达导航" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Navigation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达导航"
+          }
+        }
+      }
+    },
+    "访达尚未确认目标文件夹。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder has not confirmed the destination folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达尚未确认目标文件夹。"
+          }
+        }
+      }
+    },
+    "访达没有打开新标签页。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder did not open a new tab."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达没有打开新标签页。"
+          }
+        }
+      }
+    },
     "请先在 Finder 中选中要复制的文件或文件夹。" : {
       "localizations" : {
         "en" : {
@@ -1141,6 +1429,22 @@
         }
       }
     },
+    "请先打开一个未进入全屏的访达窗口，并允许右手使用辅助功能。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a Finder window outside full screen and allow RightHand to use Accessibility."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先打开一个未进入全屏的访达窗口，并允许右手使用辅助功能。"
+          }
+        }
+      }
+    },
     "请到「系统设置 → 隐私与安全性 → 文件与文件夹」里，给「右手」打开权限。" : {
       "localizations" : {
         "en" : {
@@ -1169,6 +1473,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请到「系统设置 → 隐私与安全性 → 自动化」里，允许「右手」控制「访达」。"
+          }
+        }
+      }
+    },
+    "请在系统设置中允许右手使用辅助功能。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow RightHand to use Accessibility in System Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在系统设置中允许右手使用辅助功能。"
           }
         }
       }
@@ -1221,6 +1541,38 @@
         }
       }
     },
+    "这个访达标签页已经不可用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Finder tab is no longer available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个访达标签页已经不可用。"
+          }
+        }
+      }
+    },
+    "这个访达窗口已经不可用。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Finder window is no longer available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个访达窗口已经不可用。"
+          }
+        }
+      }
+    },
     "这里已经有「%@」了" : {
       "localizations" : {
         "en" : {
@@ -1249,6 +1601,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出后台服务"
+          }
+        }
+      }
+    },
+    "重新打开最近关闭的文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen Last Closed Folder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开最近关闭的文件夹"
           }
         }
       }

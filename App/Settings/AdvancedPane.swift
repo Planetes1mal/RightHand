@@ -111,7 +111,7 @@ struct AdvancedPane: View {
             Button("取消", role: .cancel) {}
             Button("恢复默认", role: .destructive) { resetDone = model.resetAllSettings() }
         } message: {
-            Text("菜单、复制格式、打开方式和快捷键都会回到默认。\n自建分组、自定义格式和常用归档目录会被删掉。")
+            Text("菜单、复制格式、打开方式、快捷键和访达增强都会回到默认。\n自建分组、自定义格式、常用归档目录和指定目录规则会被删掉。")
         }
     }
 

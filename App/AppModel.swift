@@ -57,6 +57,25 @@ final class AppModel {
         }
     }
 
+    var finderEnhancementPermissionMessage: String? {
+        let settings = config.finderEnhancements
+        let usesFinderFolders = settings.viewEnabled || settings.quickGoEnabled || settings.reopenEnabled || settings.windowLayoutEnabled
+        guard usesFinderFolders || settings.cutPasteEnabled else { return nil }
+        guard agentStatus == .enabled, let runtime = agentRuntime else {
+            return localized("请检查后台服务状态。")
+        }
+        if settings.cutPasteEnabled, runtime.finderAutomation != .granted {
+            return runtime.accessibilityTrusted
+                ? localized("请检查控制访达权限。")
+                : localized("请检查辅助功能与控制访达权限。")
+        }
+        if !runtime.accessibilityTrusted { return localized("请检查辅助功能权限。") }
+        if usesFinderFolders, runtime.finderAutomation != .granted {
+            return localized("如果访达隐藏了路径栏，或右手无法读取当前目录，请授权控制访达。")
+        }
+        return nil
+    }
+
     func refresh() {
         config = ConfigStore.load()
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
@@ -246,6 +265,67 @@ final class AppModel {
         config = ConfigStore.load()
         config.transfer.favorites.removeAll { $0 == path }
         saveConfig()
+    }
+
+    func setFinderEnhancement(_ keyPath: WritableKeyPath<FinderEnhancementSettings, Bool>, enabled: Bool) {
+        updateFinderEnhancements { $0[keyPath: keyPath] = enabled }
+    }
+
+    func setFinderViewField<Value>(_ key: WritableKeyPath<FinderViewRule, Value>, to value: Value) {
+        updateFinderEnhancements { $0.defaultRule[keyPath: key] = value }
+    }
+
+    func saveFinderFolderOverride(_ entry: FinderFolderOverride) -> Bool {
+        updateFinderEnhancements { settings in
+            if let index = settings.overrides.firstIndex(where: { $0.path == entry.path }) {
+                settings.overrides[index] = entry
+            } else {
+                settings.overrides.append(entry)
+            }
+        }
+    }
+
+    func removeFinderFolderOverride(_ path: String) {
+        updateFinderEnhancements { $0.overrides.removeAll { $0.path == path } }
+    }
+
+    func showFinderQuickGo() async {
+        _ = await sendFinderCommand(.showFinderQuickGo)
+    }
+
+    func reopenFinderFolder() async {
+        _ = await sendFinderCommand(.reopenFinderFolder)
+    }
+
+    func captureFinderWindowFrame() async {
+        guard let response = await sendFinderCommand(.captureFinderWindowFrame) else { return }
+        guard let frame = response.windowFrame else {
+            lastError = localized("没有可记录的访达窗口。")
+            return
+        }
+        updateFinderEnhancements { $0.windowFrame = frame }
+    }
+
+    @discardableResult private func updateFinderEnhancements(
+        _ update: (inout FinderEnhancementSettings) -> Void
+    ) -> Bool {
+        let latest = ConfigStore.load()
+        config = latest
+        update(&config.finderEnhancements)
+        if saveConfig() { return true }
+        config = latest
+        return false
+    }
+
+    private func sendFinderCommand(_ command: AgentCommand) async -> AgentResponse? {
+        do {
+            let response = try await client.send(command)
+            if response.ok { return response }
+            lastError = response.message ?? localized("无法完成访达操作。")
+        } catch {
+            lastError = error.localizedDescription
+        }
+        return nil
     }
 
     func setShowsMenuBarIcon(_ shows: Bool) {

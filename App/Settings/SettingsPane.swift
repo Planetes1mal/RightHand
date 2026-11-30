@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case menu, copyPath, openWith, transfer, shortcuts, advanced, about
+    case menu, copyPath, openWith, transfer, shortcuts, finderEnhancements, advanced, about
 
     var id: String { rawValue }
 
@@ -21,6 +21,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .openWith: localized("打开方式")
         case .transfer: localized("文件归档")
         case .shortcuts: localized("快捷键")
+        case .finderEnhancements: localized("访达增强")
         case .advanced: localized("高级")
         case .about: localized("关于")
         }
@@ -33,6 +34,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .openWith: "arrow.up.forward.app"
         case .transfer: "folder.badge.plus"
         case .shortcuts: "command"
+        case .finderEnhancements: "square.grid.2x2"
         case .advanced: "gearshape.2"
         case .about: "info.circle"
         }
@@ -49,6 +51,7 @@ final class SettingsNavigation {
 extension AppModel {
     var needsAttention: Bool {
         if !extensionEnabled || agentStatus != .enabled { return true }
+        if finderEnhancementPermissionMessage != nil { return true }
         guard let agentRuntime else { return false }
         let shortcutsInUse = config.quickMenu.enabled || config.shortcuts.contains(where: \.enabled)
         return shortcutsInUse && (!agentRuntime.accessibilityTrusted || agentRuntime.finderAutomation != .granted)
@@ -60,7 +63,7 @@ struct SettingsSidebar: View {
     let navigation: SettingsNavigation
     let select: (SettingsPane) -> Void
 
-    private static let features: [SettingsPane] = [.menu, .copyPath, .openWith, .transfer, .shortcuts]
+    private static let features: [SettingsPane] = [.menu, .copyPath, .openWith, .transfer, .shortcuts, .finderEnhancements]
     private static let application: [SettingsPane] = [.advanced, .about]
 
     var body: some View {
@@ -104,6 +107,7 @@ struct SettingsPaneContent: View {
         case .openWith: OpenWithPane()
         case .transfer: TransferPane()
         case .shortcuts: ShortcutsPane(showPermissions: showAdvanced)
+        case .finderEnhancements: FinderEnhancementsPane(showPermissions: showAdvanced)
         case .advanced: AdvancedPane()
         case .about: AboutPane()
         }

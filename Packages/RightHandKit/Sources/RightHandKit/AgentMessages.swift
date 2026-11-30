@@ -12,6 +12,9 @@ public enum AgentCommand: String, Codable, Sendable, CaseIterable {
     case reloadConfig = "agent.reloadConfig"
     case requestAccessibility = "agent.requestAccessibility"
     case requestFinderAutomation = "agent.requestFinderAutomation"
+    case showFinderQuickGo = "agent.finder.quickGo"
+    case reopenFinderFolder = "agent.finder.reopen"
+    case captureFinderWindowFrame = "agent.finder.captureFrame"
 }
 
 public enum AutomationPermission: String, Codable, Sendable {
@@ -79,7 +82,10 @@ public struct AgentResponse: Codable, Sendable, Equatable {
     public var message: String?
     public var status: AgentRuntimeStatus?
 
-    public init(ok: Bool, message: String? = nil, status: AgentRuntimeStatus? = nil) {
+    public var windowFrame: FinderWindowFrame?
+
+    public init(ok: Bool, message: String? = nil, status: AgentRuntimeStatus? = nil, windowFrame: FinderWindowFrame? = nil) {
+        self.windowFrame = windowFrame
         self.ok = ok
         self.message = message
         self.status = status

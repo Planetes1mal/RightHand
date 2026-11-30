@@ -6,6 +6,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
     public var quickMenu: QuickMenuSettings
     public var openWith: OpenWithSettings
     public var transfer: TransferSettings
+    public var finderEnhancements: FinderEnhancementSettings
     public var settingsWindow: SettingsWindowSettings
     public var shortcuts: [FormatShortcut]
     public var showsMenuBarIcon: Bool
@@ -17,6 +18,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         quickMenu: QuickMenuSettings = QuickMenuSettings(),
         openWith: OpenWithSettings = OpenWithSettings(),
         transfer: TransferSettings = TransferSettings(),
+        finderEnhancements: FinderEnhancementSettings = .init(),
         settingsWindow: SettingsWindowSettings = SettingsWindowSettings(),
         shortcuts: [FormatShortcut] = [],
         showsMenuBarIcon: Bool = true,
@@ -27,6 +29,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         self.quickMenu = quickMenu
         self.openWith = openWith
         self.transfer = transfer
+        self.finderEnhancements = finderEnhancements
         self.settingsWindow = settingsWindow
         self.showsMenuBarIcon = showsMenuBarIcon
         self.language = language
@@ -41,6 +44,7 @@ public struct RightHandConfig: Codable, Sendable, Equatable {
         quickMenu = try container.decodeIfPresent(QuickMenuSettings.self, forKey: .quickMenu) ?? QuickMenuSettings()
         openWith = try container.decodeIfPresent(OpenWithSettings.self, forKey: .openWith) ?? OpenWithSettings()
         transfer = try container.decodeIfPresent(TransferSettings.self, forKey: .transfer) ?? TransferSettings()
+        finderEnhancements = try container.decodeIfPresent(FinderEnhancementSettings.self, forKey: .finderEnhancements) ?? .init()
         settingsWindow = try container.decodeIfPresent(SettingsWindowSettings.self, forKey: .settingsWindow) ?? SettingsWindowSettings()
         showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? true
         language = (try container.decodeIfPresent(String.self, forKey: .language)).flatMap(AppLanguage.init(rawValue:)) ?? .system

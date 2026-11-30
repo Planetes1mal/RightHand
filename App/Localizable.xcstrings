@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ · %@"
+          }
+        }
+      }
+    },
     "%@（%@）" : {
       "localizations" : {
         "en" : {
@@ -493,6 +509,22 @@
         }
       }
     },
+    "也应用到子目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Subfolders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也应用到子目录"
+          }
+        }
+      }
+    },
     "书" : {
       "localizations" : {
         "en" : {
@@ -589,6 +621,22 @@
         }
       }
     },
+    "仅此目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Folder Only"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅此目录"
+          }
+        }
+      }
+    },
     "从哪里算起" : {
       "localizations" : {
         "en" : {
@@ -665,6 +713,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "例如：常用"
+          }
+        }
+      }
+    },
+    "保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
           }
         }
       }
@@ -957,6 +1021,22 @@
         }
       }
     },
+    "分组方式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group by"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分组方式"
+          }
+        }
+      }
+    },
     "分隔线" : {
       "localizations" : {
         "en" : {
@@ -1065,6 +1145,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剪刀"
+          }
+        }
+      }
+    },
+    "剪切与粘贴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut and Paste"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪切与粘贴"
           }
         }
       }
@@ -1305,6 +1401,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "后台服务：%@"
+          }
+        }
+      }
+    },
+    "含子目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes Subfolders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含子目录"
           }
         }
       }
@@ -1581,6 +1693,22 @@
         }
       }
     },
+    "在访达中用 ⌘X 和 ⌘V 移动文件。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move files in Finder with ⌘X and ⌘V."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中用 ⌘X 和 ⌘V 移动文件。"
+          }
+        }
+      }
+    },
     "在访达右键菜单中复制路径、新建文件、打开终端与编辑器。" : {
       "localizations" : {
         "en" : {
@@ -1757,6 +1885,22 @@
         }
       }
     },
+    "如果访达隐藏了路径栏，或右手无法读取当前目录，请授权控制访达。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow RightHand to control Finder if the path bar is hidden or RightHand cannot read the current folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果访达隐藏了路径栏，或右手无法读取当前目录，请授权控制访达。"
+          }
+        }
+      }
+    },
     "安装包里缺少后台服务配置" : {
       "localizations" : {
         "en" : {
@@ -1877,6 +2021,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将移动 %lld 个菜单项"
+          }
+        }
+      }
+    },
+    "尚未记录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recorded yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未记录"
           }
         }
       }
@@ -2025,6 +2185,22 @@
         }
       }
     },
+    "已记录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录"
+          }
+        }
+      }
+    },
     "已隐藏，打开「右手」App 进入设置" : {
       "localizations" : {
         "en" : {
@@ -2053,6 +2229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "常用目录"
+          }
+        }
+      }
+    },
+    "应用新窗口布局" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply Layout to New Windows"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用新窗口布局"
           }
         }
       }
@@ -2149,6 +2341,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速"
+          }
+        }
+      }
+    },
+    "快速前往" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Go"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速前往"
           }
         }
       }
@@ -2409,6 +2617,38 @@
         }
       }
     },
+    "打开…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开…"
+          }
+        }
+      }
+    },
+    "打开快速前往" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Quick Go"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开快速前往"
+          }
+        }
+      }
+    },
     "打开方式" : {
       "localizations" : {
         "en" : {
@@ -2585,6 +2825,38 @@
         }
       }
     },
+    "按%@分组" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group by %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按%@分组"
+          }
+        }
+      }
+    },
+    "按%@排序" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按%@排序"
+          }
+        }
+      }
+    },
     "按下「%@」的快捷键。" : {
       "localizations" : {
         "en" : {
@@ -2617,6 +2889,22 @@
         }
       }
     },
+    "按目录单独设置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder-specific settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按目录单独设置"
+          }
+        }
+      }
+    },
     "授权…" : {
       "localizations" : {
         "en" : {
@@ -2629,6 +2917,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "授权…"
+          }
+        }
+      }
+    },
+    "排序方式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方式"
           }
         }
       }
@@ -2905,6 +3209,22 @@
         }
       }
     },
+    "文件夹视图" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder Views"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹视图"
+          }
+        }
+      }
+    },
     "文件夹设置" : {
       "localizations" : {
         "en" : {
@@ -3129,6 +3449,22 @@
         }
       }
     },
+    "无法完成访达操作。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Finder action could not be completed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成访达操作。"
+          }
+        }
+      }
+    },
     "无（未签名构建）" : {
       "localizations" : {
         "en" : {
@@ -3285,6 +3621,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无常用目录"
+          }
+        }
+      }
+    },
+    "暂无指定目录" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder overrides"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无指定目录"
           }
         }
       }
@@ -3705,6 +4057,22 @@
         }
       }
     },
+    "没有可记录的访达窗口。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no Finder window to record."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可记录的访达窗口。"
+          }
+        }
+      }
+    },
     "没有找到匹配的图标。" : {
       "localizations" : {
         "en" : {
@@ -3893,6 +4261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加快捷键"
+          }
+        }
+      }
+    },
+    "添加目录…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Folder…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加目录…"
           }
         }
       }
@@ -4089,6 +4473,22 @@
         }
       }
     },
+    "目录规则" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder Rule"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目录规则"
+          }
+        }
+      }
+    },
     "相对路径" : {
       "localizations" : {
         "en" : {
@@ -4249,6 +4649,22 @@
         }
       }
     },
+    "窗口大小和位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window Size and Position"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口大小和位置"
+          }
+        }
+      }
+    },
     "系统设置…" : {
       "localizations" : {
         "en" : {
@@ -4377,6 +4793,38 @@
         }
       }
     },
+    "编辑 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑 %@"
+          }
+        }
+      }
+    },
+    "编辑…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑…"
+          }
+        }
+      }
+    },
     "编辑器" : {
       "localizations" : {
         "en" : {
@@ -4457,6 +4905,22 @@
         }
       }
     },
+    "自动应用文件夹视图" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply Folder Views Automatically"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动应用文件夹视图"
+          }
+        }
+      }
+    },
     "自定义" : {
       "localizations" : {
         "en" : {
@@ -4521,18 +4985,18 @@
         }
       }
     },
-    "菜单、复制格式、打开方式和快捷键都会回到默认。\n自建分组、自定义格式和常用归档目录会被删掉。" : {
+    "菜单、复制格式、打开方式、快捷键和访达增强都会回到默认。\n自建分组、自定义格式、常用归档目录和指定目录规则会被删掉。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menus, copy formats, Open With, and shortcuts will go back to their defaults.\nCustom groups, custom formats, and favorite folders will be deleted."
+            "value" : "Menus, copy formats, apps, shortcuts, and Finder enhancements will return to their defaults.\nCustom groups, custom formats, favorite destinations, and folder-specific rules will be removed."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "菜单、复制格式、打开方式和快捷键都会回到默认。\n自建分组、自定义格式和常用归档目录会被删掉。"
+            "value" : "菜单、复制格式、打开方式、快捷键和访达增强都会回到默认。\n自建分组、自定义格式、常用归档目录和指定目录规则会被删掉。"
           }
         }
       }
@@ -4585,6 +5049,22 @@
         }
       }
     },
+    "视图" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视图"
+          }
+        }
+      }
+    },
     "视频" : {
       "localizations" : {
         "en" : {
@@ -4613,6 +5093,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "让「%@」改回沿用通用菜单？"
+          }
+        }
+      }
+    },
+    "记录当前窗口" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Current Window"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录当前窗口"
           }
         }
       }
@@ -4697,6 +5193,22 @@
         }
       }
     },
+    "访达增强" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Enhancements"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达增强"
+          }
+        }
+      }
+    },
     "访达扩展" : {
       "localizations" : {
         "en" : {
@@ -4725,6 +5237,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "访达扩展：%@"
+          }
+        }
+      }
+    },
+    "访达操作" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Actions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达操作"
+          }
+        }
+      }
+    },
+    "访达窗口" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Windows"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访达窗口"
           }
         }
       }
@@ -4761,6 +5305,38 @@
         }
       }
     },
+    "请检查后台服务状态。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that the background service is running."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查后台服务状态。"
+          }
+        }
+      }
+    },
+    "请检查控制访达权限。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check permission to control Finder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查控制访达权限。"
+          }
+        }
+      }
+    },
     "请检查辅助功能与控制访达权限。" : {
       "localizations" : {
         "en" : {
@@ -4773,6 +5349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请检查辅助功能与控制访达权限。"
+          }
+        }
+      }
+    },
+    "请检查辅助功能权限。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Accessibility permission."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查辅助功能权限。"
           }
         }
       }
@@ -5093,6 +5685,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配置文件"
+          }
+        }
+      }
+    },
+    "重新打开" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开"
+          }
+        }
+      }
+    },
+    "重新打开最近关闭的文件夹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen Last Closed Folder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开最近关闭的文件夹"
           }
         }
       }

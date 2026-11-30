@@ -27,8 +27,8 @@ final class QuickMenuController: NSObject {
     func apply(_ config: RightHandConfig) {
         self.config = config
         let bindings = Self.bindings(for: config)
-        monitor.update(bindings: bindings)
-        guard !bindings.isEmpty else {
+        monitor.update(bindings: bindings, cutPasteEnabled: config.finderEnhancements.cutPasteEnabled)
+        guard !bindings.isEmpty || monitor.cutPasteEnabled else {
             monitor.stop()
             stopWaitingForPermission()
             logger.info("快捷键监听已停止：没有启用的快捷键")
@@ -59,7 +59,7 @@ final class QuickMenuController: NSObject {
     func requestAccessibility() {
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
-        if !monitor.bindings.isEmpty { waitForPermission() }
+        if !monitor.bindings.isEmpty || monitor.cutPasteEnabled { waitForPermission() }
     }
 
     private func waitForPermission() {

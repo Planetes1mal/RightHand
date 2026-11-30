@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RightHand needs to read the items selected in Finder so that the shortcut menu can act on them."
+            "value" : "RightHand reads the current Finder folder and selection for the shortcut menu and the Finder enhancements you enable."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右手需要读取访达里选中的项目，才能在快捷键菜单里对它们执行操作。"
+            "value" : "右手需要读取访达的当前文件夹和选中项目，以使用快捷键菜单和你启用的访达增强功能。"
           }
         }
       }

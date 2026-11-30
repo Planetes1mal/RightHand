@@ -15,6 +15,13 @@ struct RightHandAgentApp: App {
             Group {
                 Text(localized("右手后台服务 \(Bundle.main.shortVersion)"))
                 Divider()
+                if menuBarIcon.quickGoEnabled {
+                    Button(localized("快速前往…")) { appDelegate.navigation.showQuickGo() }
+                }
+                if menuBarIcon.reopenEnabled {
+                    Button(localized("重新打开最近关闭的文件夹")) { appDelegate.navigation.reopenLastClosed() }
+                }
+                if menuBarIcon.quickGoEnabled || menuBarIcon.reopenEnabled { Divider() }
                 Button(localized("打开右手设置…")) { appDelegate.openSettingsApp() }
                 Button(localized("退出后台服务")) { NSApplication.shared.terminate(nil) }
             }
@@ -28,7 +35,12 @@ final class MenuBarIcon: ObservableObject {
     @Published private(set) var isVisible = ActionRunner.configCache.current().showsMenuBarIcon
     @Published private(set) var language = ActionRunner.configCache.current().language
 
+    @Published private(set) var quickGoEnabled = ActionRunner.configCache.current().finderEnhancements.quickGoEnabled
+    @Published private(set) var reopenEnabled = ActionRunner.configCache.current().finderEnhancements.reopenEnabled
+
     func apply(_ config: RightHandConfig) {
+        if quickGoEnabled != config.finderEnhancements.quickGoEnabled { quickGoEnabled = config.finderEnhancements.quickGoEnabled }
+        if reopenEnabled != config.finderEnhancements.reopenEnabled { reopenEnabled = config.finderEnhancements.reopenEnabled }
         if isVisible != config.showsMenuBarIcon { isVisible = config.showsMenuBarIcon }
         if language != config.language { language = config.language }
     }

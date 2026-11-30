@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>右手需要读取访达里选中的项目，才能在快捷键菜单里对它们执行操作。</string>
+	<string>右手需要读取访达的当前文件夹和选中项目，以使用快捷键菜单和你启用的访达增强功能。</string>
 	<key>NSDesktopFolderUsageDescription</key>
 	<string>右手需要在你选择的位置新建文件和文件夹。</string>
 	<key>NSDocumentsFolderUsageDescription</key>

@@ -23,6 +23,8 @@ final class HotKeyMonitor {
 
     private let logger = Logger(subsystem: SharedConstants.appBundleID, category: "HotKey")
     private let onTrigger: @MainActor (Target) -> Void
+    private let fileCut = FinderFileCut()
+    private(set) var cutPasteEnabled = false
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private(set) var bindings: [Binding]
@@ -34,7 +36,9 @@ final class HotKeyMonitor {
 
     var isRunning: Bool { tap != nil }
 
-    func update(bindings: [Binding]) {
+    func update(bindings: [Binding], cutPasteEnabled: Bool) {
+        if !cutPasteEnabled { fileCut.cancel() }
+        self.cutPasteEnabled = cutPasteEnabled
         self.bindings = bindings
         let summary = bindings.map { "\($0.target.logName)：\($0.hotKey.displayString)" }.joined(separator: "，")
         logger.info("更新快捷键监听：\(bindings.count) 项，\(summary, privacy: .public)")
@@ -68,6 +72,7 @@ final class HotKeyMonitor {
     }
 
     func stop() {
+        fileCut.cancel()
         if let tap {
             CGEvent.tapEnable(tap: tap, enable: false)
             CFMachPortInvalidate(tap)
@@ -79,21 +84,23 @@ final class HotKeyMonitor {
         runLoopSource = nil
     }
 
-    fileprivate func handle(type: CGEventType, keyCode: UInt16, flags: UInt64, isRepeat: Bool) -> Bool {
+    fileprivate func handle(type: CGEventType, code: Int64, flags: UInt64, isRepeat: Bool) -> FinderKeyDisposition {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
-            return false
+            return .pass
         case .keyDown:
-            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder",
-                  let binding = bindings.first(where: { $0.hotKey.matches(keyCode: keyCode, eventFlags: flags) })
-            else { return false }
+            guard let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == "com.apple.finder" else { return .pass }
+            let keyCode = UInt16(truncatingIfNeeded: code)
+            guard let binding = bindings.first(where: { $0.hotKey.matches(keyCode: keyCode, eventFlags: flags) }) else {
+                return cutPasteEnabled ? fileCut.handle(code: code, flags: flags, isRepeat: isRepeat, finderPID: app.processIdentifier) : .pass
+            }
             if !isRepeat {
                 Task { @MainActor [onTrigger, target = binding.target] in onTrigger(target) }
             }
-            return true
+            return .consume
         default:
-            return false
+            return .pass
         }
     }
 }
@@ -106,11 +113,16 @@ nonisolated private func hotKeyTapCallback(
 ) -> Unmanaged<CGEvent>? {
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let monitor = Unmanaged<HotKeyMonitor>.fromOpaque(userInfo).takeUnretainedValue()
-    let keyCode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
+    let code = event.getIntegerValueField(.keyboardEventKeycode)
     let flags = event.flags.rawValue
     let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-    let consumed = MainActor.assumeIsolated {
-        monitor.handle(type: type, keyCode: keyCode, flags: flags, isRepeat: isRepeat)
+    let action = MainActor.assumeIsolated {
+        monitor.handle(type: type, code: code, flags: flags, isRepeat: isRepeat)
     }
-    return consumed ? nil : Unmanaged.passUnretained(event)
+    switch action {
+    case .consume: return nil
+    case .move: event.flags.insert(.maskAlternate)
+    case .pass: break
+    }
+    return Unmanaged.passUnretained(event)
 }

@@ -61,8 +61,9 @@ public enum FileNaming {
     public static func resolve(_ input: String, for kind: NewItemKind) -> Result<String, NamingError> {
         var name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .failure(.empty) }
-        guard !name.contains("/"), !name.contains(":") else { return .failure(.invalidSeparator) }
-        guard !name.hasPrefix(".") else { return .failure(.hidden) }
+        let scalars = name.unicodeScalars
+        guard !scalars.contains("/"), !scalars.contains(":") else { return .failure(.invalidSeparator) }
+        guard scalars.first != "." else { return .failure(.hidden) }
         if let fileExtension = kind.fileExtension, !name.lowercased().hasSuffix(".\(fileExtension)") {
             name += ".\(fileExtension)"
         }

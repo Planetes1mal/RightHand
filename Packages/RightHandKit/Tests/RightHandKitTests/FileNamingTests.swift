@@ -43,6 +43,7 @@ struct FileNamingTests {
     @Test(arguments: [
         ("", NamingError.empty), (" \t\n", .empty), ("a/b", .invalidSeparator),
         ("a:b", .invalidSeparator), (".隐藏", .hidden), (" .隐藏 ", .hidden),
+        ("a/\u{0301}b", .invalidSeparator), ("a:\u{0301}b", .invalidSeparator), (".\u{0301}隐藏", .hidden),
     ])
     func rejectsInvalidNames(input: String, expected: NamingError) {
         #expect(FileNaming.resolve(input, for: .file(.markdown)) == .failure(expected))

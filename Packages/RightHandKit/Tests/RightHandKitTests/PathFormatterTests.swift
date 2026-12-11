@@ -46,6 +46,8 @@ struct PathFormatterTests {
         #expect(try format([file], .shellEscaped) == "'/Users/tester/Codes/My App/notes.final.md'")
         let quoted = URL(filePath: "/tmp/it's here")
         #expect(try format([quoted], .shellEscaped) == #"'/tmp/it'\''s here'"#)
+        let combined = URL(filePath: "/tmp/a'\u{0301}b")
+        #expect(try format([combined], .shellEscaped) == "'/tmp/a'\\''\u{0301}b'")
     }
 
     @Test func fileURL() throws {

@@ -134,6 +134,16 @@ struct CopyFormatterTests {
         #expect(!result.usedFallback)
     }
 
+    @Test func literalBracesDoNotHideTemplateVariables() throws {
+        let template = #"{"file":"{name}","type":"{ext}","other":"{unknown}"}"#
+        let custom = CustomCopyFormat(id: "json", name: "JSON", template: template)
+        let result = try CopyFormatter.format(
+            for: [file], format: .custom("json"), settings: CopyPathSettings(customFormats: [custom]),
+            fileSystem: fileSystem(), homeDirectory: home
+        )
+        #expect(result.text == #"{"file":"设计.md","type":"md","other":"{unknown}"}"#)
+    }
+
     @Test func insertedValuesAreNotExpandedAgain() throws {
         let custom = CustomCopyFormat(id: "literal", name: "名称", template: "{name}")
         let result = try CopyFormatter.format(

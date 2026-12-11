@@ -147,12 +147,10 @@ public enum CopyFormatter {
         var cursor = template.startIndex
         var relative: CopyFormattingResult?
 
-        while let opening = template[cursor...].firstIndex(of: "{"),
-              let closing = template[template.index(after: opening)...].firstIndex(of: "}") {
-            text.append(contentsOf: template[cursor..<opening])
-            let token = String(template[template.index(after: opening)..<closing])
+        for match in template.matches(of: /\{([^{}]+)\}/) {
+            text.append(contentsOf: template[cursor..<match.range.lowerBound])
             let replacement: String
-            switch token {
+            switch match.1 {
             case "path": replacement = PathFormatter.path(of: url)
             case "tilde": replacement = try PathFormatter.string(for: url, format: .tildePath, homeDirectory: homeDirectory)
             case "name": replacement = url.lastPathComponent
@@ -164,10 +162,10 @@ public enum CopyFormatter {
                 let result = try relative ?? relativePath(for: url, settings: settings, fileSystem: fileSystem, homeDirectory: homeDirectory)
                 relative = result
                 replacement = result.text
-            default: replacement = String(template[opening...closing])
+            default: replacement = String(match.0)
             }
             text += replacement
-            cursor = template.index(after: closing)
+            cursor = match.range.upperBound
         }
         text.append(contentsOf: template[cursor...])
         return CopyFormattingResult(text: text, usedFallback: relative?.usedFallback ?? false)

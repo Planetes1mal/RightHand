@@ -257,7 +257,6 @@ struct CopyFormatDetail: View {
     }
 
     private func chooseFolder() {
-        model.setRelativePathBase(.folder)
         let panel = NSOpenPanel()
         panel.title = localized("选择相对路径从哪个文件夹算起")
         panel.canChooseDirectories = true

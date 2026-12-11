@@ -61,7 +61,7 @@ public enum PathFormatter {
         case .parentPath:
             return self.path(of: url.deletingLastPathComponent())
         case .shellEscaped:
-            return "'" + path.replacingOccurrences(of: "'", with: #"'\''"#) + "'"
+            return "'" + path.replacingOccurrences(of: "'", with: #"'\''"#, options: .literal) + "'"
         case .fileURL:
             let hint: URL.DirectoryHint = url.hasDirectoryPath ? .isDirectory : .notDirectory
             return URL(filePath: path, directoryHint: hint).absoluteString

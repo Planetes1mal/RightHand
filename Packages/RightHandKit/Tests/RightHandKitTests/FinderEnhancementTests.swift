@@ -4,6 +4,17 @@ import Testing
 
 @Suite(.language(.simplifiedChinese))
 struct FinderEnhancementTests {
+    @Test func windowLayoutDoesNotRequireReadingFinderPaths() {
+        var settings = FinderEnhancementSettings()
+        settings.windowLayoutEnabled = true
+        #expect(!settings.needsFolderPath)
+        for feature in [\FinderEnhancementSettings.viewEnabled, \.quickGoEnabled, \.reopenEnabled] {
+            var enabled = settings
+            enabled[keyPath: feature] = true
+            #expect(enabled.needsFolderPath)
+        }
+    }
+
     @Test func legacyConfigurationKeepsEnhancementsOff() throws {
         let config = try JSONDecoder().decode(RightHandConfig.self, from: Data(#"{"language":"en"}"#.utf8))
         #expect(config.finderEnhancements == FinderEnhancementSettings())

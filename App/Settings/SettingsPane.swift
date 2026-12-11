@@ -83,6 +83,8 @@ struct SettingsSidebar: View {
         ForEach(panes) { pane in
             HStack(spacing: 4) {
                 Label(pane.title, systemImage: pane.symbol)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 if pane == .advanced, model.needsAttention {
                     Spacer(minLength: 0)
                     Image(systemName: "exclamationmark.circle.fill")

@@ -59,8 +59,7 @@ final class AppModel {
 
     var finderEnhancementPermissionMessage: String? {
         let settings = config.finderEnhancements
-        let usesFinderFolders = settings.viewEnabled || settings.quickGoEnabled || settings.reopenEnabled || settings.windowLayoutEnabled
-        guard usesFinderFolders || settings.cutPasteEnabled else { return nil }
+        guard settings.needsFolderPath || settings.windowLayoutEnabled || settings.cutPasteEnabled else { return nil }
         guard agentStatus == .enabled, let runtime = agentRuntime else {
             return localized("请检查后台服务状态。")
         }
@@ -70,7 +69,7 @@ final class AppModel {
                 : localized("请检查辅助功能与控制访达权限。")
         }
         if !runtime.accessibilityTrusted { return localized("请检查辅助功能权限。") }
-        if usesFinderFolders, runtime.finderAutomation != .granted {
+        if settings.needsFolderPath, runtime.finderAutomation != .granted {
             return localized("如果访达隐藏了路径栏，或右手无法读取当前目录，请授权控制访达。")
         }
         return nil

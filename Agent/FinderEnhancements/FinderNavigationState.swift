@@ -18,12 +18,13 @@ struct FinderWindowObservation {
 struct FinderNavigationState {
     private(set) var windows: [FinderWindowObservation] = []
     private(set) var urls: [AXUIElement: URL] = [:]
-    private var applied: [AXUIElement: URL] = [:]
+    private var applied: [AXUIElement: FinderFolderTarget] = [:]
     private var activeTabByWindow: [AXUIElement: AXUIElement] = [:]
 
     struct Changes {
         var opened: [AXUIElement] = []
         var closed: [URL] = []
+        var focusedURL: URL?
         var entered: FinderFolderTarget?
     }
 
@@ -96,10 +97,12 @@ struct FinderNavigationState {
             activeTabByWindow[current.window] = current.activeID
             if let url = current.url, current.tabs.isEmpty || current.selected != nil {
                 urls[current.activeID] = url
-                if current.window == focused, applied[current.activeID] != url {
-                    changes.entered = FinderFolderTarget(window: current.window, url: url, tab: current.selected)
-                    applied[current.activeID] = url
-                }
+                guard current.window == focused else { continue }
+                changes.focusedURL = url
+                guard applied[current.activeID]?.url != url else { continue }
+                let target = FinderFolderTarget(window: current.window, url: url, tab: current.selected)
+                changes.entered = target
+                applied[current.activeID] = target
             }
         }
         for previous in windows {
@@ -117,8 +120,9 @@ struct FinderNavigationState {
     mutating func forgetAppliedViews() { applied.removeAll() }
 
     mutating func forgetAppliedView(for target: FinderFolderTarget) {
-        let key = activeTabByWindow[target.window] ?? target.tab ?? target.window
-        if applied[key] == target.url { applied.removeValue(forKey: key) }
+        if let key = applied.first(where: { $0.value == target })?.key {
+            applied.removeValue(forKey: key)
+        }
     }
 }
 

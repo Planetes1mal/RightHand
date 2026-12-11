@@ -105,6 +105,8 @@ public struct FinderEnhancementSettings: Codable, Sendable, Equatable {
     public var windowFrame: FinderWindowFrame?
     public var cutPasteEnabled = false
 
+    public var needsFolderPath: Bool { viewEnabled || quickGoEnabled || reopenEnabled }
+
     public init() {}
 
     public init(from decoder: any Decoder) throws {

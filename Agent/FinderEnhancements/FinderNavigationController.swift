@@ -43,7 +43,7 @@ final class FinderNavigationController {
             opening?.cancel()
         }
         if old.viewEnabled != settings.viewEnabled { state.forgetAppliedViews() }
-        guard settings.viewEnabled || settings.quickGoEnabled || settings.reopenEnabled || settings.windowLayoutEnabled else {
+        guard settings.needsFolderPath || settings.windowLayoutEnabled else {
             timer?.invalidate()
             timer = nil
             stopObserving()
@@ -51,7 +51,7 @@ final class FinderNavigationController {
         }
         if timer == nil {
             timer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refresh() }
+                MainActor.assumeIsolated { _ = self?.refresh() }
             }
         }
         refresh()
@@ -110,22 +110,22 @@ final class FinderNavigationController {
         }
     }
 
-    private func refresh(forPicker: Bool = false) {
-        guard timer != nil, opening == nil else { return }
+    @discardableResult
+    private func refresh(forPicker: Bool = false) -> Bool {
+        guard timer != nil, opening == nil else { return false }
         guard let finder = FinderWindow.application else {
             if observedPID != nil { stopObserving() }
-            return
+            return false
         }
         observe(finder)
-        guard finder.isActive || forPicker || !hasInventory else { return }
+        guard finder.isActive || forPicker || !hasInventory else { return false }
         let app = AXUIElementCreateApplication(finder.processIdentifier)
-        guard let live = FinderWindow.value(app, kAXWindowsAttribute) as? [AXUIElement] else { return }
+        guard let live = FinderWindow.value(app, kAXWindowsAttribute) as? [AXUIElement] else { return false }
         let focused = FinderWindow.focused(in: finder)
         lazy var scriptedTargets = FinderWindow.scriptedTargets()
         var windows = live.filter(FinderWindow.isBrowser).map { window in
             let tabs = FinderWindow.tabs(of: window)
-            let needsPath = settings.viewEnabled || settings.quickGoEnabled || settings.reopenEnabled
-            let url = needsPath ? FinderWindow.folder(of: window) { window, title in
+            let url = settings.needsFolderPath ? FinderWindow.folder(of: window) { window, title in
                 FinderWindow.scriptedFolder(of: window, title: title, in: scriptedTargets)
             } : nil
             return FinderWindowObservation(window: window, title: FinderWindow.title(window), url: url,
@@ -148,12 +148,11 @@ final class FinderNavigationController {
         if settings.reopenEnabled, !changes.closed.isEmpty {
             updateHistory { history in for url in changes.closed { history.close(url) } }
         }
-        if let target = changes.entered {
-            if settings.quickGoEnabled, navigationHistory().recent.first != target.url {
-                updateHistory { $0.visit(target.url) }
-            }
-            if settings.viewEnabled { onEnter(target) }
+        if settings.quickGoEnabled, let url = changes.focusedURL, navigationHistory().recent.first != url {
+            updateHistory { $0.visit(url) }
         }
+        if settings.viewEnabled, let target = changes.entered { onEnter(target) }
+        return true
     }
 
     private func navigationHistory() -> FinderNavigationHistory {
@@ -175,20 +174,30 @@ final class FinderNavigationController {
         } catch { logger.error("访达导航历史保存失败：\(error.localizedDescription)") }
     }
 
-    func showQuickGo() {
-        guard settings.quickGoEnabled else { return }
-        if let panel, panel.isVisible { panel.makeKeyAndOrderFront(nil); return }
-        guard FinderWindow.application != nil else { report(localized("请在系统设置中允许右手使用辅助功能。")); return }
-        refresh(forPicker: true)
-        let open = state.windows.flatMap { window in
+    private var openPlaces: [FinderNavigationPlace] {
+        state.windows.flatMap { window in
             window.locations.compactMap { id -> FinderNavigationPlace? in
-                let url = state.urls[id]
+                let url = id == window.activeID ? window.url : state.urls[id]
                 let name = window.tabTitles[id] ?? window.title
                 guard url != nil || (window.activeID != id && !name.isEmpty) else { return nil }
                 return FinderNavigationPlace(section: .opened, name: name, url: url, window: window.window,
                                              tab: window.tabs.contains(id) ? id : nil)
             }
         }
+    }
+
+    private func existingPlace(for place: FinderNavigationPlace) -> FinderNavigationPlace? {
+        guard let url = place.url else { return place }
+        guard refresh(forPicker: true) else { return nil }
+        let matches = openPlaces.filter { $0.url == url }
+        return matches.first { $0.window == place.window && $0.tab == place.tab } ?? matches.first
+    }
+
+    func showQuickGo() {
+        guard settings.quickGoEnabled else { return }
+        if let panel, panel.isVisible { panel.makeKeyAndOrderFront(nil); return }
+        guard FinderWindow.application != nil else { report(localized("请在系统设置中允许右手使用辅助功能。")); return }
+        let open = refresh(forPicker: true) ? openPlaces : []
         let places = favorites.map { FinderNavigationPlace(section: .favorites, url: URL(filePath: $0, directoryHint: .isDirectory)) }
             + open + navigationHistory().recent.map { FinderNavigationPlace(section: .recent, url: $0) }
         let picker = NewItemPanel(contentRect: NSRect(x: 0, y: 0, width: 510, height: 380),
@@ -202,8 +211,8 @@ final class FinderNavigationController {
         picker.contentView = NSHostingView(rootView: FinderNavigationPicker(places: places) { [weak self] place, newTab in
             guard let self, self.settings.quickGoEnabled else { return }
             self.dismissPicker()
-            let existing = place.window != nil ? place : open.first { $0.url == place.url }
-            self.navigate(url: place.url, existing: newTab ? nil : existing, reopening: false)
+            let existing = newTab ? nil : self.existingPlace(for: place)
+            self.navigate(url: place.url, existing: existing, reopening: false)
         }.pinnedLanguage())
         picker.center()
         panel = picker
@@ -222,6 +231,7 @@ final class FinderNavigationController {
 
     private func navigate(url: URL?, existing: FinderNavigationPlace?, reopening: Bool) {
         guard opening == nil else { return }
+        let source = NSWorkspace.shared.frontmostApplication
         opening = Task { [weak self] in
             guard let self else { return }
             do {
@@ -236,7 +246,9 @@ final class FinderNavigationController {
                     }
                 }
             } catch where !Task.isCancelled {
-                if FinderWindow.application?.isActive != false { self.report(error.localizedDescription) }
+                if source?.isActive == true || FinderWindow.application?.isActive != false {
+                    self.report(error.localizedDescription)
+                }
             }
             catch {}
             self.opening = nil

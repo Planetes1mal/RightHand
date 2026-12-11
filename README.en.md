@@ -2,90 +2,105 @@
 
 [简体中文](README.md) | English
 
-RightHand is a native macOS utility that adds actions to the Finder right-click menu: copy a path, open the folder in a terminal or an editor, create a file, and move or copy items to the folders you use most. You decide what goes in the menu and in what order.
+RightHand adds commands to the Finder context menu on macOS. Right-click a file to copy its path, open it in an editor, or move it to a favorite folder. Right-click an empty area in a folder to create a document or open a terminal there.
 
-RightHand does not use the network and collects no data. All settings stay on your Mac.
+RightHand 0.3.0 can apply view settings when you open a folder. For example, group files by name and sort each group by kind. In Downloads, you can use date added instead.
 
 <p align="center">
-  <img src="screenshots/settings.en.png" width="820" alt="The Menu pane of the settings window">
+  <img src="screenshots/settings.en.png" width="820" alt="RightHand Menu settings with a list of commands and a live preview">
 </p>
 <p align="center">
-  <img src="screenshots/finder-menu.en.png" width="250" alt="RightHand items in the Finder right-click menu">
+  <img src="screenshots/finder-menu.en.png" width="250" alt="RightHand commands in the Finder context menu">
 </p>
 
-## Features
+## Finder Enhancements
 
-- **Copy Path**: full path, path starting with `~`, name, name without extension, path of the enclosing folder, shell-quoted path, file URL, and relative path (from the Git repository root or from a folder you choose). You can also define your own formats with a template, for example a Markdown link.
-- **Open**: open in a terminal, or open with an editor. Both can be set to another app that you have installed.
-- **New**: folder, Markdown file, Word document.
-- **Move to, Copy to**: move or copy the selection to your favorite folders and to recently used folders. A move can be undone.
-- **Custom menu**: reorder items, turn single items on or off, make groups, change icons. Files, folders, multiple items and empty space can each have their own menu. The settings window shows a live preview.
-- **Shortcuts**: press `⌃⌥R` in Finder to open the RightHand menu at the pointer. Each copy format can also have its own shortcut.
-- **Language**: Simplified Chinese and English. Follow the system, or pin one.
+In RightHand settings, select **Finder Enhancements** in the sidebar. Each option is off by default.
 
-## Requirements
+### Choose how folders open
 
-- macOS 27 or later
-- To build from source: Xcode 27 and an Apple ID (a free account is enough; it is used for signing)
+Turn on **Apply Folder Views Automatically**. Choose **View**, **Sort by**, and **Group by** on the same page. RightHand saves each choice as you make it.
 
-## Build and install
+| Goal | View | Sort by | Group by |
+| --- | --- | --- | --- |
+| Group by name and sort each group by kind | Keep current view | Kind | Name |
+| Change only the sort order | Keep current view | Date modified | Keep current grouping |
+| Show Downloads as a list without groups | List | Date added | None |
 
-There is no prebuilt download yet. Build it yourself:
+To use the last row for Downloads alone, click **Settings…** next to **Folder-specific settings**. Click **Add Folder…** and select Downloads. Choose **List**, **Date added**, and **None**. Turn off **Include Subfolders** and click **Save**.
 
-1. Set the Team ID used for signing:
+**Keep current grouping** preserves the folder's groups. **None** turns grouping off. If the folder opens in Gallery view, RightHand keeps that view and applies only the sort order.
+
+You can change the order in Finder while you work. RightHand reapplies your choices when you leave the folder and return. If you turn off automatic views, Finder keeps the last arrangement.
+
+### Find folders, move files, and arrange windows
+
+| Option | How to use it |
+| --- | --- |
+| Quick Go | Click **Open…** and type a folder name or path. Search favorites, open locations, and recent folders. Switch to an open window or open the folder in a new tab. |
+| Reopen Last Closed Folder | Click **Reopen** to return to the folder you just closed. |
+| Cut and Paste | Select files or folders in Finder and press `⌘X`. Open the destination folder and press `⌘V` to move the selection. |
+| Apply Layout to New Windows | Resize and position a Finder window, then click **Record Current Window**. RightHand uses that size and position for new windows. |
+
+RightHand stores settings and history on your Mac. It sends no usage data. **Quick Go** records the last 30 folders you visited. **Reopen Last Closed Folder** records the last 30 folders you closed. Each option records folders only while enabled. **Move & Copy** keeps a separate history of destinations.
+
+## Finder commands and shortcuts
+
+- **Copy Path** supports full paths, paths starting with `~`, filenames with or without extensions, parent folders, shell-quoted paths, file URLs, and relative paths. Relative paths start at the Git repository root or a folder you choose. Use a custom template to copy a Markdown link.
+- Choose a terminal and an editor in **Open With**. You can also create folders, Markdown files, and Word documents in Finder.
+- **Move to…** and **Copy to…** list favorites and recent destinations. To undo a move, click **Undo** in the confirmation.
+- In **Menu**, reorder commands, hide items, create groups, or change icons. You can customize the menus for files, folders, multiple items, and empty space. The preview shows your changes.
+- With Finder active, press `⌃⌥R` to open the RightHand menu at the pointer. You can also assign a shortcut to each path format.
+
+## Build and install from source
+
+You need macOS 27 or later, Xcode 27, and an Apple Account for signing. A free account works. Run the commands from the repository root.
+
+1. Copy the signing configuration before your first build.
 
    ```sh
-   cp Config/Local.xcconfig.example Config/Local.xcconfig
+   cp -n Config/Local.xcconfig.example Config/Local.xcconfig
    ```
 
-   Open `Config/Local.xcconfig` and set `DEVELOPMENT_TEAM` to your Team ID. The file explains how to find it.
+   Set `DEVELOPMENT_TEAM` in `Config/Local.xcconfig` to your Team ID. If you maintain a fork, set `RH_BUNDLE_ID_PREFIX` in the same file to your own prefix to avoid bundle ID conflicts.
 
-2. Build, then install to `~/Applications`:
+2. Build and install RightHand in `~/Applications`.
 
    ```sh
    scripts/build.sh
    scripts/install.sh
    ```
 
-3. Open `~/Applications/RightHand.app`. The first time, it opens on the Advanced pane. Do the two things it asks for:
-   - Enable the Finder extension in System Settings.
-   - Enable the background service.
+   The build script unregisters the build copy. Running the app directly from Xcode can leave two extensions registered. Finder may then show duplicate or outdated commands.
 
-4. To use shortcuts, also grant two permissions: Accessibility (to listen for the shortcut) and Automation for Finder (to read the selection). The Advanced pane has a button for each.
+3. Open `~/Applications/RightHand.app` and choose **Advanced**. Click **Extension Settings…** and enable the Finder extension in System Settings. Back in RightHand, enable **Background service**. Click **Test Connection** and check that the status reads **Connected**.
 
-Build with the scripts, not with Run in Xcode. When two copies of the extension are registered, Finder can load the old one, and the menu shows duplicate or stale items.
+4. Grant **Accessibility** access for shortcuts and Finder Enhancements. Enable **Finder automation** to use keyboard shortcuts or cut files. RightHand also uses this permission to read the current folder when the path bar is hidden.
 
-To uninstall:
+In **Advanced**, choose Simplified Chinese, English, or the system language.
 
-```sh
-scripts/uninstall.sh
-```
-
-## Project layout
-
-| Path | What it holds |
-|---|---|
-| `App/` | The settings app |
-| `FinderExtension/` | The Finder extension. It builds the menu and forwards clicks. |
-| `Agent/` | The background service. It performs every action and provides the menu bar icon and the shortcuts. |
-| `Packages/RightHandKit/` | Code shared by the three, and the unit tests |
-| `Config/` | Build settings: bundle IDs, App Group, version |
-| `scripts/` | Build, install, uninstall and log scripts |
-
-The Finder extension runs in a sandbox and cannot write files, so every action goes to the background service over XPC.
+To uninstall RightHand, run `scripts/uninstall.sh` from the repository root.
 
 ## Development
 
+| Directory | Contents |
+| --- | --- |
+| `App/` | Settings window and command-line diagnostics |
+| `FinderExtension/` | Sandboxed extension that builds Finder menus and forwards actions over XPC |
+| `Agent/` | Background service that runs commands, handles shortcuts, and manages Finder windows |
+| `Packages/RightHandKit/` | Shared configuration, menu logic, and unit tests |
+| `Config/` | Bundle IDs, App Group, and version number |
+| `scripts/` | Build, installation, removal, and logging scripts |
+
+Run the unit tests, then build the app and check its English translations.
+
 ```sh
-swift test --package-path Packages/RightHandKit   # unit tests
-scripts/build.sh                                  # build
-swift scripts/check-localization.swift            # after a build: check that every interface string has English
-scripts/logs.sh                                   # live logs of the three processes
+swift test --package-path Packages/RightHandKit
+scripts/build.sh
+swift scripts/check-localization.swift
 ```
 
-Interface text is written in Chinese in the source. The Chinese text is also the localization key, and the English translations are in the `Localizable.xcstrings` of each target.
-
-If you fork the project, set `RH_BUNDLE_ID_PREFIX` to your own prefix in `Config/Local.xcconfig`, so that your bundle IDs do not clash with the original.
+RightHand uses the Chinese interface text as the localization key. Add English translations to each target's `Localizable.xcstrings`. Run `scripts/logs.sh` to stream logs from all three processes.
 
 ## License
 

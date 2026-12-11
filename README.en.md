@@ -7,10 +7,10 @@ RightHand adds commands to the Finder context menu on macOS. Right-click a file 
 RightHand 0.3.0 can apply view settings when you open a folder. For example, group files by name and sort each group by kind. In Downloads, you can use date added instead.
 
 <p align="center">
-  <img src="screenshots/settings.en.png" width="820" alt="RightHand Menu settings with a list of commands and a live preview">
+  <img src="screenshots/settings.en.png" width="820" alt="Finder Enhancements set to open folders in icon view, group by name, and sort by kind">
 </p>
 <p align="center">
-  <img src="screenshots/finder-menu.en.png" width="250" alt="RightHand commands in the Finder context menu">
+  <img src="screenshots/finder-menu.en.png" width="253" alt="Finder context menu with Copy Path, Open in Terminal, Open with VS Code, Move to, and Copy to">
 </p>
 
 ## Finder Enhancements

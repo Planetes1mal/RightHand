@@ -41,12 +41,14 @@ registered_extensions=$(pluginkit -m -A -D -v -i "$extension_id")
 if [[ "$registered_extensions" == *"${built_extension:A}"* ]]; then
   pluginkit -r "$built_extension"
 fi
-if ! unregister_output=$("$lsregister" -u "$built_app" 2>&1); then
-  if [[ "$unregister_output" != *'-10814'* ]]; then
-    print -u2 -- "注销构建副本失败：$unregister_output"
-    exit 1
+for build_copy in "$built_app" "$built_app/Contents/Library/LoginItems/RightHandAgent.app" "${built_app:h}/RightHandAgent.app"; do
+  if ! unregister_output=$("$lsregister" -u "$build_copy" 2>&1); then
+    if [[ "$unregister_output" != *'-10814'* ]]; then
+      print -u2 -- "注销构建副本失败：$build_copy $unregister_output"
+      exit 1
+    fi
   fi
-fi
+done
 
 if [[ "$reload_installed_extension" == true ]]; then
   pluginkit -e ignore -i "$installed_extension_id"

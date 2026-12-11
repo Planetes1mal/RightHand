@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 public enum TransferOperation: String, Codable, Sendable, CaseIterable {
@@ -31,13 +32,27 @@ public struct TransferFailure: Sendable, Equatable {
     }
 }
 
+private struct FileIdentity: Sendable, Equatable {
+    let device: dev_t
+    let inode: ino_t
+
+    init?(_ url: URL) {
+        var info = stat()
+        guard lstat(url.path, &info) == 0 else { return nil }
+        device = info.st_dev
+        inode = info.st_ino
+    }
+}
+
 public struct TransferredItem: Sendable, Equatable {
     public let source: URL
     public let target: URL
+    fileprivate let targetIdentity: FileIdentity?
 
     public init(source: URL, target: URL) {
         self.source = source
         self.target = target
+        targetIdentity = FileIdentity(target)
     }
 }
 
@@ -158,7 +173,7 @@ public enum FileTransferEngine {
         var failures: [TransferFailure] = []
         for item in items.reversed() {
             do {
-                guard try itemExists(item.target, manager: manager) else {
+                guard let identity = item.targetIdentity, identity == FileIdentity(item.target) else {
                     throw TransferError(localized("项目已经不在目标文件夹里"))
                 }
                 if try itemExists(item.source, manager: manager) {

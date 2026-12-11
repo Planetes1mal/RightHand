@@ -336,6 +336,47 @@ struct FileTransferTests {
         #expect(!fixture.exists("destination/a.txt"))
     }
 
+    @Test func undoLeavesAReplacementAtTheDestination() async throws {
+        let fixture = try TransferFixture()
+        defer { fixture.cleanUp() }
+        let source = try fixture.file("source/file.txt", text: "original")
+        let destination = try fixture.folder("destination")
+        let result = await FileTransferEngine.run(sources: [source], to: destination, operation: .move) { _ in .skip }
+        let target = try #require(result.moved.first?.target)
+        try FileManager.default.moveItem(at: target, to: fixture.url("destination/renamed.txt"))
+        try fixture.file("destination/file.txt", text: "replacement")
+
+        let undone = FileTransferEngine.undoMove(result.moved)
+
+        #expect(undone.restored.isEmpty)
+        #expect(undone.failures.map(\.source) == [target])
+        #expect(!fixture.exists("source/file.txt"))
+        #expect(try fixture.read("destination/file.txt") == "replacement")
+        #expect(try fixture.read("destination/renamed.txt") == "original")
+    }
+
+    @Test func undoChecksTheLinkItselfAndKeepsInPlaceEdits() async throws {
+        let fixture = try TransferFixture()
+        defer { fixture.cleanUp() }
+        let file = try fixture.file("source/file.txt", text: "original")
+        let link = fixture.url("source/link")
+        let destination = try fixture.folder("destination")
+        let referent = try fixture.file("referent", text: "unchanged")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: referent)
+        let result = await FileTransferEngine.run(sources: [file, link], to: destination, operation: .move) { _ in .skip }
+        let target = fixture.url("destination/link")
+        try FileManager.default.moveItem(at: target, to: fixture.url("destination/renamed"))
+        try FileManager.default.createSymbolicLink(at: target, withDestinationURL: referent)
+        try fixture.file("destination/file.txt", text: "edited")
+
+        let undone = FileTransferEngine.undoMove(result.moved)
+
+        #expect(undone.restored == [file])
+        #expect(undone.failures.map(\.source) == [target])
+        #expect(try fixture.read("source/file.txt") == "edited")
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: target.path) == referent.path)
+    }
+
     @Test func copyRecordsNothingToUndo() async throws {
         let fixture = try TransferFixture()
         defer { fixture.cleanUp() }

@@ -7,10 +7,10 @@
 从 0.3.0 开始，右手可以在你打开文件夹时自动调整显示方式。比如，平时按名称分组、按种类排序，到了「下载」文件夹就改成按添加日期排序。
 
 <p align="center">
-  <img src="screenshots/settings.png" width="820" alt="访达增强设置，打开文件夹时用图标视图，按名称分组、按种类排序">
+  <img src="screenshots/0.3.0/settings.png" width="820" alt="访达增强设置，打开文件夹时用图标视图，按名称分组、按种类排序">
 </p>
 <p align="center">
-  <img src="screenshots/finder-menu.png" width="253" alt="访达右键菜单中的复制路径、在终端打开、用 VS Code 打开、移动到和复制到">
+  <img src="screenshots/0.3.0/finder-menu.png" width="253" alt="访达右键菜单中的复制路径、在终端打开、用 VS Code 打开、移动到和复制到">
 </p>
 
 ## 访达增强
